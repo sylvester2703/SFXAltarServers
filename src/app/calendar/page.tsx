@@ -1,0 +1,68 @@
+import { asc, eq } from "drizzle-orm";
+import { ensureDatabaseReady } from "@/db/bootstrap";
+import { getDb } from "@/db";
+import { events, websiteSettings } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
+import { PublicHeader } from "@/components/PublicHeader";
+import { PublicFooter } from "@/components/PublicFooter";
+import { CalendarClient } from "@/components/CalendarClient";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Liturgical & Ministry Calendar",
+};
+
+export default async function CalendarPage() {
+  await ensureDatabaseReady();
+  const db = await getDb();
+  const user = await getCurrentUser();
+
+  const [settings] = await db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1);
+  const rows = user
+    ? await db.select().from(events).orderBy(asc(events.startAt))
+    : await db.select().from(events).where(eq(events.isPublic, true)).orderBy(asc(events.startAt));
+
+  const serialized = rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    eventType: r.eventType,
+    startAt: r.startAt.toISOString(),
+    endAt: r.endAt ? r.endAt.toISOString() : null,
+    venue: r.venue,
+    description: r.description,
+    isPublic: r.isPublic,
+    isCancelled: r.isCancelled,
+  }));
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <PublicHeader
+        parishName={settings?.parishName}
+        ministryName={settings?.ministryName}
+      />
+
+      <main id="main-content" className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-12">
+        <header className="border-b border-charcoal pb-4 mb-8">
+          <p className="text-xs uppercase tracking-widest text-gold-dark font-semibold mb-1">
+            Parish Schedule & Liturgical Year
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-burgundy">
+            Liturgical & Ministry Calendar
+          </h1>
+          <p className="text-sm text-warmgrey mt-1">
+            All times shown in Indian Standard Time (Asia/Kolkata).
+          </p>
+        </header>
+
+        <CalendarClient initialEvents={serialized} />
+      </main>
+
+      <PublicFooter
+        parishName={settings?.parishName}
+        parishAddress={settings?.parishAddress}
+        parishEmail={settings?.parishEmail}
+      />
+    </div>
+  );
+}

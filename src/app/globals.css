@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-ivory: #FAF8F2;
+  --bg-white: #FFFFFF;
+  --burgundy: #641E29;
+  --gold: #B49A60;
+  --charcoal: #252525;
+  --warmgrey: #76736E;
+  --border-stone: #E2DDD2;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--charcoal);
+  font-family: var(--font-sans), "Source Sans 3", system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-editorial {
+  font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+/* Accessible visible focus rings */
+:focus-visible {
+  outline: 2px solid #641E29;
+  outline-offset: 2px;
+}
+
+/* Restrained editorial table styling */
+.editorial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.editorial-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #76736E;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #252525;
+  background-color: #FAF8F2;
+}
+
+.editorial-table td {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid #E2DDD2;
+  vertical-align: top;
+}
+
+.editorial-table tbody tr:hover {
+  background-color: #F7F3E9;
+}
+
+@media print {
+  body {
+    background: #FFFFFF;
+    color: #000000;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

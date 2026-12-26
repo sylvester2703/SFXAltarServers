@@ -1,0 +1,332 @@
+import { asc, desc, eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+import { ensureDatabaseReady } from "@/db/bootstrap";
+import { getDb } from "@/db";
+import {
+  altarServerProfiles,
+  attendanceRecords,
+  availability,
+  dutyAssignments,
+  dutyRoles,
+  leaveRequests,
+  massServices,
+} from "@/db/schema";
+import { getCurrentUser, requirePermission } from "@/lib/auth";
+import { hasAnyRole } from "@/lib/rbac";
+import { calculateAttendanceSummary } from "@/lib/attendance";
+import {
+  detectScheduleConflicts,
+  recommendFairAssignments,
+  type SeniorityLevel,
+} from "@/lib/scheduling";
+import { massServiceSchema } from "@/lib/validations";
+import { logAuditEvent } from "@/lib/audit";
+import { dispatchNotification } from "@/lib/notifications";
+
+export async function GET(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+
+    const db = await getDb();
+    const url = new URL(req.url);
+    const serviceId = url.searchParams.get("serviceId");
+    const recommendRoleId = url.searchParams.get("recommendRoleId");
+
+    const [services, rolesList] = await Promise.all([
+      db.select().from(massServices).orderBy(desc(massServices.serviceDate), asc(massServices.massTime)),
+      db.select().from(dutyRoles).where(eq(dutyRoles.isActive, true)).orderBy(asc(dutyRoles.displayOrder)),
+    ]);
+
+    if (!serviceId) {
+      return NextResponse.json({ services, dutyRoles: rolesList });
+    }
+
+    const [service] = await db
+      .select()
+      .from(massServices)
+      .where(eq(massServices.id, serviceId))
+      .limit(1);
+
+    if (!service) {
+      return NextResponse.json({ error: "Mass service not found." }, { status: 404 });
+    }
+
+    const [assignments, servers, leaves, avails, allSameDayServices] = await Promise.all([
+      db
+        .select({
+          id: dutyAssignments.id,
+          dutyRoleId: dutyAssignments.dutyRoleId,
+          altarServerId: dutyAssignments.altarServerId,
+          status: dutyAssignments.status,
+          assignmentReason: dutyAssignments.assignmentReason,
+          roleName: dutyRoles.name,
+          roleMinSeniority: dutyRoles.minSeniority,
+          serverName: altarServerProfiles.fullName,
+          serverCode: altarServerProfiles.serverCode,
+          serverStatus: altarServerProfiles.status,
+          serverSeniority: altarServerProfiles.seniorityLevel,
+        })
+        .from(dutyAssignments)
+        .innerJoin(dutyRoles, eq(dutyAssignments.dutyRoleId, dutyRoles.id))
+        .innerJoin(altarServerProfiles, eq(dutyAssignments.altarServerId, altarServerProfiles.id))
+        .where(eq(dutyAssignments.massServiceId, serviceId)),
+      db.select().from(altarServerProfiles).orderBy(asc(altarServerProfiles.serverCode)),
+      db.select().from(leaveRequests).where(eq(leaveRequests.status, "approved")),
+      db.select().from(availability).where(eq(availability.targetDate, service.serviceDate)),
+      db.select().from(massServices).where(eq(massServices.serviceDate, service.serviceDate)),
+    ]);
+
+    const otherSameDayServiceIds = allSameDayServices
+      .filter((s) => s.id !== service.id)
+      .map((s) => s.id);
+    const otherServiceMap = new Map(allSameDayServices.map((s) => [s.id, s]));
+
+    const allAssignments = await db.select().from(dutyAssignments);
+    const sameDayOtherAssignments = allAssignments
+      .filter((a) => otherSameDayServiceIds.includes(a.massServiceId))
+      .map((a) => {
+        const svc = otherServiceMap.get(a.massServiceId);
+        return {
+          altarServerId: a.altarServerId,
+          massTime: svc?.massTime ?? "00:00",
+          serviceTitle: svc?.title ?? "Other Mass",
+        };
+      });
+
+    const approvedLeaveIds = new Set(
+      leaves
+        .filter((l) => l.startDate <= service.serviceDate && l.endDate >= service.serviceDate)
+        .map((l) => l.altarServerId)
+    );
+    const unavailableIds = new Set(
+      avails.filter((a) => !a.isAvailable).map((a) => a.altarServerId)
+    );
+
+    const conflicts = detectScheduleConflicts({
+      serviceDate: service.serviceDate,
+      massTime: service.massTime,
+      assignments: assignments.map((a) => ({
+        altarServerId: a.altarServerId,
+        serverName: a.serverName,
+        serverStatus: a.serverStatus,
+        serverSeniority: a.serverSeniority as SeniorityLevel,
+        dutyRoleName: a.roleName,
+        roleMinSeniority: a.roleMinSeniority as SeniorityLevel,
+      })),
+      sameDayOtherAssignments,
+      approvedLeaveServerIds: approvedLeaveIds,
+      unavailableServerIds: unavailableIds,
+    });
+
+    let recommendations = null;
+    if (recommendRoleId && hasAnyRole(user.roles, ["super_admin", "animator"])) {
+      const targetRole = rolesList.find((r) => r.id === recommendRoleId);
+      if (targetRole) {
+        const allAtt = await db.select().from(attendanceRecords);
+        const assignedHere = new Set(assignments.map((a) => a.altarServerId));
+        const otherAssigned = new Set(sameDayOtherAssignments.map((a) => a.altarServerId));
+
+        const candidates = servers.map((s) => {
+          const sRecs = allAtt.filter((r) => r.altarServerId === s.id);
+          const summary = calculateAttendanceSummary(sRecs);
+          const recentCount = allAssignments.filter((a) => a.altarServerId === s.id).length;
+          return {
+            id: s.id,
+            fullName: s.fullName,
+            serverCode: s.serverCode,
+            status: s.status,
+            seniorityLevel: s.seniorityLevel as SeniorityLevel,
+            attendancePercentage: summary.percentage,
+            recentAssignmentCount: recentCount,
+            isOnApprovedLeave: approvedLeaveIds.has(s.id),
+            isMarkedUnavailable: unavailableIds.has(s.id),
+            alreadyAssignedInService: assignedHere.has(s.id),
+            hasOverlappingMass: otherAssigned.has(s.id),
+          };
+        });
+
+        recommendations = recommendFairAssignments({
+          candidates,
+          roleMinSeniority: targetRole.minSeniority as SeniorityLevel,
+        });
+      }
+    }
+
+    return NextResponse.json({
+      service,
+      assignments,
+      dutyRoles: rolesList,
+      servers: servers.filter((s) => s.status === "active" || s.status === "under_training"),
+      conflicts,
+      recommendations,
+    });
+  } catch (err) {
+    return NextResponse.json({ error: (err as Error).message }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const actor = await requirePermission("schedules:manage");
+    const body = await req.json();
+    const parsed = massServiceSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.errors[0]?.message ?? "Invalid Mass service details." },
+        { status: 400 }
+      );
+    }
+
+    const db = await getDb();
+    const archiveYear = Number(parsed.data.serviceDate.slice(0, 4)) || new Date().getFullYear();
+
+    const [created] = await db
+      .insert(massServices)
+      .values({
+        ...parsed.data,
+        status: "draft",
+        archiveYear,
+        createdBy: actor.id,
+      })
+      .returning();
+
+    await logAuditEvent({
+      actorUserId: actor.id,
+      actorEmail: actor.email,
+      action: "schedule.service_created",
+      entityType: "mass_service",
+      entityId: created?.id,
+      afterJson: { title: parsed.data.title, serviceDate: parsed.data.serviceDate },
+    });
+
+    return NextResponse.json({ service: created }, { status: 201 });
+  } catch (err) {
+    const status = (err as { status?: number }).status ?? 500;
+    return NextResponse.json({ error: (err as Error).message }, { status });
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+
+    const body = await req.json();
+    const db = await getDb();
+
+    // Altar server duty acknowledgement or replacement request
+    if (body.action === "acknowledge" || body.action === "request_replacement") {
+      const assignmentId = body.assignmentId as string;
+      const [assignment] = await db
+        .select()
+        .from(dutyAssignments)
+        .where(eq(dutyAssignments.id, assignmentId))
+        .limit(1);
+      if (!assignment) {
+        return NextResponse.json({ error: "Assignment not found." }, { status: 404 });
+      }
+      if (
+        assignment.altarServerId !== user.altarServerId &&
+        !hasAnyRole(user.roles, ["super_admin", "animator"])
+      ) {
+        return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+      }
+
+      const nextStatus = body.action === "acknowledge" ? "acknowledged" : "replacement_requested";
+      await db
+        .update(dutyAssignments)
+        .set({
+          status: nextStatus,
+          acknowledgedAt: body.action === "acknowledge" ? new Date() : null,
+          notes: body.notes ?? assignment.notes,
+          updatedAt: new Date(),
+        })
+        .where(eq(dutyAssignments.id, assignmentId));
+
+      return NextResponse.json({ success: true, status: nextStatus });
+    }
+
+    // Animator actions: assign duty, remove duty, publish/archive schedule
+    if (!hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"])) {
+      return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+    }
+
+    if (body.action === "assign") {
+      const { massServiceId, dutyRoleId, altarServerId, assignmentReason } = body;
+      const [inserted] = await db
+        .insert(dutyAssignments)
+        .values({
+          massServiceId,
+          dutyRoleId,
+          altarServerId,
+          assignedBy: user.id,
+          assignmentReason: assignmentReason ?? "Assigned by Animator",
+          status: "assigned",
+        })
+        .returning();
+
+      const [srv] = await db
+        .select()
+        .from(altarServerProfiles)
+        .where(eq(altarServerProfiles.id, altarServerId))
+        .limit(1);
+      if (srv?.userId) {
+        await dispatchNotification({
+          userId: srv.userId,
+          title: "New Mass Duty Assignment",
+          message: "You have been assigned to a Mass service. Please review and acknowledge in the portal.",
+          linkUrl: "/portal/schedules",
+        });
+      }
+
+      await logAuditEvent({
+        actorUserId: user.id,
+        actorEmail: user.email,
+        action: "schedule.duty_assigned",
+        entityType: "duty_assignment",
+        entityId: inserted?.id,
+        afterJson: { massServiceId, dutyRoleId, altarServerId },
+      });
+
+      return NextResponse.json({ assignment: inserted });
+    }
+
+    if (body.action === "remove_assignment") {
+      await db.delete(dutyAssignments).where(eq(dutyAssignments.id, body.assignmentId));
+      return NextResponse.json({ success: true });
+    }
+
+    if (body.action === "update_status") {
+      const [updated] = await db
+        .update(massServices)
+        .set({
+          status: body.status,
+          approvedBy: body.status === "published" ? user.id : undefined,
+          publishedAt: body.status === "published" ? new Date() : undefined,
+          updatedAt: new Date(),
+        })
+        .where(eq(massServices.id, body.massServiceId))
+        .returning();
+
+      await logAuditEvent({
+        actorUserId: user.id,
+        actorEmail: user.email,
+        action: "schedule.status_changed",
+        entityType: "mass_service",
+        entityId: body.massServiceId,
+        afterJson: { status: body.status },
+      });
+
+      return NextResponse.json({ service: updated });
+    }
+
+    return NextResponse.json({ error: "Unsupported action." }, { status: 400 });
+  } catch (err) {
+    const status = (err as { status?: number }).status ?? 500;
+    return NextResponse.json({ error: (err as Error).message }, { status });
+  }
+}

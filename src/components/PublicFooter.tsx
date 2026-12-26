@@ -1,0 +1,108 @@
+import Link from "next/link";
+
+export function PublicFooter({
+  parishName = "St. Francis Xavier Church, Chinchwad",
+  parishAddress = "Chinchwad, Pune, Maharashtra",
+  parishEmail = "parish@sfxchinchwad.org",
+}: {
+  parishName?: string;
+  parishAddress?: string;
+  parishEmail?: string;
+}) {
+  return (
+    <footer className="bg-charcoal text-ivory/90 mt-auto border-t-4 border-gold no-print">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div>
+          <h2 className="font-serif text-xl font-semibold text-white mb-2">
+            Altar Servers Ministry
+          </h2>
+          <p className="text-sm text-ivory/75 leading-relaxed">
+            {parishName}
+            <br />
+            {parishAddress}
+          </p>
+          <p className="text-xs text-ivory/60 mt-4">
+            Contact: {parishEmail}
+          </p>
+        </div>
+
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-widest text-gold mb-3">
+            Parish & Liturgical Life
+          </h3>
+          <ul className="space-y-2 text-sm">
+            <li>
+              <Link href="/novenas/velankanni" className="hover:text-white hover:underline">
+                Velankanni Novena
+              </Link>
+            </li>
+            <li>
+              <Link href="/novenas/st-francis-xavier" className="hover:text-white hover:underline">
+                St. Francis Xavier Novena
+              </Link>
+            </li>
+            <li>
+              <Link href="/feasts" className="hover:text-white hover:underline">
+                Feasts & Solemnities
+              </Link>
+            </li>
+            <li>
+              <Link href="/calendar" className="hover:text-white hover:underline">
+                Liturgical Calendar
+              </Link>
+            </li>
+            <li>
+              <Link href="/gallery" className="hover:text-white hover:underline">
+                Photo & Video Gallery
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-widest text-gold mb-3">
+            Ministry & Safeguarding
+          </h3>
+          <ul className="space-y-2 text-sm">
+            <li>
+              <Link href="/about" className="hover:text-white hover:underline">
+                About the Ministry
+              </Link>
+            </li>
+            <li>
+              <Link href="/animators" className="hover:text-white hover:underline">
+                Meet Our Animators
+              </Link>
+            </li>
+            <li>
+              <Link href="/register" className="hover:text-white hover:underline">
+                New Altar Server Registration
+              </Link>
+            </li>
+            <li>
+              <Link href="/login" className="hover:text-white hover:underline">
+                Internal Portal Sign In
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="hover:text-white hover:underline">
+                Contact & Safeguarding
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10 py-4 px-4 sm:px-6 text-xs text-ivory/60">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-2">
+          <span>
+            &copy; {new Date().getFullYear()} {parishName} — Altar Servers Ministry.
+          </span>
+          <span>
+            Child safeguarding & data privacy enforced. Minor records are strictly private.
+          </span>
+        </div>
+      </div>
+    </footer>
+  );
+}

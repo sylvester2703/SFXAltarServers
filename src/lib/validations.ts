@@ -1,0 +1,77 @@
+import { z } from "zod";
+
+export const loginSchema = z.object({
+  email: z.string().trim().email("Please enter a valid email address."),
+  password: z.string().min(6, "Password must be at least 6 characters."),
+  totpCode: z.string().optional(),
+});
+
+export const registrationSchema = z.object({
+  childFullName: z.string().trim().min(2, "Child's full name is required.").max(120),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Valid date of birth (YYYY-MM-DD) is required."),
+  parentFullName: z.string().trim().min(2, "Parent/Guardian full name is required.").max(120),
+  parentPhone: z.string().trim().min(8, "Valid phone number is required.").max(20),
+  parentEmail: z.string().trim().email("Valid parent email is required."),
+  address: z.string().trim().max(300).optional(),
+  sacramentStatus: z.string().trim().max(120).optional(),
+  guardianConsentGiven: z.literal(true, {
+    errorMap: () => ({ message: "Parent/Guardian consent is mandatory." }),
+  }),
+  photoConsentGiven: z.boolean().default(false),
+  consentSignedBy: z.string().trim().min(2, "Guardian signature name is required.").max(120),
+  honeypot: z.string().max(0, "Spam check failed.").optional(),
+});
+
+export const leaveRequestSchema = z.object({
+  altarServerId: z.string().uuid(),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  massServiceId: z.string().uuid().optional().nullable(),
+  reason: z.string().trim().min(3, "Please provide a brief reason.").max(500),
+  supportingNote: z.string().trim().max(500).optional(),
+});
+
+export const announcementSchema = z.object({
+  title: z.string().trim().min(3).max(200),
+  content: z.string().trim().min(5).max(5000),
+  category: z.string().trim().min(2).max(80),
+  priority: z.enum(["normal", "important", "urgent"]),
+  targetAudience: z.enum(["public", "servers", "parents", "animators", "all_internal"]),
+  status: z.enum(["draft", "scheduled", "published", "archived"]),
+  isPinned: z.boolean().default(false),
+  publishAt: z.string().optional().nullable(),
+  expiresAt: z.string().optional().nullable(),
+});
+
+export const massServiceSchema = z.object({
+  title: z.string().trim().min(2).max(200),
+  serviceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  massTime: z.string().regex(/^\d{2}:\d{2}$/),
+  reportingTime: z.string().regex(/^\d{2}:\d{2}$/),
+  venue: z.string().trim().min(2).max(150),
+  celebrant: z.string().trim().max(150).optional().nullable(),
+  dressCode: z.string().trim().max(150).default("Cassock & Surplice"),
+  specialInstructions: z.string().trim().max(1000).optional().nullable(),
+});
+
+export const attendanceBatchSchema = z.object({
+  sessionId: z.string().uuid(),
+  submit: z.boolean().default(false),
+  records: z.array(
+    z.object({
+      altarServerId: z.string().uuid(),
+      status: z.enum([
+        "present",
+        "absent",
+        "late",
+        "excused",
+        "approved_leave",
+        "not_assigned",
+        "pending_verification",
+      ]),
+      arrivalTime: z.string().max(20).optional().nullable(),
+      notes: z.string().max(500).optional().nullable(),
+      correctionReason: z.string().max(500).optional().nullable(),
+    })
+  ),
+});

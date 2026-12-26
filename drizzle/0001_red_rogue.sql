@@ -1,0 +1,1 @@
+ALTER TABLE "website_settings" ADD COLUMN "whatsapp_group_url" text;

@@ -1,0 +1,181 @@
+import { asc, eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { ensureDatabaseReady } from "@/db/bootstrap";
+import { getDb } from "@/db";
+import { altarServerProfiles, groups } from "@/db/schema";
+import { requirePermission } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
+
+const createServerSchema = z.object({
+  fullName: z.string().trim().min(2).max(120),
+  dateOfBirth: z.string().optional().nullable(),
+  joiningDate: z.string().optional().nullable(),
+  groupId: z.string().uuid().optional().nullable(),
+  seniorityLevel: z.enum(["probation", "junior", "senior", "master_of_ceremonies"]).default("probation"),
+  status: z
+    .enum(["active", "newly_registered", "under_training", "temporarily_inactive", "former", "archived"])
+    .default("active"),
+  emergencyContactName: z.string().max(120).optional().nullable(),
+  emergencyContactPhone: z.string().max(30).optional().nullable(),
+  animatorNotes: z.string().max(1000).optional().nullable(),
+});
+
+export async function GET() {
+  try {
+    await ensureDatabaseReady();
+    await requirePermission("servers:view_all");
+    const db = await getDb();
+    const list = await db
+      .select()
+      .from(altarServerProfiles)
+      .orderBy(asc(altarServerProfiles.serverCode));
+    const groupList = await db.select().from(groups).orderBy(asc(groups.name));
+    return NextResponse.json({ servers: list, groups: groupList });
+  } catch (err) {
+    const status = (err as { status?: number }).status ?? 500;
+    return NextResponse.json({ error: (err as Error).message }, { status });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const actor = await requirePermission("servers:manage");
+    const body = await req.json();
+    const db = await getDb();
+
+    // Support bulk CSV/JSON import
+    if (Array.isArray(body.bulk)) {
+      const existing = await db.select().from(altarServerProfiles);
+      const existingNames = new Set(existing.map((s) => s.fullName.toLowerCase()));
+      let nextNum = existing.length + 1;
+      const inserted: string[] = [];
+      const skippedDuplicates: string[] = [];
+
+      for (const item of body.bulk) {
+        const parsed = createServerSchema.safeParse(item);
+        if (!parsed.success) continue;
+        if (existingNames.has(parsed.data.fullName.toLowerCase())) {
+          skippedDuplicates.push(parsed.data.fullName);
+          continue;
+        }
+        const serverCode = `SFX-AS-${String(nextNum++).padStart(3, "0")}`;
+        await db.insert(altarServerProfiles).values({
+          ...parsed.data,
+          serverCode,
+        });
+        existingNames.add(parsed.data.fullName.toLowerCase());
+        inserted.push(serverCode);
+      }
+
+      await logAuditEvent({
+        actorUserId: actor.id,
+        actorEmail: actor.email,
+        action: "servers.bulk_import",
+        entityType: "altar_server_profile",
+        afterJson: { insertedCount: inserted.length, skippedDuplicates },
+      });
+
+      return NextResponse.json({ insertedCount: inserted.length, skippedDuplicates }, { status: 201 });
+    }
+
+    const parsed = createServerSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.errors[0]?.message ?? "Invalid altar server details." },
+        { status: 400 }
+      );
+    }
+
+    const existing = await db.select().from(altarServerProfiles);
+    const duplicate = existing.find(
+      (s) =>
+        s.fullName.toLowerCase() === parsed.data.fullName.toLowerCase() &&
+        (parsed.data.dateOfBirth ? s.dateOfBirth === parsed.data.dateOfBirth : true)
+    );
+    if (duplicate) {
+      return NextResponse.json(
+        { error: `Possible duplicate detected: ${duplicate.fullName} (${duplicate.serverCode}).` },
+        { status: 409 }
+      );
+    }
+
+    const serverCode = `SFX-AS-${String(existing.length + 1).padStart(3, "0")}`;
+    const [created] = await db
+      .insert(altarServerProfiles)
+      .values({
+        ...parsed.data,
+        serverCode,
+      })
+      .returning();
+
+    await logAuditEvent({
+      actorUserId: actor.id,
+      actorEmail: actor.email,
+      action: "servers.created",
+      entityType: "altar_server_profile",
+      entityId: created?.id,
+      afterJson: { serverCode, fullName: parsed.data.fullName },
+    });
+
+    return NextResponse.json({ server: created }, { status: 201 });
+  } catch (err) {
+    const status = (err as { status?: number }).status ?? 500;
+    return NextResponse.json({ error: (err as Error).message }, { status });
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const actor = await requirePermission("servers:manage");
+    const body = await req.json();
+    const id = body.id as string | undefined;
+    if (!id) {
+      return NextResponse.json({ error: "Server ID is required." }, { status: 400 });
+    }
+
+    const db = await getDb();
+    const [before] = await db
+      .select()
+      .from(altarServerProfiles)
+      .where(eq(altarServerProfiles.id, id))
+      .limit(1);
+    if (!before) {
+      return NextResponse.json({ error: "Altar server not found." }, { status: 404 });
+    }
+
+    const updatePayload: Partial<typeof altarServerProfiles.$inferInsert> = {
+      updatedAt: new Date(),
+    };
+    if (body.status) {
+      updatePayload.status = body.status;
+      updatePayload.archivedAt = body.status === "archived" ? new Date() : null;
+    }
+    if (body.seniorityLevel) updatePayload.seniorityLevel = body.seniorityLevel;
+    if (body.groupId !== undefined) updatePayload.groupId = body.groupId || null;
+    if (body.animatorNotes !== undefined) updatePayload.animatorNotes = body.animatorNotes;
+
+    const [updated] = await db
+      .update(altarServerProfiles)
+      .set(updatePayload)
+      .where(eq(altarServerProfiles.id, id))
+      .returning();
+
+    await logAuditEvent({
+      actorUserId: actor.id,
+      actorEmail: actor.email,
+      action: "servers.updated",
+      entityType: "altar_server_profile",
+      entityId: id,
+      beforeJson: { status: before.status, seniorityLevel: before.seniorityLevel },
+      afterJson: { status: updated?.status, seniorityLevel: updated?.seniorityLevel },
+    });
+
+    return NextResponse.json({ server: updated });
+  } catch (err) {
+    const status = (err as { status?: number }).status ?? 500;
+    return NextResponse.json({ error: (err as Error).message }, { status });
+  }
+}

@@ -1,0 +1,89 @@
+import { and, asc, desc, eq } from "drizzle-orm";
+import { ensureDatabaseReady } from "@/db/bootstrap";
+import { getDb } from "@/db";
+import { galleryAlbums, galleryMedia, websiteSettings } from "@/db/schema";
+import { PublicHeader } from "@/components/PublicHeader";
+import { PublicFooter } from "@/components/PublicFooter";
+import { GalleryClient } from "@/components/GalleryClient";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Photo & Video Gallery",
+};
+
+export default async function GalleryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ album?: string }>;
+}) {
+  await ensureDatabaseReady();
+  const db = await getDb();
+  const { album } = await searchParams;
+
+  const [settings] = await db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1);
+  const albums = await db
+    .select()
+    .from(galleryAlbums)
+    .where(and(eq(galleryAlbums.isPublic, true), eq(galleryAlbums.isApproved, true)))
+    .orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt));
+
+  const mediaRows = await db
+    .select()
+    .from(galleryMedia)
+    .where(eq(galleryMedia.isApproved, true))
+    .orderBy(asc(galleryMedia.displayOrder), desc(galleryMedia.createdAt));
+
+  const serialized = albums.map((a) => ({
+    id: a.id,
+    title: a.title,
+    slug: a.slug,
+    category: a.category,
+    description: a.description,
+    eventDate: a.eventDate,
+    eventYear: a.eventYear,
+    coverImageUrl: a.coverImageUrl,
+    media: mediaRows
+      .filter((m) => m.albumId === a.id)
+      .map((m) => ({
+        id: m.id,
+        albumId: m.albumId,
+        mediaType: m.mediaType,
+        fileUrl: m.fileUrl,
+        caption: m.caption,
+        altText: m.altText,
+      })),
+  }));
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <PublicHeader
+        parishName={settings?.parishName}
+        ministryName={settings?.ministryName}
+      />
+
+      <main id="main-content" className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-12">
+        <header className="border-b border-charcoal pb-4 mb-8">
+          <p className="text-xs uppercase tracking-widest text-gold-dark font-semibold mb-1">
+            Parish Memories & Liturgical Life
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-burgundy">
+            Photo & Video Gallery
+          </h1>
+          <p className="text-xs text-warmgrey mt-2">
+            All published photographs are parish-approved with guardian consent verified and
+            location metadata removed.
+          </p>
+        </header>
+
+        <GalleryClient albums={serialized} initialAlbumSlug={album} />
+      </main>
+
+      <PublicFooter
+        parishName={settings?.parishName}
+        parishAddress={settings?.parishAddress}
+        parishEmail={settings?.parishEmail}
+      />
+    </div>
+  );
+}
