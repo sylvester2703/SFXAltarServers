@@ -52,10 +52,14 @@ export async function createSessionForUser(params: {
 
 export async function setSessionCookie(token: string, expiresAt: Date): Promise<void> {
   const cookieStore = await cookies();
+  const isHttpsProd =
+    process.env.NODE_ENV === "production" &&
+    (Boolean(process.env.VERCEL) ||
+      Boolean(process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://")));
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttpsProd,
     path: "/",
     expires: expiresAt,
   });

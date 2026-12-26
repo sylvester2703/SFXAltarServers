@@ -10,6 +10,15 @@ import { logAuditEvent } from "@/lib/audit";
 
 export async function POST(req: Request) {
   try {
+    if (process.env.VERCEL && !process.env.DATABASE_URL?.trim()) {
+      return NextResponse.json(
+        {
+          error:
+            "DATABASE_URL is not configured in Vercel Environment Variables. Connect a PostgreSQL database (Supabase or Neon) in Vercel Settings and redeploy.",
+        },
+        { status: 503 }
+      );
+    }
     await ensureDatabaseReady();
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);
