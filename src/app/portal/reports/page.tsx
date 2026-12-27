@@ -9,14 +9,14 @@ import {
   registrationApplications,
   websiteSettings,
 } from "@/db/schema";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { calculateAttendanceSummary, countConsecutiveAbsences } from "@/lib/attendance";
 import { ReportsClient } from "@/components/ReportsClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function ReportsPage() {
-  await requirePermission("reports:generate");
+  await requirePagePermission("reports:generate");
   const db = await getDb();
 
   const [settings] = await db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1);

@@ -1,13 +1,13 @@
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { groups, registrationApplications } from "@/db/schema";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { RegistrationsReviewClient } from "@/components/RegistrationsReviewClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function RegistrationsPage() {
-  await requirePermission("registrations:review");
+  await requirePagePermission("registrations:review");
   const db = await getDb();
 
   const [applications, groupList] = await Promise.all([

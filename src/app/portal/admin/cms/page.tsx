@@ -1,13 +1,13 @@
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { contentPages, novenaDays, novenas, priestProfiles, websiteSettings } from "@/db/schema";
-import { requireRoles } from "@/lib/auth";
+import { requirePageRoles } from "@/lib/auth";
 import { CmsAdminClient } from "@/components/CmsAdminClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function CmsAdminPage() {
-  await requireRoles(["super_admin", "animator", "parish_priest"]);
+  await requirePageRoles(["super_admin", "animator", "parish_priest"]);
   const db = await getDb();
 
   const [[about], [priest], novenaList, dayList, [settings]] = await Promise.all([

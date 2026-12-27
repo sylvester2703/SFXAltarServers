@@ -1,14 +1,14 @@
 import { asc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { altarServerProfiles, groups } from "@/db/schema";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/rbac";
 import { ServersManagerClient } from "@/components/ServersManagerClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function ServersPage() {
-  const user = await requirePermission("servers:view_all");
+  const user = await requirePagePermission("servers:view_all");
   const db = await getDb();
 
   const [servers, groupList] = await Promise.all([

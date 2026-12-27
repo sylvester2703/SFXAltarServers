@@ -1,13 +1,13 @@
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { galleryAlbums } from "@/db/schema";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { GalleryAdminClient } from "@/components/GalleryAdminClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function GalleryAdminPage() {
-  await requirePermission("gallery:manage");
+  await requirePagePermission("gallery:manage");
   const db = await getDb();
   const albums = await db
     .select()

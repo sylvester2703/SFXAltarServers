@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
@@ -183,6 +184,28 @@ export async function requireRoles(allowed: RoleName[]): Promise<AuthenticatedUs
   }
   if (!hasAnyRole(user.roles, allowed)) {
     throw new AuthError("Access restricted for your role.", 403);
+  }
+  return user;
+}
+
+export async function requirePagePermission(permission: Permission): Promise<AuthenticatedUser> {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+  if (!hasPermission(user.roles, permission)) {
+    redirect("/portal");
+  }
+  return user;
+}
+
+export async function requirePageRoles(allowed: RoleName[]): Promise<AuthenticatedUser> {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+  if (!hasAnyRole(user.roles, allowed)) {
+    redirect("/portal");
   }
   return user;
 }

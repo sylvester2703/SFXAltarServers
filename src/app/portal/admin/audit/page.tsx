@@ -1,13 +1,13 @@
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { auditLogs } from "@/db/schema";
-import { requirePermission } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { formatDateTimeIST } from "@/lib/timezone";
 
 export const dynamic = "force-dynamic";
 
 export default async function AuditLogsPage() {
-  await requirePermission("audit:view");
+  await requirePagePermission("audit:view");
   const db = await getDb();
   const logs = await db
     .select()

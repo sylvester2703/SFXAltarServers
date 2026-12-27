@@ -40,7 +40,9 @@ export async function getDb(): Promise<AppDatabase> {
         databaseUrl.includes("127.0.0.1");
       const pool = new Pool({
         connectionString: databaseUrl,
-        max: 10,
+        max: process.env.VERCEL ? 2 : 10,
+        idleTimeoutMillis: 10000,
+        connectionTimeoutMillis: 10000,
         ssl: isLocal ? undefined : { rejectUnauthorized: false },
       });
       globalForDb.__pgPool = pool;
