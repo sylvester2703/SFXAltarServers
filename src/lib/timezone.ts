@@ -45,6 +45,10 @@ export function todayISODateIST(): string {
   return `${y}-${m}-${d}`;
 }
 
+export function currentYearIST(): number {
+  return Number(todayISODateIST().slice(0, 4));
+}
+
 export function formatTime12h(hhmm: string | null | undefined): string {
   if (!hhmm) return "";
   const [hStr, mStr] = hhmm.split(":");

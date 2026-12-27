@@ -21,7 +21,18 @@ export async function ensureDatabaseReady(): Promise<void> {
             "SELECT 1 FROM information_schema.columns WHERE table_name = 'registration_applications' AND column_name = 'server_email' LIMIT 1"
           );
           if (check.rowCount && check.rowCount > 0 && colCheck.rowCount && colCheck.rowCount > 0) {
-            return;
+            // One-time check: if admin still has old default password, run seedDatabase() once to update
+            const adminCheck = await pool.query(
+              "SELECT password_hash FROM users WHERE email = 'admin@sfxchinchwad.org' LIMIT 1"
+            );
+            const adminHash = adminCheck.rows[0]?.password_hash as string | undefined;
+            if (!adminHash || !adminHash.startsWith("scrypt$")) {
+              return;
+            }
+            const { verifyPassword } = await import("@/lib/security");
+            if (!verifyPassword("ParishDev@2026!", adminHash)) {
+              return;
+            }
           }
         } catch {
           // Schema not initialized yet; proceed to migrations + seed

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { currentYearIST } from "@/lib/timezone";
 
 export function PublicFooter({
   parishName = "St. Francis Xavier Church, Chinchwad",
@@ -96,7 +97,7 @@ export function PublicFooter({
       <div className="border-t border-white/10 py-4 px-4 sm:px-6 text-xs text-ivory/60">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-2">
           <span>
-            &copy; {new Date().getFullYear()} {parishName} — Altar Servers Ministry.
+            &copy; {currentYearIST()} {parishName} — Altar Servers Ministry. All rights reserved.
           </span>
           <span>
             Child safeguarding & data privacy enforced. Minor records are strictly private.

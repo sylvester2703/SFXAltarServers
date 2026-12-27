@@ -20,7 +20,7 @@ import {
   users,
   websiteSettings,
 } from "./schema";
-import { hashPassword } from "@/lib/security";
+import { hashPassword, verifyPassword } from "@/lib/security";
 
 export async function seedDatabase(): Promise<void> {
   const db = await getDb();
@@ -141,12 +141,26 @@ export async function seedDatabase(): Promise<void> {
 
   // 3. Official Ministry & Clergy Accounts (No dummy altar server accounts)
   const devPass = "ParishDev@2026!";
+  const adminPass = "SFXAltarServers@2027";
   const adminUserId = await ensureUser({
     email: "admin@sfxchinchwad.org",
     fullName: "Ministry System Administrator",
-    password: devPass,
+    password: adminPass,
     roleNames: ["super_admin", "animator"],
   });
+
+  // Ensure existing admin account is updated if still using the old initial password
+  const [existingAdmin] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, "admin@sfxchinchwad.org"))
+    .limit(1);
+  if (existingAdmin && verifyPassword(devPass, existingAdmin.passwordHash)) {
+    await db
+      .update(users)
+      .set({ passwordHash: hashPassword(adminPass), updatedAt: new Date() })
+      .where(eq(users.id, existingAdmin.id));
+  }
 
   const sylvesterId = await ensureUser({
     email: "sylvester.gard@sfxchinchwad.org",
