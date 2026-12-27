@@ -4,9 +4,9 @@ import { useState } from "react";
 
 export function RegistrationForm() {
   const [form, setForm] = useState({
-    childFullName: "",
+    firstName: "",
+    surname: "",
     dateOfBirth: "",
-    serverEmail: "",
     serverPassword: "",
     confirmPassword: "",
     parentFullName: "",
@@ -22,6 +22,13 @@ export function RegistrationForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refCode, setRefCode] = useState<string | null>(null);
+  const [assignedEmail, setAssignedEmail] = useState<string | null>(null);
+
+  const cleanPart = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "") || "name";
+  const previewLoginEmail =
+    form.firstName || form.surname
+      ? `${cleanPart(form.firstName)}_${cleanPart(form.surname)}@sfxaltarservers.com`
+      : "name_surname@sfxaltarservers.com";
 
   const [trackRef, setTrackRef] = useState("");
   const [trackResult, setTrackResult] = useState<{
@@ -51,6 +58,7 @@ export function RegistrationForm() {
         setError(data.error ?? "Submission failed.");
       } else {
         setRefCode(data.referenceCode);
+        setAssignedEmail(data.serverEmail ?? null);
       }
     } catch {
       setError("Network error while submitting application.");
@@ -88,6 +96,12 @@ export function RegistrationForm() {
               Please retain your application reference code for tracking:
             </p>
             <p className="font-mono text-lg font-bold text-charcoal mt-2">{refCode}</p>
+            {assignedEmail && (
+              <p className="text-sm text-charcoal mt-3">
+                Altar Server Portal Login ID (active once approved):{" "}
+                <span className="font-mono font-semibold text-burgundy">{assignedEmail}</span>
+              </p>
+            )}
             <p className="text-xs text-warmgrey mt-3">
               Your application will be reviewed by our Ministry Animators. Portal access is granted
               only after verification and approval.
@@ -112,16 +126,29 @@ export function RegistrationForm() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="childFullName" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Child&apos;s Full Name *
+                <label htmlFor="firstName" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                  First Name *
                 </label>
                 <input
-                  id="childFullName"
+                  id="firstName"
                   required
-                  value={form.childFullName}
-                  onChange={(e) => setForm({ ...form, childFullName: e.target.value })}
+                  value={form.firstName}
+                  onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="surname" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                  Surname *
+                </label>
+                <input
+                  id="surname"
+                  required
+                  value={form.surname}
+                  onChange={(e) => setForm({ ...form, surname: e.target.value })}
                   className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
                 />
               </div>
@@ -143,17 +170,12 @@ export function RegistrationForm() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-ivory border border-warmgrey-border p-4">
               <div>
-                <label htmlFor="serverEmail" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Altar Server Login Email *
-                </label>
-                <input
-                  id="serverEmail"
-                  type="email"
-                  required
-                  value={form.serverEmail}
-                  onChange={(e) => setForm({ ...form, serverEmail: e.target.value })}
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
+                <span className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                  Generated Portal Login ID
+                </span>
+                <div className="border border-warmgrey-border px-3 py-2 text-sm bg-parchment font-mono text-burgundy truncate">
+                  {previewLoginEmail}
+                </div>
               </div>
               <div>
                 <label htmlFor="serverPassword" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
@@ -184,7 +206,7 @@ export function RegistrationForm() {
                 />
               </div>
               <p className="sm:col-span-3 text-xs text-warmgrey">
-                Your portal login will only be activated after an Animator reviews and approves this application (with standard Altar Server permissions).
+                Your login ID ({previewLoginEmail}) and password will only become active after an Animator approves this application.
               </p>
             </div>
 

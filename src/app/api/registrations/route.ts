@@ -61,19 +61,32 @@ export async function POST(req: Request) {
       );
     }
 
-    const serverEmail = parsed.data.serverEmail.toLowerCase();
-    const existingUser = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.email, serverEmail))
-      .limit(1);
-    if (existingUser[0]) {
-      return NextResponse.json(
-        { error: "An account with this altar server email already exists." },
-        { status: 409 }
-      );
+    const cleanPart = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")
+        .slice(0, 30) || "server";
+    const baseLocal = `${cleanPart(parsed.data.firstName)}_${cleanPart(parsed.data.surname)}`;
+    let serverEmail = `${baseLocal}@sfxaltarservers.com`;
+
+    // Ensure uniqueness if another server has the same name
+    let suffix = 2;
+    while (true) {
+      const [existingUser] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, serverEmail))
+        .limit(1);
+      const [existingApp] = await db
+        .select({ id: registrationApplications.id })
+        .from(registrationApplications)
+        .where(eq(registrationApplications.serverEmail, serverEmail))
+        .limit(1);
+      if (!existingUser && !existingApp) break;
+      serverEmail = `${baseLocal}${suffix++}@sfxaltarservers.com`;
     }
 
+    const childFullName = `${parsed.data.firstName} ${parsed.data.surname}`.trim();
     const referenceCode = `SFX-${new Date().getFullYear()}-${crypto
       .randomBytes(3)
       .toString("hex")
@@ -83,7 +96,7 @@ export async function POST(req: Request) {
       .insert(registrationApplications)
       .values({
         referenceCode,
-        childFullName: parsed.data.childFullName,
+        childFullName,
         dateOfBirth: parsed.data.dateOfBirth,
         serverEmail,
         serverPasswordHash: hashPassword(parsed.data.serverPassword),
@@ -109,6 +122,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         referenceCode,
+        serverEmail,
         status: "pending",
         message:
           "Application received. An animator will review your submission before portal activation.",

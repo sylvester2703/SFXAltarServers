@@ -59,9 +59,11 @@ export function RegistrationsReviewClient({
     );
     if (decision === "approved") {
       setMessage(
-        `Approved! Generated Server ID: ${data.serverCode}. They now appear in Altar Servers Management.${
+        `Approved! Server ID: ${data.serverCode}${
+          data.serverEmail ? ` · Login ID: ${data.serverEmail}` : ""
+        }.${
           data.tempParentPassword
-            ? ` Initial parent portal password: ${data.tempParentPassword}`
+            ? ` Initial parent password: ${data.tempParentPassword}`
             : ""
         }`
       );
