@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 interface AppRow {
@@ -25,31 +26,40 @@ export function RegistrationsReviewClient({
 }) {
   const [apps, setApps] = useState(initialApps);
   const [selectedGroup, setSelectedGroup] = useState(groups[0]?.id ?? "");
+  const [processingId, setProcessingId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-
-  async function refresh() {
-    const res = await fetch("/api/registrations/review");
-    if (res.ok) {
-      const data = await res.json();
-      setApps(data.applications);
-    }
-  }
 
   async function handleDecision(id: string, decision: "approved" | "rejected") {
     setMessage(null);
+    setProcessingId(id);
     const res = await fetch("/api/registrations/review", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, decision, groupId: selectedGroup }),
     });
     const data = await res.json();
+    setProcessingId(null);
     if (!res.ok) {
       setMessage(data.error ?? "Action failed.");
       return;
     }
+    setApps((prev) =>
+      prev.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              status: decision,
+              reviewNotes:
+                decision === "approved"
+                  ? `Approved. Assigned Server ID: ${data.serverCode}`
+                  : "Rejected",
+            }
+          : a
+      )
+    );
     if (decision === "approved") {
       setMessage(
-        `Approved! Generated Server ID: ${data.serverCode}.${
+        `Approved! Generated Server ID: ${data.serverCode}. They now appear in Altar Servers Management.${
           data.tempParentPassword
             ? ` Initial parent portal password: ${data.tempParentPassword}`
             : ""
@@ -58,14 +68,16 @@ export function RegistrationsReviewClient({
     } else {
       setMessage("Application rejected.");
     }
-    await refresh();
   }
 
   return (
     <div className="space-y-6">
       {message && (
-        <div className="border-l-4 border-burgundy bg-white border border-warmgrey-border p-4 text-sm">
-          {message}
+        <div className="border-l-4 border-burgundy bg-white border border-warmgrey-border p-4 text-sm flex flex-wrap items-center justify-between gap-3">
+          <span>{message}</span>
+          <Link href="/portal/servers" className="text-xs font-semibold text-burgundy hover:underline">
+            View Altar Servers List &rarr;
+          </Link>
         </div>
       )}
 
@@ -123,15 +135,17 @@ export function RegistrationsReviewClient({
                     <div className="flex gap-3 text-xs font-semibold">
                       <button
                         type="button"
+                        disabled={processingId === a.id}
                         onClick={() => handleDecision(a.id, "approved")}
-                        className="text-burgundy hover:underline"
+                        className="text-burgundy hover:underline disabled:opacity-50"
                       >
-                        Approve
+                        {processingId === a.id ? "Processing..." : "Approve"}
                       </button>
                       <button
                         type="button"
+                        disabled={processingId === a.id}
                         onClick={() => handleDecision(a.id, "rejected")}
-                        className="text-warmgrey hover:underline"
+                        className="text-warmgrey hover:underline disabled:opacity-50"
                       >
                         Reject
                       </button>

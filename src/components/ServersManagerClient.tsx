@@ -33,7 +33,7 @@ export function ServersManagerClient({
 }) {
   const [servers, setServers] = useState<ServerRow[]>(initialServers);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("active");
+  const [statusFilter, setStatusFilter] = useState("current");
   const [groupFilter, setGroupFilter] = useState("all");
   const [showAdd, setShowAdd] = useState(false);
   const [showBulk, setShowBulk] = useState(false);
@@ -55,7 +55,11 @@ export function ServersManagerClient({
 
   const filtered = useMemo(() => {
     return servers.filter((s) => {
-      if (statusFilter !== "all" && s.status !== statusFilter) return false;
+      if (statusFilter === "current") {
+        if (s.status === "former" || s.status === "archived") return false;
+      } else if (statusFilter !== "all" && s.status !== statusFilter) {
+        return false;
+      }
       if (groupFilter !== "all" && s.groupId !== groupFilter) return false;
       if (
         search &&
@@ -130,12 +134,13 @@ export function ServersManagerClient({
   }
 
   async function handleStatusChange(id: string, status: string) {
+    setServers((prev) => prev.map((s) => (s.id === id ? { ...s, status } : s)));
     const res = await fetch("/api/servers", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, status }),
     });
-    if (res.ok) {
+    if (!res.ok) {
       await refreshList();
     }
   }
@@ -147,16 +152,17 @@ export function ServersManagerClient({
     if (!confirmed) return;
 
     setMessage(null);
+    setServers((prev) => prev.filter((s) => s.id !== server.id));
     const res = await fetch(`/api/servers?id=${encodeURIComponent(server.id)}`, {
       method: "DELETE",
     });
     const data = await res.json();
     if (!res.ok) {
       setMessage(data.error ?? "Failed to delete altar server.");
+      await refreshList();
       return;
     }
     setMessage(`Deleted ${server.fullName} (${server.serverCode}).`);
-    await refreshList();
   }
 
   function exportCsv() {
@@ -201,8 +207,9 @@ export function ServersManagerClient({
             onChange={(e) => setStatusFilter(e.target.value)}
             className="border border-warmgrey-border bg-white px-3 py-1.5 text-sm"
           >
+            <option value="current">Active & Under Training</option>
             <option value="all">All Statuses</option>
-            <option value="active">Active</option>
+            <option value="active">Active Only</option>
             <option value="under_training">Under Training</option>
             <option value="newly_registered">Newly Registered</option>
             <option value="temporarily_inactive">Temporarily Inactive</option>
