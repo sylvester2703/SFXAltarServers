@@ -154,7 +154,7 @@ export default async function HomePage() {
             <div className="lg:col-span-5">
               <figure className="border border-warmgrey-border bg-ivory">
                 <img
-                  src="/images/church.png"
+                  src="/images/church.jpg"
                   alt="St. Francis Xavier's Church, Chinchwad"
                   className="w-full aspect-[4/3] object-cover"
                 />
