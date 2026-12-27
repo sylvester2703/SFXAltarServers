@@ -93,7 +93,7 @@ const PORTAL_NAV: NavItem[] = [
     href: "/portal/admin/gallery",
     label: "Gallery Admin",
     icon: <ImageIcon className="w-4 h-4" />,
-    roles: ["super_admin", "animator", "parish_priest"],
+    roles: ["super_admin", "animator"],
   },
   {
     href: "/portal/admin/cms",
