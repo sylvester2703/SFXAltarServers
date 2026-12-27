@@ -52,9 +52,10 @@ export async function getDb(): Promise<AppDatabase> {
       }
       const pool = new Pool({
         connectionString: connStr,
-        max: process.env.VERCEL ? 2 : 10,
-        idleTimeoutMillis: 10000,
-        connectionTimeoutMillis: 10000,
+        max: process.env.VERCEL ? 1 : 10,
+        idleTimeoutMillis: process.env.VERCEL ? 1000 : 10000,
+        connectionTimeoutMillis: 15000,
+        allowExitOnIdle: Boolean(process.env.VERCEL),
         ssl: isLocal ? undefined : { rejectUnauthorized: false },
       });
       globalForDb.__pgPool = pool;
