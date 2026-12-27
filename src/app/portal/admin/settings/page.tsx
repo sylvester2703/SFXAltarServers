@@ -63,6 +63,7 @@ export default async function SettingsAdminPage() {
         initialUsers={serializedUsers}
         initialInventory={invList}
         isSuperAdmin={actor.roles.includes("super_admin")}
+        currentUserId={actor.id}
       />
     </div>
   );

@@ -42,11 +42,13 @@ export function SettingsAdminClient({
   initialUsers,
   initialInventory,
   isSuperAdmin,
+  currentUserId,
 }: {
   initialSettings: SettingsData;
   initialUsers: UserRow[];
   initialInventory: InventoryRow[];
   isSuperAdmin: boolean;
+  currentUserId: string;
 }) {
   const [settings, setSettings] = useState(initialSettings);
   const [usersList, setUsersList] = useState(initialUsers);
@@ -75,6 +77,24 @@ export function SettingsAdminClient({
     if (res.ok) {
       setUsersList((prev) => prev.map((u) => (u.id === userId ? { ...u, isSuspended } : u)));
     }
+  }
+
+  async function deleteUserAccess(userRow: UserRow) {
+    const ok = window.confirm(
+      `Permanently delete portal access for ${userRow.fullName} (${userRow.email})? They will no longer be able to sign in.`
+    );
+    if (!ok) return;
+    setMsg(null);
+    const res = await fetch(`/api/admin/settings?userId=${encodeURIComponent(userRow.id)}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setMsg(data.error ?? "Failed to delete user access.");
+      return;
+    }
+    setUsersList((prev) => prev.filter((u) => u.id !== userRow.id));
+    setMsg(`Deleted portal access for ${userRow.email}.`);
   }
 
   async function addInventory(e: React.FormEvent) {
@@ -283,13 +303,24 @@ export function SettingsAdminClient({
                       {u.isSuspended ? "Suspended" : "Active"}
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        onClick={() => toggleSuspend(u.id, !u.isSuspended)}
-                        className="text-xs font-semibold text-burgundy hover:underline"
-                      >
-                        {u.isSuspended ? "Restore" : "Suspend"}
-                      </button>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => toggleSuspend(u.id, !u.isSuspended)}
+                          className="text-xs font-semibold text-burgundy hover:underline"
+                        >
+                          {u.isSuspended ? "Restore" : "Suspend"}
+                        </button>
+                        {u.id !== currentUserId && (
+                          <button
+                            type="button"
+                            onClick={() => deleteUserAccess(u)}
+                            className="text-xs font-semibold text-warmgrey hover:text-burgundy hover:underline"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

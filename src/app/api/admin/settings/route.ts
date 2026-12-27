@@ -108,3 +108,44 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: (err as Error).message }, { status });
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const actor = await requirePermission("users:manage");
+    const url = new URL(req.url);
+    const userId = url.searchParams.get("userId");
+
+    if (!userId) {
+      return NextResponse.json({ error: "User ID is required." }, { status: 400 });
+    }
+    if (userId === actor.id) {
+      return NextResponse.json(
+        { error: "You cannot delete your own currently signed-in account." },
+        { status: 400 }
+      );
+    }
+
+    const db = await getDb();
+    const [existing] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+    if (!existing) {
+      return NextResponse.json({ error: "User not found." }, { status: 404 });
+    }
+
+    await db.delete(users).where(eq(users.id, userId));
+
+    await logAuditEvent({
+      actorUserId: actor.id,
+      actorEmail: actor.email,
+      action: "user.deleted",
+      entityType: "user",
+      entityId: userId,
+      beforeJson: { email: existing.email, fullName: existing.fullName },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    const status = (err as { status?: number }).status ?? 500;
+    return NextResponse.json({ error: (err as Error).message }, { status });
+  }
+}

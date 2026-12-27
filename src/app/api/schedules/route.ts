@@ -8,8 +8,10 @@ import {
   availability,
   dutyAssignments,
   dutyRoles,
+  guardianLinks,
   leaveRequests,
   massServices,
+  parentProfiles,
 } from "@/db/schema";
 import { getCurrentUser, requirePermission } from "@/lib/auth";
 import { hasAnyRole } from "@/lib/rbac";
@@ -274,13 +276,44 @@ export async function PATCH(req: Request) {
         .from(altarServerProfiles)
         .where(eq(altarServerProfiles.id, altarServerId))
         .limit(1);
+      const [svc] = await db
+        .select()
+        .from(massServices)
+        .where(eq(massServices.id, massServiceId))
+        .limit(1);
+
+      const title = svc
+        ? `Mass Duty Assignment — ${svc.title} (${svc.serviceDate})`
+        : "New Mass Duty Assignment";
+      const msgBody = svc
+        ? `${srv?.fullName ?? "Your child"} has been assigned to serve at ${svc.title} on ${svc.serviceDate} at ${svc.massTime} (Reporting time: ${svc.reportingTime}, ${svc.venue}). Please sign in to the Altar Servers Portal to view details.`
+        : "You have been assigned to a Mass service. Please review and acknowledge in the portal.";
+
       if (srv?.userId) {
         await dispatchNotification({
           userId: srv.userId,
-          title: "New Mass Duty Assignment",
-          message: "You have been assigned to a Mass service. Please review and acknowledge in the portal.",
+          title,
+          message: msgBody,
           linkUrl: "/portal/schedules",
         });
+      }
+
+      // Also notify linked parent(s) / guardian(s) by email & in-app
+      const parentLinks = await db
+        .select({ parentUserId: parentProfiles.userId })
+        .from(guardianLinks)
+        .innerJoin(parentProfiles, eq(guardianLinks.parentProfileId, parentProfiles.id))
+        .where(eq(guardianLinks.altarServerId, altarServerId));
+
+      for (const link of parentLinks) {
+        if (link.parentUserId && link.parentUserId !== srv?.userId) {
+          await dispatchNotification({
+            userId: link.parentUserId,
+            title,
+            message: msgBody,
+            linkUrl: "/portal/schedules",
+          });
+        }
       }
 
       await logAuditEvent({

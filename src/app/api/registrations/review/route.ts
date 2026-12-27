@@ -14,8 +14,9 @@ import {
   users,
 } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
-import { generateRandomToken, hashPassword } from "@/lib/security";
+import { hashPassword } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
+import { sendDirectNoReplyEmail } from "@/lib/notifications";
 
 export async function GET() {
   try {
@@ -81,10 +82,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, status: "rejected" });
     }
 
+    const INITIAL_DEFAULT_PASSWORD = "ParishDev@2026!";
+
     // Approval workflow:
-    // 1. Create Altar Server User account (ONLY if serverEmail & serverPasswordHash exist, with LIMITED altar_server role)
+    // 1. Create Altar Server User account (with LIMITED altar_server role; uses chosen password or initial ParishDev@2026!)
     let serverUserId: string | null = null;
-    if (app.serverEmail && app.serverPasswordHash) {
+    if (app.serverEmail) {
       const [existingServerUser] = await db
         .select()
         .from(users)
@@ -99,7 +102,7 @@ export async function POST(req: Request) {
           .values({
             email: app.serverEmail.toLowerCase(),
             fullName: app.childFullName,
-            passwordHash: app.serverPasswordHash,
+            passwordHash: app.serverPasswordHash || hashPassword(INITIAL_DEFAULT_PASSWORD),
             isActive: true,
             emailVerifiedAt: new Date(),
           })
@@ -151,7 +154,7 @@ export async function POST(req: Request) {
     let parentUserId = existingParentUser?.id;
     let tempPassword: string | null = null;
     if (!parentUserId) {
-      tempPassword = generateRandomToken(6);
+      tempPassword = INITIAL_DEFAULT_PASSWORD;
       const [newUser] = await db
         .insert(users)
         .values({
@@ -170,6 +173,23 @@ export async function POST(req: Request) {
         .insert(userRoles)
         .values({ userId: parentUserId, roleId: parentRole.id, assignedBy: actor.id })
         .onConflictDoNothing();
+    }
+
+    // 4. Send no-reply approval email via Resend
+    const portalLoginUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app"}/login`;
+    if (app.serverEmail) {
+      await sendDirectNoReplyEmail({
+        to: app.serverEmail,
+        subject: `Altar Servers Ministry Application Approved (${serverCode})`,
+        text: `Dear ${app.childFullName},\n\nYour application to join the St. Francis Xavier's Church, Chinchwad Altar Servers Ministry has been approved.\n\nAltar Server ID: ${serverCode}\nLogin Email: ${app.serverEmail}\nInitial Password: ${app.serverPasswordHash ? "(the password you chose during registration)" : INITIAL_DEFAULT_PASSWORD}\nPortal Link: ${portalLoginUrl}\n\nPlease change your password after signing in via Account → Change Password.`,
+      });
+    }
+    if (app.parentEmail && app.parentEmail.toLowerCase() !== app.serverEmail?.toLowerCase()) {
+      await sendDirectNoReplyEmail({
+        to: app.parentEmail,
+        subject: `Altar Server Registration Approved — ${app.childFullName} (${serverCode})`,
+        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to the Altar Servers Ministry has been approved (ID: ${serverCode}).\n\nParent Portal Login Email: ${app.parentEmail}\n${tempPassword ? `Initial Password: ${tempPassword}\n` : ""}Portal Link: ${portalLoginUrl}\n\nPlease change your password after your first sign-in.`,
+      });
     }
 
     const [existingParentProfile] = await db
