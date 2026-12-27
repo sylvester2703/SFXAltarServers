@@ -1,6 +1,6 @@
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
-import { galleryAlbums } from "@/db/schema";
+import { galleryAlbums, galleryMedia } from "@/db/schema";
 import { requirePagePermission } from "@/lib/auth";
 import { GalleryAdminClient } from "@/components/GalleryAdminClient";
 
@@ -9,10 +9,10 @@ export const dynamic = "force-dynamic";
 export default async function GalleryAdminPage() {
   await requirePagePermission("gallery:manage");
   const db = await getDb();
-  const albums = await db
-    .select()
-    .from(galleryAlbums)
-    .orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt));
+  const [albums, media] = await Promise.all([
+    db.select().from(galleryAlbums).orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt)),
+    db.select().from(galleryMedia).orderBy(desc(galleryMedia.createdAt)),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -25,7 +25,7 @@ export default async function GalleryAdminPage() {
         </h1>
       </header>
 
-      <GalleryAdminClient initialAlbums={albums} />
+      <GalleryAdminClient initialAlbums={albums} initialMedia={media} />
     </div>
   );
 }

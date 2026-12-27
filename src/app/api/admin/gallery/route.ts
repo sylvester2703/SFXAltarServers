@@ -4,7 +4,8 @@ import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import { galleryAlbums, galleryMedia } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
-import { savePublicImage } from "@/lib/storage";
+import { MAX_IMAGE_SIZE_BYTES, ALLOWED_IMAGE_MIMES, savePublicImage } from "@/lib/storage";
+import { stripImageMetadata } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
 
 export async function GET() {
@@ -46,29 +47,66 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
+      if (!ALLOWED_IMAGE_MIMES.has(file.type)) {
+        return NextResponse.json(
+          { error: "Unsupported image format. Please upload JPEG, PNG, or WebP." },
+          { status: 400 }
+        );
+      }
+      if (file.size > MAX_IMAGE_SIZE_BYTES) {
+        return NextResponse.json(
+          { error: "Image exceeds maximum allowed size of 8 MB." },
+          { status: 400 }
+        );
+      }
 
       const buf = Buffer.from(await file.arrayBuffer());
-      const saved = await savePublicImage({
-        buffer: buf,
-        mimeType: file.type,
-        originalName: file.name,
-        folder: "gallery",
-      });
+      let fileUrl: string;
+      let exifStripped: boolean;
+
+      if (process.env.VERCEL && process.env.STORAGE_PROVIDER !== "supabase") {
+        // Persist stripped image directly in PostgreSQL so it works across all serverless Lambdas
+        const stripped = stripImageMetadata(buf, file.type);
+        exifStripped = stripped.stripped;
+        fileUrl = `data:${file.type};base64,${stripped.cleaned.toString("base64")}`;
+      } else {
+        const saved = await savePublicImage({
+          buffer: buf,
+          mimeType: file.type,
+          originalName: file.name,
+          folder: "gallery",
+        });
+        fileUrl = saved.publicUrl;
+        exifStripped = saved.exifStripped;
+      }
 
       const [media] = await db
         .insert(galleryMedia)
         .values({
           albumId,
           mediaType: "image",
-          fileUrl: saved.publicUrl,
+          fileUrl,
           caption: caption || null,
           altText: caption || "Parish gallery photograph",
-          exifStripped: saved.exifStripped,
+          exifStripped,
           minorConsentVerified: true,
           isApproved: true,
           uploadedBy: actor.id,
         })
         .returning();
+
+      // Set album cover automatically if it doesn't have one yet
+      const [album] = await db
+        .select()
+        .from(galleryAlbums)
+        .where(eq(galleryAlbums.id, albumId))
+        .limit(1);
+      if (album && !album.coverImageUrl) {
+        await db
+          .update(galleryAlbums)
+          .set({ coverImageUrl: fileUrl, updatedAt: new Date() })
+          .where(eq(galleryAlbums.id, albumId));
+      }
 
       await logAuditEvent({
         actorUserId: actor.id,
@@ -76,7 +114,7 @@ export async function POST(req: Request) {
         action: "gallery.photo_uploaded",
         entityType: "gallery_media",
         entityId: media?.id,
-        afterJson: { albumId, exifStripped: saved.exifStripped },
+        afterJson: { albumId, exifStripped },
       });
 
       return NextResponse.json({ media }, { status: 201 });
@@ -122,23 +160,84 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     await ensureDatabaseReady();
-    const actor = await requirePermission("gallery:approve");
+    const actor = await requirePermission("gallery:manage");
     const body = await req.json();
     const db = await getDb();
 
     if (body.albumId) {
-      await db
+      const updateFields: Partial<typeof galleryAlbums.$inferInsert> = {
+        updatedAt: new Date(),
+      };
+      if (body.title !== undefined) updateFields.title = String(body.title).trim();
+      if (body.category !== undefined) updateFields.category = String(body.category).trim();
+      if (body.description !== undefined) updateFields.description = body.description || null;
+      if (body.eventDate !== undefined) updateFields.eventDate = body.eventDate || null;
+      if (body.eventYear !== undefined) updateFields.eventYear = Number(body.eventYear) || new Date().getFullYear();
+      if (body.isPublic !== undefined) updateFields.isPublic = Boolean(body.isPublic);
+      if (body.isApproved !== undefined) {
+        updateFields.isApproved = Boolean(body.isApproved);
+        updateFields.approvedBy = actor.id;
+      }
+
+      const [updated] = await db
         .update(galleryAlbums)
-        .set({
-          isPublic: Boolean(body.isPublic),
-          isApproved: Boolean(body.isApproved),
-          approvedBy: actor.id,
-          updatedAt: new Date(),
-        })
-        .where(eq(galleryAlbums.id, body.albumId));
+        .set(updateFields)
+        .where(eq(galleryAlbums.id, body.albumId))
+        .returning();
+
+      await logAuditEvent({
+        actorUserId: actor.id,
+        actorEmail: actor.email,
+        action: "gallery.album_updated",
+        entityType: "gallery_album",
+        entityId: body.albumId,
+        afterJson: { title: updated?.title, category: updated?.category },
+      });
+
+      return NextResponse.json({ album: updated });
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ error: "Album ID is required." }, { status: 400 });
+  } catch (err) {
+    const status = (err as { status?: number }).status ?? 500;
+    return NextResponse.json({ error: (err as Error).message }, { status });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const actor = await requirePermission("gallery:manage");
+    const url = new URL(req.url);
+    const albumId = url.searchParams.get("albumId");
+    const mediaId = url.searchParams.get("mediaId");
+    const db = await getDb();
+
+    if (mediaId) {
+      await db.delete(galleryMedia).where(eq(galleryMedia.id, mediaId));
+      await logAuditEvent({
+        actorUserId: actor.id,
+        actorEmail: actor.email,
+        action: "gallery.photo_deleted",
+        entityType: "gallery_media",
+        entityId: mediaId,
+      });
+      return NextResponse.json({ success: true });
+    }
+
+    if (albumId) {
+      await db.delete(galleryAlbums).where(eq(galleryAlbums.id, albumId));
+      await logAuditEvent({
+        actorUserId: actor.id,
+        actorEmail: actor.email,
+        action: "gallery.album_deleted",
+        entityType: "gallery_album",
+        entityId: albumId,
+      });
+      return NextResponse.json({ success: true });
+    }
+
+    return NextResponse.json({ error: "albumId or mediaId is required." }, { status: 400 });
   } catch (err) {
     const status = (err as { status?: number }).status ?? 500;
     return NextResponse.json({ error: (err as Error).message }, { status });
