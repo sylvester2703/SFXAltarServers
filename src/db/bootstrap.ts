@@ -15,12 +15,22 @@ export async function ensureDatabaseReady(): Promise<void> {
       if (pool) {
         try {
           const check = await pool.query(
-            "SELECT 1 FROM website_settings ws JOIN animator_profiles ap ON ap.full_name = 'Sylvester Gard' WHERE ws.id = 1 AND ws.parish_phone <> 'Parish Office (Update in Settings)' AND ap.photo_url = '/images/animators/sylvester-gard.jpg' LIMIT 1"
+            "SELECT 1 FROM website_settings ws JOIN animator_profiles ap ON ap.full_name = 'Sylvester Gard' WHERE ws.id = 1 AND ws.ministry_name = 'SFX ALTAR SERVERS' AND ap.photo_url = '/images/animators/sylvester-gard.jpg' LIMIT 1"
+          );
+          const roleCheck = await pool.query(
+            "SELECT 1 FROM duty_roles WHERE slug = 'sprinkler-bearer' AND is_active = true LIMIT 1"
           );
           const colCheck = await pool.query(
             "SELECT 1 FROM information_schema.columns WHERE table_name = 'registration_applications' AND column_name = 'server_email' LIMIT 1"
           );
-          if (check.rowCount && check.rowCount > 0 && colCheck.rowCount && colCheck.rowCount > 0) {
+          if (
+            check.rowCount &&
+            check.rowCount > 0 &&
+            roleCheck.rowCount &&
+            roleCheck.rowCount > 0 &&
+            colCheck.rowCount &&
+            colCheck.rowCount > 0
+          ) {
             // One-time check: if admin still has old default password, run seedDatabase() once to update
             const adminCheck = await pool.query(
               "SELECT password_hash FROM users WHERE email = 'admin@sfxchinchwad.org' LIMIT 1"

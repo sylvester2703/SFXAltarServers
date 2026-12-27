@@ -273,7 +273,6 @@ export default async function PortalDashboardPage() {
                       <tr>
                         <th>Date</th>
                         <th>Mass</th>
-                        <th>Role</th>
                         <th>Report Time</th>
                         <th>Status</th>
                       </tr>
@@ -283,7 +282,6 @@ export default async function PortalDashboardPage() {
                         <tr key={d.id}>
                           <td className="text-sm">{formatDateIST(d.serviceDate)}</td>
                           <td className="text-sm font-medium">{d.title}</td>
-                          <td className="text-sm">{d.roleName}</td>
                           <td className="text-sm">{formatTime12h(d.reportingTime)}</td>
                           <td className="text-xs uppercase">{d.status}</td>
                         </tr>
@@ -381,7 +379,6 @@ export default async function PortalDashboardPage() {
               <tr>
                 <th>Date</th>
                 <th>Service</th>
-                <th>Role</th>
                 <th>Reporting Time</th>
                 <th>Status</th>
               </tr>
@@ -391,7 +388,6 @@ export default async function PortalDashboardPage() {
                 <tr key={d.id}>
                   <td className="text-sm">{formatDateIST(d.serviceDate)}</td>
                   <td className="text-sm font-medium">{d.title}</td>
-                  <td className="text-sm">{d.roleName}</td>
                   <td className="text-sm">{formatTime12h(d.reportingTime)}</td>
                   <td className="text-xs uppercase">{d.status}</td>
                 </tr>

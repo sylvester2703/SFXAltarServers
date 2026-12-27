@@ -76,15 +76,6 @@ export function detectScheduleConflicts(params: {
 
   for (const a of params.assignments) {
     assignedRoles.add(a.dutyRoleName);
-
-    if (seenServersInService.has(a.altarServerId)) {
-      warnings.push({
-        severity: "error",
-        code: "DOUBLE_BOOKED",
-        altarServerId: a.altarServerId,
-        message: `${a.serverName} is assigned more than once in this Mass service.`,
-      });
-    }
     seenServersInService.add(a.altarServerId);
 
     if (a.serverStatus !== "active" && a.serverStatus !== "under_training") {
@@ -163,7 +154,6 @@ export function recommendFairAssignments(params: {
     const hasBlockingConflict =
       c.status !== "active" ||
       c.isOnApprovedLeave ||
-      c.alreadyAssignedInService ||
       c.hasOverlappingMass;
 
     if (c.status !== "active") {
@@ -175,8 +165,8 @@ export function recommendFairAssignments(params: {
       score -= 100;
     }
     if (c.alreadyAssignedInService) {
-      reasons.push("Already assigned in this Mass");
-      score -= 100;
+      reasons.push("Also serving another duty in this Mass");
+      score -= 5;
     }
     if (c.hasOverlappingMass) {
       reasons.push("Assigned to an overlapping Mass");

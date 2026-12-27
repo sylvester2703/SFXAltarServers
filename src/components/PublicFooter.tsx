@@ -15,7 +15,7 @@ export function PublicFooter({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
         <div>
           <h2 className="font-serif text-xl font-semibold text-white mb-2">
-            Altar Servers Ministry
+            SFX ALTAR SERVERS
           </h2>
           <p className="text-sm text-ivory/75 leading-relaxed">
             {parishName}
@@ -106,7 +106,7 @@ export function PublicFooter({
       <div className="border-t border-white/10 py-4 px-4 sm:px-6 text-xs text-ivory/60">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-2">
           <span>
-            &copy; {currentYearIST()} {parishName} — Altar Servers Ministry. All rights reserved.
+            &copy; {currentYearIST()} {parishName} — SFX ALTAR SERVERS. All rights reserved.
           </span>
           <span>
             Child safeguarding & data privacy enforced. Minor records are strictly private.

@@ -14,12 +14,12 @@ const NAV_LINKS = [
   { href: "/novenas/velankanni", label: "Novenas" },
   { href: "/announcements", label: "Notices" },
   { href: "/gallery", label: "Gallery" },
-  { href: "/register", label: "Join Ministry" },
+  { href: "/register", label: "Join SFX ALTAR SERVERS" },
 ];
 
 export function PublicHeader({
-  parishName = "St. Francis Xavier Church, Chinchwad",
-  ministryName = "Altar Servers Ministry",
+  parishName = "St. Francis Xavier's Church, Chinchwad",
+  ministryName = "SFX ALTAR SERVERS",
 }: {
   parishName?: string;
   ministryName?: string;

@@ -139,7 +139,6 @@ export default async function NovenaPage({
                       </td>
                       <td className="text-xs text-warmgrey">
                         {d.celebrant && <div>Celebrant: {d.celebrant}</div>}
-                        {d.dressCode && <div>Dress: {d.dressCode}</div>}
                         {d.specialInstructions && <div>{d.specialInstructions}</div>}
                       </td>
                     </tr>

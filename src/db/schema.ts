@@ -740,8 +740,8 @@ export const auditLogs = pgTable(
 
 export const websiteSettings = pgTable("website_settings", {
   id: integer("id").primaryKey().default(1),
-  parishName: text("parish_name").default("St. Francis Xavier Church, Chinchwad").notNull(),
-  ministryName: text("ministry_name").default("Altar Servers Ministry").notNull(),
+  parishName: text("parish_name").default("St. Francis Xavier's Church, Chinchwad").notNull(),
+  ministryName: text("ministry_name").default("SFX ALTAR SERVERS").notNull(),
   parishAddress: text("parish_address").default("Chinchwad, Pune, Maharashtra").notNull(),
   parishPhone: text("parish_phone").default("To be updated by Parish Office").notNull(),
   parishEmail: text("parish_email").default("parish@example.org").notNull(),

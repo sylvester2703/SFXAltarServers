@@ -27,7 +27,7 @@ async function sendViaResend(params: {
         from,
         to: [params.to],
         subject: params.subject,
-        text: `${params.text}\n\n—\nThis is an automated no-reply message from St. Francis Xavier's Church, Chinchwad — Altar Servers Ministry.`,
+        text: `${params.text}\n\n—\nThis is an automated no-reply message from St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS.`,
       }),
     });
 

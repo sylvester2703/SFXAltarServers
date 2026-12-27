@@ -179,10 +179,10 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
             {filtered.map((ev) => (
               <tr key={ev.id}>
                 <td className="whitespace-nowrap text-sm">
-                  {new Intl.DateTimeFormat("en-IN", {
+                  {new Intl.DateTimeFormat("en-GB", {
                     timeZone: "Asia/Kolkata",
                     day: "2-digit",
-                    month: "short",
+                    month: "2-digit",
                     year: "numeric",
                     hour: "2-digit",
                     minute: "2-digit",

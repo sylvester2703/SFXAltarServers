@@ -7,24 +7,30 @@ function parseDateSafe(date: Date | string | number): Date {
   return typeof date === "string" || typeof date === "number" ? new Date(date) : date;
 }
 
+/**
+ * Formats a date in DD/MM/YYYY (Asia/Kolkata).
+ */
 export function formatDateIST(date: Date | string | number): string {
   const d = parseDateSafe(date);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat("en-GB", {
     timeZone: PARISH_TIMEZONE,
     day: "2-digit",
-    month: "short",
+    month: "2-digit",
     year: "numeric",
   }).format(d);
 }
 
+/**
+ * Formats a date + time in DD/MM/YYYY, hh:mm AM/PM (Asia/Kolkata).
+ */
 export function formatDateTimeIST(date: Date | string | number): string {
-  const d = typeof date === "string" || typeof date === "number" ? new Date(date) : date;
+  const d = parseDateSafe(date);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat("en-GB", {
     timeZone: PARISH_TIMEZONE,
     day: "2-digit",
-    month: "short",
+    month: "2-digit",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",

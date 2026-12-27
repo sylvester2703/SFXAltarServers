@@ -7,6 +7,6 @@ export function formatParishWhatsAppMessage(params: {
   title: string;
   body: string;
 }): string {
-  const header = `*${params.parishName ?? "St. Francis Xavier Church, Chinchwad"} — Altar Servers Ministry*`;
+  const header = `*${params.parishName ?? "St. Francis Xavier's Church, Chinchwad"} — SFX ALTAR SERVERS*`;
   return `${header}\n\n*${params.title}*\n${params.body}`;
 }

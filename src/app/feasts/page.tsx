@@ -103,9 +103,6 @@ export default async function FeastsPage({
                 {feast.description && (
                   <p className="text-sm text-charcoal/85 mt-3">{feast.description}</p>
                 )}
-                {feast.dressCode && (
-                  <p className="text-xs text-warmgrey mt-2">Dress Code: {feast.dressCode}</p>
-                )}
 
                 {linkedServices.length > 0 && (
                   <div className="mt-4 pt-4 border-t border-warmgrey-border">

@@ -57,7 +57,7 @@ describe("Attendance Calculations", () => {
 });
 
 describe("Scheduling Conflict Detection & Fair Opportunity", () => {
-  it("detects double booking, approved leave, inactive server, and overlapping Mass", () => {
+  it("allows multiple duties in the same Mass while detecting approved leave, overlapping Mass, and missing roles", () => {
     const conflicts = detectScheduleConflicts({
       serviceDate: "2026-12-27",
       massTime: "08:00",
@@ -67,31 +67,30 @@ describe("Scheduling Conflict Detection & Fair Opportunity", () => {
           serverName: "Server One",
           serverStatus: "active",
           serverSeniority: "probation",
-          dutyRoleName: "Master of Ceremonies",
-          roleMinSeniority: "master_of_ceremonies",
+          dutyRoleName: "Cross Bearer",
+          roleMinSeniority: "probation",
         },
         {
           altarServerId: "s1",
           serverName: "Server One",
           serverStatus: "active",
           serverSeniority: "probation",
-          dutyRoleName: "Bell Server",
-          roleMinSeniority: "junior",
+          dutyRoleName: "Sprinkler Bearer",
+          roleMinSeniority: "probation",
         },
       ],
       sameDayOtherAssignments: [
-        { altarServerId: "s1", massTime: "08:30", serviceTitle: "Chapel Mass" },
+        { altarServerId: "s1", massTime: "08:30", serviceTitle: "Evening Mass" },
       ],
       approvedLeaveServerIds: new Set(["s1"]),
       unavailableServerIds: new Set(),
-      requiredRoleNames: ["Cross Bearer"],
+      requiredRoleNames: ["Main 1"],
     });
 
     const codes = conflicts.map((c) => c.code);
-    expect(codes).toContain("DOUBLE_BOOKED");
+    expect(codes).not.toContain("DOUBLE_BOOKED");
     expect(codes).toContain("APPROVED_LEAVE");
     expect(codes).toContain("OVERLAPPING_MASS");
-    expect(codes).toContain("INSUFFICIENT_SENIORITY");
     expect(codes).toContain("MISSING_REQUIRED_ROLE");
   });
 

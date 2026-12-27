@@ -77,6 +77,16 @@ export default async function ContactPage() {
                   entrance and parking, and restrooms.
                 </dd>
               </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wider text-warmgrey font-semibold">
+                  Animator Contacts (For Discrepancies &amp; Enquiries)
+                </dt>
+                <dd className="text-charcoal mt-1 space-y-1">
+                  <div>Sylvester: 9527561595</div>
+                  <div>Eshita: 9518386013</div>
+                  <div>Ashton: 9119461367</div>
+                </dd>
+              </div>
               <div className="pt-2 flex flex-wrap gap-4">
                 <a
                   href="https://maps.app.goo.gl/8imm1z5ZvYDC4LP99"

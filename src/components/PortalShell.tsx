@@ -158,7 +158,7 @@ export function PortalShell({
               {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
             <Link href="/portal" className="font-serif text-lg sm:text-xl font-semibold">
-              SFX Altar Servers Portal
+              SFX ALTAR SERVERS
             </Link>
           </div>
 
@@ -221,6 +221,14 @@ export function PortalShell({
               );
             })}
           </nav>
+          <div className="p-4 border-t border-warmgrey-border text-[11px] text-warmgrey space-y-1">
+            <div className="font-semibold text-charcoal uppercase tracking-wider">
+              Enquiries &amp; Discrepancies
+            </div>
+            <div>Sylvester: 9527561595</div>
+            <div>Eshita: 9518386013</div>
+            <div>Ashton: 9119461367</div>
+          </div>
         </aside>
 
         <main id="main-content" className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl">

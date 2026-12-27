@@ -73,11 +73,16 @@ export function SchedulesManagerClient({
   const [newSvc, setNewSvc] = useState({
     title: "",
     serviceDate: new Date().toISOString().slice(0, 10),
-    massTime: "08:00",
-    reportingTime: "07:40",
-    venue: "Main Church",
-    dressCode: "Cassock & Surplice",
+    massTime: "08:15",
+    reportingTime: "07:55",
+    venue: "St. Francis Xavier's Church, Chinchwad",
+    dressCode: "Standard",
   });
+
+  function formatDMY(iso: string): string {
+    const [y, m, d] = iso.split("-");
+    return d && m && y ? `${d}/${m}/${y}` : iso;
+  }
 
   const [assignRoleId, setAssignRoleId] = useState(dutyRoles[0]?.id ?? "");
   const [assignServerId, setAssignServerId] = useState("");
@@ -178,6 +183,22 @@ export function SchedulesManagerClient({
     }
   }
 
+  async function handleNotifyAssigned() {
+    if (!activeService) return;
+    setMessage(null);
+    const res = await fetch("/api/schedules", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "notify_assigned", massServiceId: activeService.id }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setMessage(`Sent no-reply email & portal notifications (${data.notifiedCount ?? 0} recipients).`);
+    } else {
+      setMessage(data.error ?? "Failed to send notifications.");
+    }
+  }
+
   return (
     <div className="space-y-6">
       {message && (
@@ -201,10 +222,10 @@ export function SchedulesManagerClient({
       {showNew && canManage && (
         <form onSubmit={handleCreateService} className="bg-white border border-warmgrey-border p-5 space-y-4">
           <h2 className="font-serif text-xl font-semibold text-burgundy">New Mass Service</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <input
               required
-              placeholder="Service Title"
+              placeholder="Service Title (e.g. Sunday 8:15 AM Mass)"
               value={newSvc.title}
               onChange={(e) => setNewSvc({ ...newSvc, title: e.target.value })}
               className="border border-warmgrey-border px-3 py-2 text-sm"
@@ -214,13 +235,6 @@ export function SchedulesManagerClient({
               required
               value={newSvc.serviceDate}
               onChange={(e) => setNewSvc({ ...newSvc, serviceDate: e.target.value })}
-              className="border border-warmgrey-border px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Venue"
-              value={newSvc.venue}
-              onChange={(e) => setNewSvc({ ...newSvc, venue: e.target.value })}
               className="border border-warmgrey-border px-3 py-2 text-sm"
             />
             <div>
@@ -240,14 +254,6 @@ export function SchedulesManagerClient({
                 required
                 value={newSvc.reportingTime}
                 onChange={(e) => setNewSvc({ ...newSvc, reportingTime: e.target.value })}
-                className="w-full border border-warmgrey-border px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] uppercase text-warmgrey mb-1">Dress Code</label>
-              <input
-                value={newSvc.dressCode}
-                onChange={(e) => setNewSvc({ ...newSvc, dressCode: e.target.value })}
                 className="w-full border border-warmgrey-border px-3 py-2 text-sm"
               />
             </div>
@@ -275,7 +281,7 @@ export function SchedulesManagerClient({
                 >
                   <div className="font-medium text-charcoal">{s.title}</div>
                   <div className="text-xs text-warmgrey mt-0.5">
-                    {s.serviceDate} · {s.massTime} · {s.status.toUpperCase()}
+                    {formatDMY(s.serviceDate)} · {s.massTime} · {s.status.toUpperCase()}
                   </div>
                 </button>
               </li>
@@ -296,8 +302,8 @@ export function SchedulesManagerClient({
                     {activeService.title}
                   </h2>
                   <p className="text-xs text-warmgrey mt-0.5">
-                    {activeService.serviceDate} · Mass {activeService.massTime} · Report{" "}
-                    {activeService.reportingTime} · {activeService.venue}
+                    {formatDMY(activeService.serviceDate)} · Mass {activeService.massTime} · Report{" "}
+                    {activeService.reportingTime}
                   </p>
                 </div>
                 {canManage && (
@@ -305,12 +311,21 @@ export function SchedulesManagerClient({
                     <WhatsAppGroupShareButton
                       whatsappGroupUrl={whatsappGroupUrl}
                       parishName={parishName}
-                      title={`${activeService.title} (${activeService.serviceDate})`}
-                      messageBody={`Mass: ${activeService.massTime} | Report: ${activeService.reportingTime} | Venue: ${activeService.venue}\n${assignments
-                        .map((a) => `• ${a.roleName}: ${a.serverName}`)
+                      title={`${activeService.title} (${formatDMY(activeService.serviceDate)})`}
+                      messageBody={`Mass: ${activeService.massTime} | Report: ${activeService.reportingTime}\nAltar Servers Serving:\n${Array.from(
+                        new Set(assignments.map((a) => a.serverName))
+                      )
+                        .map((name) => `• ${name}`)
                         .join("\n")}`}
-                      label="Share Roster to Group"
+                      label="Send List to WhatsApp Group"
                     />
+                    <button
+                      type="button"
+                      onClick={handleNotifyAssigned}
+                      className="border border-burgundy text-burgundy px-3 py-1.5 text-xs font-semibold uppercase tracking-wider hover:bg-burgundy-muted"
+                    >
+                      Email Assigned Servers
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleStatusUpdate("review")}
@@ -346,9 +361,9 @@ export function SchedulesManagerClient({
               <table className="editorial-table">
                 <thead>
                   <tr>
-                    <th>Liturgical Role</th>
+                    {canManage && <th>Liturgical Role</th>}
                     <th>Altar Server</th>
-                    <th>Reason</th>
+                    {canManage && <th>Reason</th>}
                     <th>Status</th>
                     <th>Action</th>
                   </tr>
@@ -356,12 +371,14 @@ export function SchedulesManagerClient({
                 <tbody>
                   {assignments.map((a) => (
                     <tr key={a.id}>
-                      <td className="font-medium text-sm">{a.roleName}</td>
+                      {canManage && <td className="font-medium text-sm">{a.roleName}</td>}
                       <td className="text-sm">
                         {a.serverName}{" "}
                         <span className="text-xs font-mono text-warmgrey">({a.serverCode})</span>
                       </td>
-                      <td className="text-xs text-warmgrey">{a.assignmentReason ?? "—"}</td>
+                      {canManage && (
+                        <td className="text-xs text-warmgrey">{a.assignmentReason ?? "—"}</td>
+                      )}
                       <td className="text-xs uppercase font-semibold">{a.status}</td>
                       <td>
                         <div className="flex gap-2">

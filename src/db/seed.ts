@@ -53,7 +53,7 @@ export async function seedDatabase(): Promise<void> {
     await db.insert(websiteSettings).values({
       id: 1,
       parishName: "St. Francis Xavier's Church, Chinchwad",
-      ministryName: "Altar Servers Ministry",
+      ministryName: "SFX ALTAR SERVERS",
       parishAddress: "Service Rd, Kalbhor Nagar, MIDC, Chinchwad, Pimpri-Chinchwad, Maharashtra 411019",
       parishPhone: "020 2747 2862",
       parishEmail: "parish@sfxchinchwad.org",
@@ -69,11 +69,12 @@ export async function seedDatabase(): Promise<void> {
         faqs: true,
       },
     });
-  } else if (existingSettings[0].parishPhone === "Parish Office (Update in Settings)") {
+  } else {
     await db
       .update(websiteSettings)
       .set({
         parishName: "St. Francis Xavier's Church, Chinchwad",
+        ministryName: "SFX ALTAR SERVERS",
         parishAddress:
           "Service Rd, Kalbhor Nagar, MIDC, Chinchwad, Pimpri-Chinchwad, Maharashtra 411019",
         parishPhone: "020 2747 2862",
@@ -247,22 +248,40 @@ export async function seedDatabase(): Promise<void> {
     });
   }
 
-  // 6. Liturgical Duty Roles
+  // 6. Liturgical Duty Roles (Exact Parish Duties)
   const roleNames = [
-    { name: "Master of Ceremonies", slug: "master-of-ceremonies", minSeniority: "master_of_ceremonies", displayOrder: 1 },
-    { name: "Cross Bearer", slug: "cross-bearer", minSeniority: "junior", displayOrder: 2 },
-    { name: "Candle Bearer", slug: "candle-bearer", minSeniority: "probation", displayOrder: 3 },
-    { name: "Thurifer", slug: "thurifer", minSeniority: "senior", displayOrder: 4 },
-    { name: "Boat Bearer", slug: "boat-bearer", minSeniority: "probation", displayOrder: 5 },
-    { name: "Bell Server", slug: "bell-server", minSeniority: "junior", displayOrder: 6 },
-    { name: "Book Bearer", slug: "book-bearer", minSeniority: "junior", displayOrder: 7 },
-    { name: "Credence Table Assistant", slug: "credence-assistant", minSeniority: "probation", displayOrder: 8 },
-    { name: "Procession Server", slug: "procession-server", minSeniority: "probation", displayOrder: 9 },
+    { name: "Cross Bearer", slug: "cross-bearer", description: "Carries the processional cross", minSeniority: "probation", displayOrder: 1 },
+    { name: "Candle Bearer 1 (Procession)", slug: "candle-bearer-1", description: "Two candle bearers during the procession", minSeniority: "probation", displayOrder: 2 },
+    { name: "Candle Bearer 2 (Gospel)", slug: "candle-bearer-2", description: "Two candle bearers during the Gospel", minSeniority: "probation", displayOrder: 3 },
+    { name: "Boat Bearer", slug: "boat-bearer", description: "Carries the incense boat", minSeniority: "probation", displayOrder: 4 },
+    { name: "Thurifer Bearer", slug: "thurifer-bearer", description: "Carries and swings the thurible", minSeniority: "probation", displayOrder: 5 },
+    { name: "Main 1", slug: "main-1", description: "Two altar servers", minSeniority: "probation", displayOrder: 6 },
+    { name: "Main 2", slug: "main-2", description: "Two altar servers", minSeniority: "probation", displayOrder: 7 },
+    { name: "Staff Bearer (Bishop Mass)", slug: "staff-bearer", description: "One server only during Bishop Mass", minSeniority: "probation", displayOrder: 8 },
+    { name: "Miter Bearer (Bishop Mass)", slug: "miter-bearer", description: "One server only during Bishop Mass", minSeniority: "probation", displayOrder: 9 },
+    { name: "Sprinkler Bearer", slug: "sprinkler-bearer", description: "One or two servers", minSeniority: "probation", displayOrder: 10 },
   ];
+  const validSlugs = new Set(roleNames.map((r) => r.slug));
+  const existingDutyRoles = await db.select().from(dutyRoles);
+  for (const existing of existingDutyRoles) {
+    if (!validSlugs.has(existing.slug)) {
+      await db.update(dutyRoles).set({ isActive: false }).where(eq(dutyRoles.id, existing.id));
+    }
+  }
   for (const dr of roleNames) {
     const existing = await db.select().from(dutyRoles).where(eq(dutyRoles.slug, dr.slug)).limit(1);
     if (!existing[0]) {
       await db.insert(dutyRoles).values(dr);
+    } else {
+      await db
+        .update(dutyRoles)
+        .set({
+          name: dr.name,
+          description: dr.description,
+          displayOrder: dr.displayOrder,
+          isActive: true,
+        })
+        .where(eq(dutyRoles.id, existing[0].id));
     }
   }
 

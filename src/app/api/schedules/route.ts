@@ -156,9 +156,17 @@ export async function GET(req: Request) {
       }
     }
 
+    const isManager = hasAnyRole(user.roles, ["super_admin", "animator"]);
+    const sanitizedAssignments = isManager
+      ? assignments
+      : assignments.map((a) => ({
+          ...a,
+          roleName: "Assigned",
+        }));
+
     return NextResponse.json({
       service,
-      assignments,
+      assignments: sanitizedAssignments,
       dutyRoles: rolesList,
       servers: servers.filter((s) => s.status === "active" || s.status === "under_training"),
       conflicts,
@@ -282,11 +290,13 @@ export async function PATCH(req: Request) {
         .where(eq(massServices.id, massServiceId))
         .limit(1);
 
+      const [y, m, d] = svc?.serviceDate.split("-") ?? [];
+      const formattedDate = d && m && y ? `${d}/${m}/${y}` : svc?.serviceDate;
       const title = svc
-        ? `Mass Duty Assignment — ${svc.title} (${svc.serviceDate})`
-        : "New Mass Duty Assignment";
+        ? `Mass Serving Schedule — ${svc.title} (${formattedDate})`
+        : "New Mass Serving Schedule";
       const msgBody = svc
-        ? `${srv?.fullName ?? "Your child"} has been assigned to serve at ${svc.title} on ${svc.serviceDate} at ${svc.massTime} (Reporting time: ${svc.reportingTime}, ${svc.venue}). Please sign in to the Altar Servers Portal to view details.`
+        ? `${srv?.fullName ?? "Your child"} has been assigned to serve at ${svc.title} on ${formattedDate} at ${svc.massTime} (Reporting time: ${svc.reportingTime}). Please sign in to the SFX ALTAR SERVERS portal to view details.`
         : "You have been assigned to a Mass service. Please review and acknowledge in the portal.";
 
       if (srv?.userId) {
@@ -326,6 +336,71 @@ export async function PATCH(req: Request) {
       });
 
       return NextResponse.json({ assignment: inserted });
+    }
+
+    if (body.action === "notify_assigned") {
+      const [svc] = await db
+        .select()
+        .from(massServices)
+        .where(eq(massServices.id, body.massServiceId))
+        .limit(1);
+      if (!svc) return NextResponse.json({ error: "Mass service not found." }, { status: 404 });
+
+      const assignedRows = await db
+        .select({
+          altarServerId: dutyAssignments.altarServerId,
+          fullName: altarServerProfiles.fullName,
+          userId: altarServerProfiles.userId,
+        })
+        .from(dutyAssignments)
+        .innerJoin(altarServerProfiles, eq(dutyAssignments.altarServerId, altarServerProfiles.id))
+        .where(eq(dutyAssignments.massServiceId, svc.id));
+
+      const uniqueServers = new Map<string, { fullName: string; userId: string | null }>();
+      for (const r of assignedRows) {
+        if (!uniqueServers.has(r.altarServerId)) {
+          uniqueServers.set(r.altarServerId, { fullName: r.fullName, userId: r.userId });
+        }
+      }
+
+      const [y, m, d] = svc.serviceDate.split("-");
+      const formattedDate = d && m && y ? `${d}/${m}/${y}` : svc.serviceDate;
+      let notifiedCount = 0;
+
+      for (const [serverId, srv] of uniqueServers.entries()) {
+        const title = `Mass Serving Schedule — ${svc.title} (${formattedDate})`;
+        const msgBody = `${srv.fullName} is assigned to serve at ${svc.title} on ${formattedDate} at ${svc.massTime} (Reporting time: ${svc.reportingTime}). Please sign in to the SFX ALTAR SERVERS portal to acknowledge.`;
+
+        if (srv.userId) {
+          await dispatchNotification({
+            userId: srv.userId,
+            title,
+            message: msgBody,
+            linkUrl: "/portal/schedules",
+          });
+          notifiedCount++;
+        }
+
+        const parentLinks = await db
+          .select({ parentUserId: parentProfiles.userId })
+          .from(guardianLinks)
+          .innerJoin(parentProfiles, eq(guardianLinks.parentProfileId, parentProfiles.id))
+          .where(eq(guardianLinks.altarServerId, serverId));
+
+        for (const link of parentLinks) {
+          if (link.parentUserId && link.parentUserId !== srv.userId) {
+            await dispatchNotification({
+              userId: link.parentUserId,
+              title,
+              message: msgBody,
+              linkUrl: "/portal/schedules",
+            });
+            notifiedCount++;
+          }
+        }
+      }
+
+      return NextResponse.json({ success: true, notifiedCount });
     }
 
     if (body.action === "remove_assignment") {

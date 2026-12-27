@@ -40,9 +40,15 @@ export default async function AnimatorsPage() {
             Meet Our Animators
           </h1>
           <p className="text-sm text-warmgrey mt-2 max-w-2xl">
-            Our animators guide, train, and accompany the altar servers of{" "}
-            {settings?.parishName ?? "St. Francis Xavier Church, Chinchwad"}.
+            Our animators guide, train, and accompany SFX ALTAR SERVERS at{" "}
+            {settings?.parishName ?? "St. Francis Xavier's Church, Chinchwad"}.
           </p>
+          <div className="mt-4 bg-white border border-warmgrey-border p-4 text-sm">
+            <span className="font-semibold text-burgundy">
+              For any discrepancies or enquiries, please contact our Animators:
+            </span>{" "}
+            Sylvester (9527561595) · Eshita (9518386013) · Ashton (9119461367)
+          </div>
         </header>
 
         <div className="space-y-10">
