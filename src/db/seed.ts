@@ -181,6 +181,7 @@ export async function seedDatabase(): Promise<void> {
       {
         userId: sylvesterId,
         fullName: "Sylvester Gard",
+        photoUrl: "/images/animators/sylvester-gard.jpg",
         designation: "Animator",
         responsibilities: "Ministry Coordination, Liturgical Formation & Feast Schedules",
         bio: "Guiding the Altar Servers Ministry of St. Francis Xavier's Church, Chinchwad in liturgical discipline and reverence.",
@@ -209,6 +210,11 @@ export async function seedDatabase(): Promise<void> {
         showPublicContact: false,
       },
     ]);
+  } else {
+    await db
+      .update(animatorProfiles)
+      .set({ photoUrl: "/images/animators/sylvester-gard.jpg", updatedAt: new Date() })
+      .where(eq(animatorProfiles.fullName, "Sylvester Gard"));
   }
 
   // 5. Parish Priest Profile

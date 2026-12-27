@@ -82,13 +82,52 @@ export async function POST(req: Request) {
     }
 
     // Approval workflow:
-    // 1. Generate Altar Server ID & Profile
+    // 1. Create Altar Server User account (ONLY if serverEmail & serverPasswordHash exist, with LIMITED altar_server role)
+    let serverUserId: string | null = null;
+    if (app.serverEmail && app.serverPasswordHash) {
+      const [existingServerUser] = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, app.serverEmail.toLowerCase()))
+        .limit(1);
+
+      if (existingServerUser) {
+        serverUserId = existingServerUser.id;
+      } else {
+        const [createdSrvUser] = await db
+          .insert(users)
+          .values({
+            email: app.serverEmail.toLowerCase(),
+            fullName: app.childFullName,
+            passwordHash: app.serverPasswordHash,
+            isActive: true,
+            emailVerifiedAt: new Date(),
+          })
+          .returning();
+        serverUserId = createdSrvUser!.id;
+      }
+
+      const [serverRole] = await db
+        .select()
+        .from(roles)
+        .where(eq(roles.name, "altar_server"))
+        .limit(1);
+      if (serverRole && serverUserId) {
+        await db
+          .insert(userRoles)
+          .values({ userId: serverUserId, roleId: serverRole.id, assignedBy: actor.id })
+          .onConflictDoNothing();
+      }
+    }
+
+    // 2. Generate Altar Server ID & Profile
     const existingServers = await db.select({ id: altarServerProfiles.id }).from(altarServerProfiles);
     const serverCode = `SFX-AS-${String(existingServers.length + 1).padStart(3, "0")}`;
 
     const [createdServer] = await db
       .insert(altarServerProfiles)
       .values({
+        userId: serverUserId,
         serverCode,
         fullName: app.childFullName,
         dateOfBirth: app.dateOfBirth,
@@ -101,7 +140,7 @@ export async function POST(req: Request) {
       })
       .returning();
 
-    // 2. Ensure Parent User + Parent Profile + Guardian Link
+    // 3. Ensure Parent User + Parent Profile + Guardian Link (ONLY if parentEmail differs from serverEmail)
     const [parentRole] = await db.select().from(roles).where(eq(roles.name, "parent")).limit(1);
     const [existingParentUser] = await db
       .select()
@@ -126,7 +165,7 @@ export async function POST(req: Request) {
       parentUserId = newUser!.id;
     }
 
-    if (parentRole) {
+    if (parentRole && parentUserId !== serverUserId) {
       await db
         .insert(userRoles)
         .values({ userId: parentUserId, roleId: parentRole.id, assignedBy: actor.id })

@@ -3,8 +3,9 @@ import { eq, gt } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
-import { registrationApplications } from "@/db/schema";
+import { registrationApplications, users } from "@/db/schema";
 import { registrationSchema } from "@/lib/validations";
+import { hashPassword } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
 
 export async function GET(req: Request) {
@@ -60,6 +61,19 @@ export async function POST(req: Request) {
       );
     }
 
+    const serverEmail = parsed.data.serverEmail.toLowerCase();
+    const existingUser = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, serverEmail))
+      .limit(1);
+    if (existingUser[0]) {
+      return NextResponse.json(
+        { error: "An account with this altar server email already exists." },
+        { status: 409 }
+      );
+    }
+
     const referenceCode = `SFX-${new Date().getFullYear()}-${crypto
       .randomBytes(3)
       .toString("hex")
@@ -71,6 +85,8 @@ export async function POST(req: Request) {
         referenceCode,
         childFullName: parsed.data.childFullName,
         dateOfBirth: parsed.data.dateOfBirth,
+        serverEmail,
+        serverPasswordHash: hashPassword(parsed.data.serverPassword),
         parentFullName: parsed.data.parentFullName,
         parentPhone: parsed.data.parentPhone,
         parentEmail: parsed.data.parentEmail.toLowerCase(),

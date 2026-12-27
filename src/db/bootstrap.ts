@@ -15,9 +15,12 @@ export async function ensureDatabaseReady(): Promise<void> {
       if (pool) {
         try {
           const check = await pool.query(
-            "SELECT 1 FROM website_settings WHERE id = 1 AND parish_phone <> 'Parish Office (Update in Settings)' LIMIT 1"
+            "SELECT 1 FROM website_settings ws JOIN animator_profiles ap ON ap.full_name = 'Sylvester Gard' WHERE ws.id = 1 AND ws.parish_phone <> 'Parish Office (Update in Settings)' AND ap.photo_url = '/images/animators/sylvester-gard.jpg' LIMIT 1"
           );
-          if (check.rowCount && check.rowCount > 0) {
+          const colCheck = await pool.query(
+            "SELECT 1 FROM information_schema.columns WHERE table_name = 'registration_applications' AND column_name = 'server_email' LIMIT 1"
+          );
+          if (check.rowCount && check.rowCount > 0 && colCheck.rowCount && colCheck.rowCount > 0) {
             return;
           }
         } catch {

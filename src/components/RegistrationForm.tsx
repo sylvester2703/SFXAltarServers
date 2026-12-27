@@ -6,6 +6,9 @@ export function RegistrationForm() {
   const [form, setForm] = useState({
     childFullName: "",
     dateOfBirth: "",
+    serverEmail: "",
+    serverPassword: "",
+    confirmPassword: "",
     parentFullName: "",
     parentPhone: "",
     parentEmail: "",
@@ -30,8 +33,12 @@ export function RegistrationForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitting(true);
     setError(null);
+    if (form.serverPassword !== form.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setSubmitting(true);
 
     try {
       const res = await fetch("/api/registrations", {
@@ -132,6 +139,53 @@ export function RegistrationForm() {
                   className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
                 />
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-ivory border border-warmgrey-border p-4">
+              <div>
+                <label htmlFor="serverEmail" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                  Altar Server Login Email *
+                </label>
+                <input
+                  id="serverEmail"
+                  type="email"
+                  required
+                  value={form.serverEmail}
+                  onChange={(e) => setForm({ ...form, serverEmail: e.target.value })}
+                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                />
+              </div>
+              <div>
+                <label htmlFor="serverPassword" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                  Create Password (min 8 chars) *
+                </label>
+                <input
+                  id="serverPassword"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={form.serverPassword}
+                  onChange={(e) => setForm({ ...form, serverPassword: e.target.value })}
+                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                />
+              </div>
+              <div>
+                <label htmlFor="confirmPassword" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                  Confirm Password *
+                </label>
+                <input
+                  id="confirmPassword"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={form.confirmPassword}
+                  onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                />
+              </div>
+              <p className="sm:col-span-3 text-xs text-warmgrey">
+                Your portal login will only be activated after an Animator reviews and approves this application (with standard Altar Server permissions).
+              </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

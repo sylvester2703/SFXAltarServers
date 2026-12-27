@@ -540,6 +540,8 @@ export const registrationApplications = pgTable("registration_applications", {
   referenceCode: text("reference_code").notNull().unique(),
   childFullName: text("child_full_name").notNull(),
   dateOfBirth: text("date_of_birth").notNull(),
+  serverEmail: text("server_email"),
+  serverPasswordHash: text("server_password_hash"),
   parentFullName: text("parent_full_name").notNull(),
   parentPhone: text("parent_phone").notNull(),
   parentEmail: text("parent_email").notNull(),
