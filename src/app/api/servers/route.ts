@@ -179,3 +179,46 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: (err as Error).message }, { status });
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const actor = await requirePermission("servers:manage");
+    const url = new URL(req.url);
+    const id = url.searchParams.get("id");
+    if (!id) {
+      return NextResponse.json({ error: "Server ID is required." }, { status: 400 });
+    }
+
+    const db = await getDb();
+    const [existing] = await db
+      .select()
+      .from(altarServerProfiles)
+      .where(eq(altarServerProfiles.id, id))
+      .limit(1);
+
+    if (!existing) {
+      return NextResponse.json({ error: "Altar server not found." }, { status: 404 });
+    }
+
+    await db.delete(altarServerProfiles).where(eq(altarServerProfiles.id, id));
+
+    await logAuditEvent({
+      actorUserId: actor.id,
+      actorEmail: actor.email,
+      action: "servers.deleted",
+      entityType: "altar_server_profile",
+      entityId: id,
+      beforeJson: {
+        serverCode: existing.serverCode,
+        fullName: existing.fullName,
+        status: existing.status,
+      },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    const status = (err as { status?: number }).status ?? 500;
+    return NextResponse.json({ error: (err as Error).message }, { status });
+  }
+}

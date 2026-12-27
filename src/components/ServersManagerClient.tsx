@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, Plus, Printer, Upload } from "lucide-react";
+import { Download, Plus, Printer, Trash2, Upload } from "lucide-react";
 
 export interface ServerRow {
   id: string;
@@ -138,6 +138,25 @@ export function ServersManagerClient({
     if (res.ok) {
       await refreshList();
     }
+  }
+
+  async function handleDelete(server: ServerRow) {
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete ${server.fullName} (${server.serverCode})? This will also remove their attendance and duty records.`
+    );
+    if (!confirmed) return;
+
+    setMessage(null);
+    const res = await fetch(`/api/servers?id=${encodeURIComponent(server.id)}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setMessage(data.error ?? "Failed to delete altar server.");
+      return;
+    }
+    setMessage(`Deleted ${server.fullName} (${server.serverCode}).`);
+    await refreshList();
   }
 
   function exportCsv() {
@@ -349,18 +368,29 @@ export function ServersManagerClient({
                 </td>
                 {canManage && (
                   <td className="no-print">
-                    <select
-                      aria-label={`Change status for ${s.fullName}`}
-                      value={s.status}
-                      onChange={(e) => handleStatusChange(s.id, e.target.value)}
-                      className="border border-warmgrey-border text-xs px-2 py-1 bg-white"
-                    >
-                      <option value="active">Active</option>
-                      <option value="under_training">Under Training</option>
-                      <option value="temporarily_inactive">Temporarily Inactive</option>
-                      <option value="former">Former</option>
-                      <option value="archived">Archived</option>
-                    </select>
+                    <div className="flex items-center gap-2">
+                      <select
+                        aria-label={`Change status for ${s.fullName}`}
+                        value={s.status}
+                        onChange={(e) => handleStatusChange(s.id, e.target.value)}
+                        className="border border-warmgrey-border text-xs px-2 py-1 bg-white"
+                      >
+                        <option value="active">Active</option>
+                        <option value="under_training">Under Training</option>
+                        <option value="temporarily_inactive">Temporarily Inactive</option>
+                        <option value="former">Former</option>
+                        <option value="archived">Archived</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(s)}
+                        aria-label={`Delete ${s.fullName}`}
+                        title="Delete altar server"
+                        className="p-1 text-warmgrey hover:text-burgundy border border-transparent hover:border-warmgrey-border"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 )}
               </tr>
