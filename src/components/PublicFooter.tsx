@@ -24,6 +24,15 @@ export function PublicFooter({
           </p>
           <p className="text-xs text-ivory/60 mt-4">
             Contact: {parishEmail}
+            <br />
+            <a
+              href="https://maps.app.goo.gl/8imm1z5ZvYDC4LP99"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gold-light hover:underline inline-block mt-1"
+            >
+              View Church on Google Maps &rarr;
+            </a>
           </p>
         </div>
 

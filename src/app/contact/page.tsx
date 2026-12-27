@@ -77,7 +77,15 @@ export default async function ContactPage() {
                   entrance and parking, and restrooms.
                 </dd>
               </div>
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap gap-4">
+                <a
+                  href="https://maps.app.goo.gl/8imm1z5ZvYDC4LP99"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-burgundy font-semibold hover:underline"
+                >
+                  Open in Google Maps &rarr;
+                </a>
                 <a
                   href="https://www.poonadiocese.org/parish/pune/SaintFrancisXavier.aspx"
                   target="_blank"

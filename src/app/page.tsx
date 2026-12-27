@@ -428,12 +428,20 @@ export default async function HomePage() {
             </p>
             <div className="mt-4 pt-4 border-t border-warmgrey-border flex flex-wrap items-center justify-between gap-3 text-sm">
               <a
+                href="https://maps.app.goo.gl/8imm1z5ZvYDC4LP99"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-burgundy hover:underline"
+              >
+                Open in Google Maps &rarr;
+              </a>
+              <a
                 href="https://www.poonadiocese.org/parish/pune/SaintFrancisXavier.aspx"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-burgundy hover:underline"
               >
-                Diocese of Poona Parish Listing &rarr;
+                Diocese of Poona Listing &rarr;
               </a>
               <Link href="/contact" className="font-semibold text-burgundy hover:underline">
                 Full Contact Details
