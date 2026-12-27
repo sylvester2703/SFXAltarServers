@@ -66,7 +66,10 @@ npm run build
 
 ## 5. Additional Documentation
 
-- [Animator User Manual](docs/ANIMATOR_MANUAL.md)
+- [Guide for Ministry Animators (Simple Language)](docs/GUIDE_FOR_ANIMATORS.md)
+- [Guide for the System Administrator (Simple Language)](docs/GUIDE_FOR_ADMIN.md)
+- [Guide for the Parish Priest (Simple Language)](docs/GUIDE_FOR_PARISH_PRIEST.md)
+- [Animator User Manual (Technical Reference)](docs/ANIMATOR_MANUAL.md)
 - [Security & Child Safeguarding](docs/SECURITY_AND_PRIVACY.md)
 - [Production Deployment & Backup Guide](docs/DEPLOYMENT_AND_BACKUP.md)
 - [Operating Costs & Free-Tier Limits](docs/HOSTING_COSTS_AND_LIMITS.md)
