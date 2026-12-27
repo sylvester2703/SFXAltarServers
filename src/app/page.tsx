@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import {
@@ -73,10 +73,11 @@ export default async function HomePage() {
     serversByServiceId.set(row.massServiceId, list);
   }
 
+  const startOfTodayIST = new Date(`${today}T00:00:00+05:30`);
   const upcomingEvents = await db
     .select()
     .from(events)
-    .where(eq(events.isPublic, true))
+    .where(and(eq(events.isPublic, true), gte(events.startAt, startOfTodayIST)))
     .orderBy(events.startAt)
     .limit(5);
 
@@ -104,8 +105,8 @@ export default async function HomePage() {
   const [nextFeast] = await db
     .select()
     .from(feasts)
-    .where(eq(feasts.isPublished, true))
-    .orderBy(feasts.celebrationDate)
+    .where(and(eq(feasts.isPublished, true), gte(feasts.celebrationDate, today)))
+    .orderBy(asc(feasts.celebrationDate))
     .limit(1);
 
   const activeNovenas = await db

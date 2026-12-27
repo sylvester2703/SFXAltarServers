@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { feasts, massServices, websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
-import { formatDateIST, formatTime12h } from "@/lib/timezone";
+import { formatDateIST, formatTime12h, todayISODateIST } from "@/lib/timezone";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +88,9 @@ export default async function FeastsPage({
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="font-serif text-2xl font-semibold text-burgundy">{feast.title}</h2>
                   <span className="text-xs uppercase tracking-wider text-warmgrey">
+                    {feast.celebrationDate && feast.celebrationDate < todayISODateIST()
+                      ? "Past Celebration · "
+                      : ""}
                     {feast.feastType} · {feast.year}
                   </span>
                 </div>

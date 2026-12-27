@@ -1,7 +1,14 @@
 export const PARISH_TIMEZONE = "Asia/Kolkata";
 
+function parseDateSafe(date: Date | string | number): Date {
+  if (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return new Date(`${date}T00:00:00+05:30`);
+  }
+  return typeof date === "string" || typeof date === "number" ? new Date(date) : date;
+}
+
 export function formatDateIST(date: Date | string | number): string {
-  const d = typeof date === "string" || typeof date === "number" ? new Date(date) : date;
+  const d = parseDateSafe(date);
   if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-IN", {
     timeZone: PARISH_TIMEZONE,
