@@ -38,8 +38,20 @@ export async function getDb(): Promise<AppDatabase> {
       const isLocal =
         databaseUrl.includes("localhost") ||
         databaseUrl.includes("127.0.0.1");
+      let connStr = databaseUrl;
+      if (!isLocal) {
+        try {
+          const parsedUrl = new URL(databaseUrl);
+          if (parsedUrl.searchParams.has("sslmode")) {
+            parsedUrl.searchParams.delete("sslmode");
+            connStr = parsedUrl.toString();
+          }
+        } catch {
+          // Keep original connectionString if URL parsing fails
+        }
+      }
       const pool = new Pool({
-        connectionString: databaseUrl,
+        connectionString: connStr,
         max: process.env.VERCEL ? 2 : 10,
         idleTimeoutMillis: 10000,
         connectionTimeoutMillis: 10000,
