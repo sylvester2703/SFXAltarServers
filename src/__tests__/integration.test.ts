@@ -32,7 +32,7 @@ describe("PostgreSQL Migrations, Seeding & Attendance Integration", () => {
       .from(websiteSettings)
       .where(eq(websiteSettings.id, 1))
       .limit(1);
-    expect(settings?.parishName).toBe("St. Francis Xavier Church, Chinchwad");
+    expect(settings?.parishName).toBe("St. Francis Xavier's Church, Chinchwad");
 
     const animators = await db.select().from(animatorProfiles);
     const names = animators.map((a) => a.fullName);
@@ -48,10 +48,15 @@ describe("PostgreSQL Migrations, Seeding & Attendance Integration", () => {
 
   it("records attendance in PostgreSQL and computes accurate summary", async () => {
     const db = await getDb();
-    const servers = await db.select().from(altarServerProfiles);
-    expect(servers.length).toBeGreaterThanOrEqual(2);
+    const [targetServer] = await db
+      .insert(altarServerProfiles)
+      .values({
+        serverCode: "SFX-TEST-001",
+        fullName: "Test Altar Server",
+        status: "active",
+      })
+      .returning();
 
-    const targetServer = servers[0]!;
     const [session] = await db
       .insert(attendanceSessions)
       .values({
@@ -64,7 +69,7 @@ describe("PostgreSQL Migrations, Seeding & Attendance Integration", () => {
 
     await db.insert(attendanceRecords).values({
       sessionId: session!.id,
-      altarServerId: targetServer.id,
+      altarServerId: targetServer!.id,
       status: "present",
       markedVia: "manual",
     });
@@ -72,7 +77,7 @@ describe("PostgreSQL Migrations, Seeding & Attendance Integration", () => {
     const records = await db
       .select()
       .from(attendanceRecords)
-      .where(eq(attendanceRecords.altarServerId, targetServer.id));
+      .where(eq(attendanceRecords.altarServerId, targetServer!.id));
 
     const summary = calculateAttendanceSummary(records);
     expect(summary.eligibleSessions).toBeGreaterThanOrEqual(1);

@@ -15,7 +15,7 @@ export async function ensureDatabaseReady(): Promise<void> {
       if (pool) {
         try {
           const check = await pool.query(
-            "SELECT 1 FROM website_settings WHERE id = 1 LIMIT 1"
+            "SELECT 1 FROM website_settings WHERE id = 1 AND parish_phone <> 'Parish Office (Update in Settings)' LIMIT 1"
           );
           if (check.rowCount && check.rowCount > 0) {
             return;

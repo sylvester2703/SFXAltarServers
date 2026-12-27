@@ -1,23 +1,15 @@
-import { eq } from "drizzle-orm";
+import { eq, like, or } from "drizzle-orm";
 import { getDb } from "./index";
 import {
   altarServerProfiles,
   animatorProfiles,
   announcements,
-  attendanceRecords,
-  attendanceSessions,
   contentPages,
-  dutyAssignments,
   dutyRoles,
   eventCategories,
-  events,
   feasts,
   galleryAlbums,
   groups,
-  guardianLinks,
-  massServices,
-  mediaConsents,
-  meetings,
   novenaDays,
   novenas,
   parentProfiles,
@@ -55,29 +47,64 @@ export async function seedDatabase(): Promise<void> {
     }
   }
 
-  // 2. Website Settings
+  // 2. Website Settings (Authentic Parish Information)
   const existingSettings = await db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1);
   if (!existingSettings[0]) {
     await db.insert(websiteSettings).values({
       id: 1,
-      parishName: "St. Francis Xavier Church, Chinchwad",
+      parishName: "St. Francis Xavier's Church, Chinchwad",
       ministryName: "Altar Servers Ministry",
-      parishAddress: "St. Francis Xavier Church, Chinchwad, Pune, Maharashtra",
-      parishPhone: "Parish Office (Update in Settings)",
+      parishAddress: "Service Rd, Kalbhor Nagar, MIDC, Chinchwad, Pimpri-Chinchwad, Maharashtra 411019",
+      parishPhone: "020 2747 2862",
       parishEmail: "parish@sfxchinchwad.org",
-      massTimingsSummary: "Configure Sunday & Weekday Mass timings in Administration Settings.",
+      massTimingsSummary:
+        "Sunday: 7:00 AM, 8:15 AM, 9:30 AM, 6:30 PM | Weekdays (Mon–Fri): 7:00 AM, 6:30 PM | Saturday: 7:00 AM, 6:30 PM (Anticipated Mass)",
+      logoUrl: "/images/logo.png",
       attendanceLateCountsPresent: true,
       attendanceExcludeLeave: true,
       enabledOptionalModules: {
-        inventory: true,
+        inventory: false,
         certificates: true,
         prayerRequests: false,
         faqs: true,
       },
     });
+  } else if (existingSettings[0].parishPhone === "Parish Office (Update in Settings)") {
+    await db
+      .update(websiteSettings)
+      .set({
+        parishName: "St. Francis Xavier's Church, Chinchwad",
+        parishAddress:
+          "Service Rd, Kalbhor Nagar, MIDC, Chinchwad, Pimpri-Chinchwad, Maharashtra 411019",
+        parishPhone: "020 2747 2862",
+        massTimingsSummary:
+          "Sunday: 7:00 AM, 8:15 AM, 9:30 AM, 6:30 PM | Weekdays (Mon–Fri): 7:00 AM, 6:30 PM | Saturday: 7:00 AM, 6:30 PM (Anticipated Mass)",
+        logoUrl: "/images/logo.png",
+        updatedAt: new Date(),
+      })
+      .where(eq(websiteSettings.id, 1));
   }
 
-  // Helper to upsert user + role
+  // Remove any previously seeded synthetic "(Sample)" records or default batches
+  await db.delete(altarServerProfiles).where(like(altarServerProfiles.fullName, "%(Sample)%"));
+  await db.delete(parentProfiles).where(like(parentProfiles.fullName, "%(Sample Parent)%"));
+  await db
+    .delete(groups)
+    .where(or(eq(groups.name, "St. Tarcisius Group"), eq(groups.name, "St. John Berchmans Group")));
+  await db
+    .delete(users)
+    .where(
+      or(
+        eq(users.email, "server.aarav@sfxchinchwad.org"),
+        eq(users.email, "server.diya@sfxchinchwad.org"),
+        eq(users.email, "parent.dsouza@sfxchinchwad.org")
+      )
+    );
+  await db
+    .update(priestProfiles)
+    .set({ fullName: "Rev. Fr. Julian Misquitta", updatedAt: new Date() })
+    .where(eq(priestProfiles.fullName, "Rev. Parish Priest (Update via Admin CMS)"));
+
   async function ensureUser(params: {
     email: string;
     fullName: string;
@@ -106,16 +133,13 @@ export async function seedDatabase(): Promise<void> {
     for (const rName of params.roleNames) {
       const rId = roleMap.get(rName);
       if (rId) {
-        await db
-          .insert(userRoles)
-          .values({ userId, roleId: rId })
-          .onConflictDoNothing();
+        await db.insert(userRoles).values({ userId, roleId: rId }).onConflictDoNothing();
       }
     }
     return userId;
   }
 
-  // 3. Synthetic Development Users (with clear dev credentials documented in README)
+  // 3. Official Ministry & Clergy Accounts (No dummy altar server accounts)
   const devPass = "ParishDev@2026!";
   const adminUserId = await ensureUser({
     email: "admin@sfxchinchwad.org",
@@ -145,42 +169,21 @@ export async function seedDatabase(): Promise<void> {
 
   const priestUserId = await ensureUser({
     email: "priest@sfxchinchwad.org",
-    fullName: "Parish Priest (Update in Profile)",
+    fullName: "Rev. Fr. Julian Misquitta",
     password: devPass,
     roleNames: ["parish_priest"],
   });
 
-  const serverUser1 = await ensureUser({
-    email: "server.aarav@sfxchinchwad.org",
-    fullName: "Aarav D'Souza (Sample)",
-    password: devPass,
-    roleNames: ["team_leader", "altar_server"],
-  });
-  const serverUser2 = await ensureUser({
-    email: "server.diya@sfxchinchwad.org",
-    fullName: "Diya Fernandes (Sample)",
-    password: devPass,
-    roleNames: ["altar_server"],
-  });
-  const parentUserId = await ensureUser({
-    email: "parent.dsouza@sfxchinchwad.org",
-    fullName: "Meera D'Souza (Sample Parent)",
-    password: devPass,
-    phone: "+91-9000000001",
-    roleNames: ["parent"],
-  });
-
-  // 4. Animators (The 3 named animators)
+  // 4. Animators (3 Primary Animators)
   const existingAnimators = await db.select().from(animatorProfiles);
   if (existingAnimators.length === 0) {
     await db.insert(animatorProfiles).values([
       {
         userId: sylvesterId,
         fullName: "Sylvester Gard",
-        designation: "Senior Animator",
-        responsibilities: "Overall Ministry Coordination, Liturgical Formation & Feast Schedules",
-        bio: "Serving the Altar Servers Ministry of St. Francis Xavier Church, Chinchwad, guiding young servers in liturgical discipline and reverence.",
-        yearJoined: 2019,
+        designation: "Animator",
+        responsibilities: "Ministry Coordination, Liturgical Formation & Feast Schedules",
+        bio: "Guiding the Altar Servers Ministry of St. Francis Xavier's Church, Chinchwad in liturgical discipline and reverence.",
         displayOrder: 1,
         isActive: true,
         showPublicContact: false,
@@ -190,8 +193,7 @@ export async function seedDatabase(): Promise<void> {
         fullName: "Eshita Mascarenhas",
         designation: "Animator",
         responsibilities: "Attendance Records, Parent Communication & Training Coordination",
-        bio: "Dedicated to nurturing punctuality, teamwork, and spiritual growth among the altar servers and coordinating with families.",
-        yearJoined: 2021,
+        bio: "Nurturing punctuality, teamwork, and spiritual growth among the altar servers and coordinating with families.",
         displayOrder: 2,
         isActive: true,
         showPublicContact: false,
@@ -201,8 +203,7 @@ export async function seedDatabase(): Promise<void> {
         fullName: "Ashton John",
         designation: "Animator",
         responsibilities: "Mass Duty Rosters, Practice Sessions & Sacristy Preparation",
-        bio: "Mentoring new batches in altar procedures, procession order, and solemn feast preparations.",
-        yearJoined: 2022,
+        bio: "Mentoring altar servers in altar procedures, procession order, and solemn feast preparations.",
         displayOrder: 3,
         isActive: true,
         showPublicContact: false,
@@ -210,12 +211,12 @@ export async function seedDatabase(): Promise<void> {
     ]);
   }
 
-  // 5. Parish Priest Profile (non-fabricated configurable placeholder)
+  // 5. Parish Priest Profile
   const existingPriests = await db.select().from(priestProfiles);
   if (existingPriests.length === 0) {
     await db.insert(priestProfiles).values({
       userId: priestUserId,
-      fullName: "Rev. Parish Priest (Update via Admin CMS)",
+      fullName: "Rev. Fr. Julian Misquitta",
       roleTitle: "Parish Priest",
       spiritualMessage:
         "Serving at the altar of the Lord is a sacred privilege. May every altar server grow in prayer, humility, and joyful service to our parish community.",
@@ -226,104 +227,7 @@ export async function seedDatabase(): Promise<void> {
     });
   }
 
-  // 6. Groups & Synthetic Altar Servers
-  const existingGroups = await db.select().from(groups);
-  let groupAId = existingGroups[0]?.id;
-  let groupBId = existingGroups[1]?.id;
-  if (existingGroups.length === 0) {
-    const [gA, gB] = await db
-      .insert(groups)
-      .values([
-        { name: "St. Tarcisius Group", description: "Senior & Intermediate Altar Servers", batchYear: 2024 },
-        { name: "St. John Berchmans Group", description: "Junior & Newly Invested Servers", batchYear: 2026 },
-      ])
-      .returning();
-    groupAId = gA!.id;
-    groupBId = gB!.id;
-  }
-
-  const existingServers = await db.select().from(altarServerProfiles);
-  let server1Id = existingServers[0]?.id;
-  let server2Id = existingServers[1]?.id;
-  if (existingServers.length === 0) {
-    const insertedServers = await db
-      .insert(altarServerProfiles)
-      .values([
-        {
-          userId: serverUser1,
-          serverCode: "SFX-AS-001",
-          fullName: "Aarav D'Souza (Sample)",
-          dateOfBirth: "2011-05-14",
-          joiningDate: "2022-06-12",
-          groupId: groupAId,
-          seniorityLevel: "master_of_ceremonies",
-          status: "active",
-          emergencyContactName: "Meera D'Souza",
-          emergencyContactPhone: "+91-9000000001",
-        },
-        {
-          userId: serverUser2,
-          serverCode: "SFX-AS-002",
-          fullName: "Diya Fernandes (Sample)",
-          dateOfBirth: "2013-08-22",
-          joiningDate: "2024-07-07",
-          groupId: groupAId,
-          seniorityLevel: "senior",
-          status: "active",
-          emergencyContactName: "Meera D'Souza",
-          emergencyContactPhone: "+91-9000000001",
-        },
-        {
-          serverCode: "SFX-AS-003",
-          fullName: "Rohan Pinto (Sample)",
-          dateOfBirth: "2014-02-10",
-          joiningDate: "2025-06-15",
-          groupId: groupBId,
-          seniorityLevel: "junior",
-          status: "active",
-          emergencyContactName: "Parent Contact (Sample)",
-          emergencyContactPhone: "+91-9000000002",
-        },
-        {
-          serverCode: "SFX-AS-004",
-          fullName: "Clara Rodrigues (Sample)",
-          dateOfBirth: "2015-11-03",
-          joiningDate: "2026-08-02",
-          groupId: groupBId,
-          seniorityLevel: "probation",
-          status: "under_training",
-          emergencyContactName: "Parent Contact (Sample)",
-          emergencyContactPhone: "+91-9000000003",
-        },
-      ])
-      .returning();
-    server1Id = insertedServers[0]!.id;
-    server2Id = insertedServers[1]!.id;
-  }
-
-  // Parent Profile & Multi-child Guardian Links
-  const existingParent = await db.select().from(parentProfiles).where(eq(parentProfiles.userId, parentUserId)).limit(1);
-  if (!existingParent[0] && server1Id && server2Id) {
-    const [parent] = await db
-      .insert(parentProfiles)
-      .values({
-        userId: parentUserId,
-        fullName: "Meera D'Souza (Sample Parent)",
-        phone: "+91-9000000001",
-        address: "Chinchwad, Pune",
-      })
-      .returning();
-    await db.insert(guardianLinks).values([
-      { parentProfileId: parent!.id, altarServerId: server1Id, relationship: "Mother", isPrimary: true, canGiveConsent: true },
-      { parentProfileId: parent!.id, altarServerId: server2Id, relationship: "Guardian", isPrimary: true, canGiveConsent: true },
-    ]);
-    await db.insert(mediaConsents).values([
-      { altarServerId: server1Id, parentProfileId: parent!.id, consentType: "gallery_photo", granted: true },
-      { altarServerId: server2Id, parentProfileId: parent!.id, consentType: "gallery_photo", granted: true },
-    ]);
-  }
-
-  // 7. Duty Roles
+  // 6. Liturgical Duty Roles
   const roleNames = [
     { name: "Master of Ceremonies", slug: "master-of-ceremonies", minSeniority: "master_of_ceremonies", displayOrder: 1 },
     { name: "Cross Bearer", slug: "cross-bearer", minSeniority: "junior", displayOrder: 2 },
@@ -335,109 +239,25 @@ export async function seedDatabase(): Promise<void> {
     { name: "Credence Table Assistant", slug: "credence-assistant", minSeniority: "probation", displayOrder: 8 },
     { name: "Procession Server", slug: "procession-server", minSeniority: "probation", displayOrder: 9 },
   ];
-  const dutyRoleIds: string[] = [];
   for (const dr of roleNames) {
     const existing = await db.select().from(dutyRoles).where(eq(dutyRoles.slug, dr.slug)).limit(1);
-    if (existing[0]) {
-      dutyRoleIds.push(existing[0].id);
-    } else {
-      const [ins] = await db.insert(dutyRoles).values(dr).returning();
-      dutyRoleIds.push(ins!.id);
+    if (!existing[0]) {
+      await db.insert(dutyRoles).values(dr);
     }
   }
 
-  // 8. Event Categories & Sample Upcoming Events + Mass Services
+  // 7. Event Categories
   const existingCats = await db.select().from(eventCategories);
-  let massCatId = existingCats[0]?.id;
   if (existingCats.length === 0) {
-    const [mCat] = await db
-      .insert(eventCategories)
-      .values([
-        { name: "Sunday & Feast Masses", slug: "mass", colorHex: "#641E29", isLiturgical: true },
-        { name: "Novena", slug: "novena", colorHex: "#B49A60", isLiturgical: true },
-        { name: "Practice & Training", slug: "practice", colorHex: "#252525", isLiturgical: false },
-        { name: "Ministry Meeting", slug: "meeting", colorHex: "#76736E", isLiturgical: false },
-      ])
-      .returning();
-    massCatId = mCat!.id;
-  }
-
-  const existingServices = await db.select().from(massServices);
-  if (existingServices.length === 0 && server1Id && server2Id && dutyRoleIds[0] && dutyRoleIds[1]) {
-    const nextSunday = "2026-12-27";
-    const [evt] = await db
-      .insert(events)
-      .values({
-        title: "Sunday Holy Mass — Morning Service",
-        categoryId: massCatId,
-        eventType: "mass",
-        startAt: new Date("2026-12-27T08:00:00+05:30"),
-        endAt: new Date("2026-12-27T09:15:00+05:30"),
-        venue: "St. Francis Xavier Church, Chinchwad",
-        description: "Regular Sunday Eucharistic Celebration (sample schedule — edit via portal).",
-        isPublic: true,
-        createdBy: adminUserId,
-      })
-      .returning();
-
-    const [svc] = await db
-      .insert(massServices)
-      .values({
-        eventId: evt!.id,
-        title: "Sunday Morning Holy Mass",
-        serviceDate: nextSunday,
-        massTime: "08:00",
-        reportingTime: "07:40",
-        venue: "Main Church",
-        dressCode: "Cassock & Surplice",
-        status: "published",
-        approvedBy: adminUserId,
-        publishedAt: new Date(),
-        archiveYear: 2026,
-        createdBy: adminUserId,
-      })
-      .returning();
-
-    await db.insert(dutyAssignments).values([
-      {
-        massServiceId: svc!.id,
-        dutyRoleId: dutyRoleIds[0],
-        altarServerId: server1Id,
-        assignedBy: adminUserId,
-        assignmentReason: "Senior MC rotation",
-        status: "acknowledged",
-        acknowledgedAt: new Date(),
-      },
-      {
-        massServiceId: svc!.id,
-        dutyRoleId: dutyRoleIds[1],
-        altarServerId: server2Id,
-        assignedBy: adminUserId,
-        assignmentReason: "Balanced weekly duty distribution",
-        status: "assigned",
-      },
-    ]);
-
-    const [attSession] = await db
-      .insert(attendanceSessions)
-      .values({
-        massServiceId: svc!.id,
-        title: "Sunday Morning Mass Attendance",
-        sessionType: "mass",
-        sessionDate: "2026-12-20",
-        status: "submitted",
-        submittedBy: sylvesterId,
-        submittedAt: new Date(),
-      })
-      .returning();
-
-    await db.insert(attendanceRecords).values([
-      { sessionId: attSession!.id, altarServerId: server1Id, status: "present", markedBy: sylvesterId, markedVia: "manual" },
-      { sessionId: attSession!.id, altarServerId: server2Id, status: "present", markedBy: sylvesterId, markedVia: "manual" },
+    await db.insert(eventCategories).values([
+      { name: "Sunday & Feast Masses", slug: "mass", colorHex: "#641E29", isLiturgical: true },
+      { name: "Novena", slug: "novena", colorHex: "#B49A60", isLiturgical: true },
+      { name: "Practice & Training", slug: "practice", colorHex: "#252525", isLiturgical: false },
+      { name: "Ministry Meeting", slug: "meeting", colorHex: "#76736E", isLiturgical: false },
     ]);
   }
 
-  // 9. Novenas (Velankanni & St. Francis Xavier)
+  // 8. Novenas (Velankanni & St. Francis Xavier)
   const existingNovenas = await db.select().from(novenas);
   if (existingNovenas.length === 0) {
     const [velankanni] = await db
@@ -483,10 +303,10 @@ export async function seedDatabase(): Promise<void> {
         novenaId: nov.id,
         year: 2026,
         dayNumber: idx + 1,
-        theme: idx === 9 ? "Solemn Feast Day Celebration" : `Novena Day ${idx + 1} (Configure Theme)`,
+        theme: idx === 9 ? "Solemn Feast Day Celebration" : `Novena Day ${idx + 1}`,
         massTime: "18:30",
         reportingTime: "18:00",
-        venue: "St. Francis Xavier Church, Chinchwad",
+        venue: "St. Francis Xavier's Church, Chinchwad",
         dressCode: "Cassock & Surplice",
         isPublished: true,
       }));
@@ -494,7 +314,7 @@ export async function seedDatabase(): Promise<void> {
     }
   }
 
-  // 10. Feasts
+  // 9. Feasts
   const existingFeasts = await db.select().from(feasts);
   if (existingFeasts.length === 0) {
     await db.insert(feasts).values([
@@ -523,14 +343,14 @@ export async function seedDatabase(): Promise<void> {
     ]);
   }
 
-  // 11. Announcements
+  // 10. Announcements
   const existingAnns = await db.select().from(announcements);
   if (existingAnns.length === 0) {
     await db.insert(announcements).values([
       {
         title: "Welcome to the Altar Servers Ministry Portal",
         content:
-          "This platform centralizes Mass duty schedules, attendance records, novena preparations, and parent communications for St. Francis Xavier Church, Chinchwad. Animators may update all notices from the administration portal.",
+          "This platform centralizes Mass duty schedules, attendance records, novena preparations, and parent communications for St. Francis Xavier's Church, Chinchwad.",
         category: "Important Notice",
         priority: "important",
         targetAudience: "public",
@@ -542,7 +362,7 @@ export async function seedDatabase(): Promise<void> {
       {
         title: "New Altar Server Applications Open",
         content:
-          "Parents and guardians wishing to enroll their children in the St. Francis Xavier Altar Servers Ministry may submit an online registration form with guardian consent.",
+          "Parents and guardians wishing to enroll their children in the St. Francis Xavier's Church Altar Servers Ministry may submit an online registration form with guardian consent.",
         category: "Recruitment",
         priority: "normal",
         targetAudience: "public",
@@ -554,7 +374,7 @@ export async function seedDatabase(): Promise<void> {
     ]);
   }
 
-  // 12. Gallery Albums (empty structure ready for parish-approved photos; no fabricated photos)
+  // 11. Gallery Albums
   const existingAlbums = await db.select().from(galleryAlbums);
   if (existingAlbums.length === 0) {
     await db.insert(galleryAlbums).values([
@@ -585,7 +405,7 @@ export async function seedDatabase(): Promise<void> {
     ]);
   }
 
-  // 13. Training Modules
+  // 12. Training Modules
   const existingModules = await db.select().from(trainingModules);
   if (existingModules.length === 0) {
     await db.insert(trainingModules).values([
@@ -637,20 +457,7 @@ export async function seedDatabase(): Promise<void> {
     ]);
   }
 
-  // 14. Sample Meeting
-  const existingMeetings = await db.select().from(meetings);
-  if (existingMeetings.length === 0) {
-    await db.insert(meetings).values({
-      title: "Monthly Altar Servers Formation & Duty Review",
-      meetingDate: "2026-12-28",
-      startTime: "10:00",
-      venue: "Parish Hall, St. Francis Xavier Church, Chinchwad",
-      agenda: "1. Opening Prayer\n2. Review of Christmas & New Year schedules\n3. New server onboarding",
-      createdBy: sylvesterId,
-    });
-  }
-
-  // 15. Editable CMS Pages
+  // 13. Editable CMS Pages
   const existingAbout = await db.select().from(contentPages).where(eq(contentPages.slug, "about-us")).limit(1);
   if (!existingAbout[0]) {
     await db.insert(contentPages).values({
@@ -661,7 +468,7 @@ export async function seedDatabase(): Promise<void> {
       updatedBy: adminUserId,
       sectionsJson: {
         history:
-          "The Altar Servers Ministry at St. Francis Xavier Church, Chinchwad forms young parishioners in reverent service at the Eucharist. (Parish-specific historical milestones can be added by Animators in the CMS.)",
+          "St. Francis Xavier's Church, Chinchwad is a Roman Catholic parish under the Diocese of Poona, located on Service Road in Kalbhor Nagar, MIDC, Chinchwad. The Altar Servers Ministry forms young parishioners in reverent service at the Eucharist.",
         mission:
           "To assist the clergy with dignity and devotion during liturgical celebrations while fostering faith, discipline, and fellowship among youth.",
         vision:

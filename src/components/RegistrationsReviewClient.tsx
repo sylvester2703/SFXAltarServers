@@ -69,22 +69,25 @@ export function RegistrationsReviewClient({
         </div>
       )}
 
-      <div className="flex items-center gap-3">
-        <label className="text-xs font-semibold uppercase text-warmgrey">
-          Default Batch for Approvals:
-        </label>
-        <select
-          value={selectedGroup}
-          onChange={(e) => setSelectedGroup(e.target.value)}
-          className="border border-warmgrey-border bg-white px-3 py-1.5 text-sm"
-        >
-          {groups.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      {groups.length > 0 && (
+        <div className="flex items-center gap-3">
+          <label className="text-xs font-semibold uppercase text-warmgrey">
+            Optional Group for Approvals:
+          </label>
+          <select
+            value={selectedGroup}
+            onChange={(e) => setSelectedGroup(e.target.value)}
+            className="border border-warmgrey-border bg-white px-3 py-1.5 text-sm"
+          >
+            <option value="">None</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div className="bg-white border border-warmgrey-border overflow-x-auto">
         <table className="editorial-table">

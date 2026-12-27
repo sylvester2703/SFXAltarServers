@@ -1,19 +1,23 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import {
+  altarServerProfiles,
   animatorProfiles,
   announcements,
+  dutyAssignments,
   events,
   feasts,
   galleryAlbums,
+  massServices,
   novenas,
+  priestProfiles,
   websiteSettings,
 } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
-import { formatDateIST, formatDateTimeIST } from "@/lib/timezone";
+import { formatDateIST, formatDateTimeIST, formatTime12h, todayISODateIST } from "@/lib/timezone";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +25,53 @@ export default async function HomePage() {
   await ensureDatabaseReady();
   const db = await getDb();
 
-  const [settingsRow] = await db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1);
-  const parishName = settingsRow?.parishName ?? "St. Francis Xavier Church, Chinchwad";
+  const [settingsRow] = await db
+    .select()
+    .from(websiteSettings)
+    .where(eq(websiteSettings.id, 1))
+    .limit(1);
+  const parishName = settingsRow?.parishName ?? "St. Francis Xavier's Church, Chinchwad";
   const ministryName = settingsRow?.ministryName ?? "Altar Servers Ministry";
+
+  const [priest] = await db
+    .select()
+    .from(priestProfiles)
+    .where(eq(priestProfiles.isCurrent, true))
+    .limit(1);
+
+  const today = todayISODateIST();
+  const publishedServices = await db
+    .select()
+    .from(massServices)
+    .where(eq(massServices.status, "published"))
+    .orderBy(asc(massServices.serviceDate), asc(massServices.massTime));
+
+  const upcomingServices = publishedServices
+    .filter((s) => s.serviceDate >= today)
+    .slice(0, 12);
+
+  const serviceIds = upcomingServices.map((s) => s.id);
+  // Public serving roster: ONLY server names and which day/Mass they serve — NO duty roles exposed publicly
+  const publicRosterRows =
+    serviceIds.length > 0
+      ? await db
+          .select({
+            massServiceId: dutyAssignments.massServiceId,
+            serverName: altarServerProfiles.fullName,
+          })
+          .from(dutyAssignments)
+          .innerJoin(altarServerProfiles, eq(dutyAssignments.altarServerId, altarServerProfiles.id))
+          .where(inArray(dutyAssignments.massServiceId, serviceIds))
+      : [];
+
+  const serversByServiceId = new Map<string, string[]>();
+  for (const row of publicRosterRows) {
+    const list = serversByServiceId.get(row.massServiceId) ?? [];
+    if (!list.includes(row.serverName)) {
+      list.push(row.serverName);
+    }
+    serversByServiceId.set(row.massServiceId, list);
+  }
 
   const upcomingEvents = await db
     .select()
@@ -71,22 +119,22 @@ export default async function HomePage() {
       <PublicHeader parishName={parishName} ministryName={ministryName} />
 
       <main id="main-content" className="flex-1">
-        {/* Restrained Institutional Introduction */}
+        {/* Authentic Church Photograph & Institutional Introduction */}
         <section className="bg-white border-b border-warmgrey-border">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7">
               <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark mb-2">
-                {parishName}
+                Diocese of Poona · {parishName}
               </p>
               <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-burgundy leading-tight mb-4">
                 Serving at the Altar with Reverence and Humility
               </h1>
-              <p className="text-base sm:text-lg text-charcoal/85 leading-relaxed mb-6 max-w-2xl">
-                Welcome to the official digital home of the {ministryName}. Here our parish
-                community, parents, animators, and altar servers find Mass duty schedules,
-                liturgical formation, novena timetables, and parish notices.
+              <p className="text-base text-charcoal/85 leading-relaxed mb-4 max-w-2xl">
+                St. Francis Xavier&apos;s Church, Chinchwad is a Roman Catholic parish under the
+                Diocese of Poona, located on Service Road in Kalbhor Nagar, MIDC, Chinchwad.
+                {priest ? ` Parish Priest: ${priest.fullName}.` : ""}
               </p>
-              <div className="flex flex-wrap gap-4">
+              <div className="flex flex-wrap gap-4 mt-5">
                 <Link
                   href="/register"
                   className="bg-burgundy text-white px-5 py-2.5 text-sm font-semibold hover:bg-burgundy-dark transition-colors"
@@ -102,62 +150,159 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 border-l-2 border-gold pl-6 py-2">
-              <p className="text-xs uppercase tracking-widest text-warmgrey mb-2">
-                Upcoming Solemnity & Novenas
-              </p>
-              {nextFeast ? (
-                <div className="mb-4">
-                  <h2 className="font-serif text-2xl font-semibold text-charcoal">
-                    {nextFeast.title}
-                  </h2>
-                  <p className="text-sm text-warmgrey mt-1">
-                    {nextFeast.referenceDateLabel}
-                    {nextFeast.celebrationDate
-                      ? ` · Parish Date: ${formatDateIST(nextFeast.celebrationDate)}`
-                      : ""}
-                  </p>
-                </div>
-              ) : null}
-              <div className="space-y-2 text-sm border-t border-warmgrey-border pt-3">
-                {activeNovenas.map((n) => (
-                  <div key={n.id} className="flex items-baseline justify-between gap-2">
-                    <Link
-                      href={`/novenas/${n.slug}`}
-                      className="font-medium text-burgundy hover:underline"
-                    >
-                      {n.title}
-                    </Link>
-                    <span className="text-xs text-warmgrey shrink-0">Year {n.activeYear}</span>
-                  </div>
-                ))}
-              </div>
+            <div className="lg:col-span-5">
+              <figure className="border border-warmgrey-border bg-ivory">
+                <img
+                  src="/images/church.png"
+                  alt="St. Francis Xavier's Church, Chinchwad"
+                  className="w-full aspect-[4/3] object-cover"
+                />
+                <figcaption className="px-4 py-2.5 text-xs text-warmgrey border-t border-warmgrey-border">
+                  St. Francis Xavier&apos;s Church, Kalbhor Nagar, MIDC, Chinchwad
+                </figcaption>
+              </figure>
             </div>
           </div>
         </section>
 
-        {/* Events & Announcements Editorial Columns */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-2 gap-12">
+        {/* Mass Timings & Public Serving Schedule (Names & Days only, no roles) */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-5 bg-white border border-warmgrey-border p-6">
+            <h2 className="font-serif text-2xl font-semibold text-burgundy border-b border-warmgrey-border pb-2 mb-4">
+              Parish Mass Timings
+            </h2>
+            <dl className="space-y-3 text-sm">
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-gold-dark">
+                  Sunday Masses
+                </dt>
+                <dd className="text-charcoal mt-0.5">
+                  7:00 AM · 8:15 AM · 9:30 AM · 6:30 PM
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-gold-dark">
+                  Weekdays (Monday – Friday)
+                </dt>
+                <dd className="text-charcoal mt-0.5">7:00 AM · 6:30 PM</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-gold-dark">
+                  Saturday
+                </dt>
+                <dd className="text-charcoal mt-0.5">
+                  7:00 AM · 6:30 PM (Anticipated Sunday Mass)
+                </dd>
+              </div>
+              <div className="pt-3 border-t border-warmgrey-border text-xs text-warmgrey">
+                <div>
+                  <span className="font-semibold text-charcoal">Parish Office Hours:</span> Mon 7:00–8:00 AM · Tue–Sat 9:00 AM–6:00 PM
+                </div>
+                <div className="mt-1">
+                  Holiday and feast Mass timings may vary; call the parish office ({settingsRow?.parishPhone}) to confirm.
+                </div>
+              </div>
+            </dl>
+          </div>
+
+          <div className="lg:col-span-7 bg-white border border-warmgrey-border p-6">
+            <div className="flex items-baseline justify-between border-b border-warmgrey-border pb-2 mb-4">
+              <h2 className="font-serif text-2xl font-semibold text-charcoal">
+                Altar Servers Serving Schedule
+              </h2>
+              <Link href="/login" className="text-xs font-semibold text-burgundy hover:underline">
+                Sign in for Duty Details
+              </Link>
+            </div>
+            {upcomingServices.length === 0 ? (
+              <p className="text-sm text-warmgrey py-4">
+                Upcoming Mass serving schedules will appear here once published by the Animators.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="editorial-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Mass</th>
+                      <th>Altar Servers Serving</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {upcomingServices.map((svc) => {
+                      const names = serversByServiceId.get(svc.id) ?? [];
+                      return (
+                        <tr key={svc.id}>
+                          <td className="whitespace-nowrap text-sm">
+                            {formatDateIST(svc.serviceDate)}
+                          </td>
+                          <td className="text-sm">
+                            <span className="font-medium">{svc.title}</span>{" "}
+                            <span className="text-xs text-warmgrey">
+                              ({formatTime12h(svc.massTime)})
+                            </span>
+                          </td>
+                          <td className="text-sm text-charcoal">
+                            {names.length > 0 ? names.join(", ") : "To be assigned"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Events & Announcements */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12 grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div>
             <div className="flex items-baseline justify-between border-b border-charcoal pb-2 mb-5">
               <h2 className="font-serif text-2xl font-semibold text-charcoal">
-                Upcoming Celebrations & Events
+                Upcoming Celebrations & Novenas
               </h2>
               <Link href="/calendar" className="text-xs font-semibold text-burgundy hover:underline">
                 Full Calendar
               </Link>
             </div>
-            {upcomingEvents.length === 0 ? (
-              <p className="text-sm text-warmgrey">No upcoming public events scheduled yet.</p>
-            ) : (
+            {nextFeast && (
+              <div className="border-l-2 border-gold pl-4 mb-5">
+                <div className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
+                  Upcoming Feast
+                </div>
+                <div className="font-serif text-xl font-semibold text-burgundy">
+                  {nextFeast.title}
+                </div>
+                <div className="text-xs text-warmgrey">
+                  {nextFeast.referenceDateLabel}
+                  {nextFeast.celebrationDate
+                    ? ` · ${formatDateIST(nextFeast.celebrationDate)}`
+                    : ""}
+                </div>
+              </div>
+            )}
+            <div className="space-y-2 text-sm border-b border-warmgrey-border pb-4 mb-4">
+              {activeNovenas.map((n) => (
+                <div key={n.id} className="flex items-baseline justify-between gap-2">
+                  <Link
+                    href={`/novenas/${n.slug}`}
+                    className="font-medium text-burgundy hover:underline"
+                  >
+                    {n.title}
+                  </Link>
+                  <span className="text-xs text-warmgrey shrink-0">Year {n.activeYear}</span>
+                </div>
+              ))}
+            </div>
+            {upcomingEvents.length > 0 && (
               <ul className="divide-y divide-warmgrey-border">
                 {upcomingEvents.map((ev) => (
-                  <li key={ev.id} className="py-3.5">
+                  <li key={ev.id} className="py-3">
                     <div className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
                       {formatDateTimeIST(ev.startAt)} · {ev.eventType}
                     </div>
                     <div className="font-medium text-charcoal mt-0.5">{ev.title}</div>
-                    <div className="text-sm text-warmgrey">{ev.venue}</div>
                   </li>
                 ))}
               </ul>
@@ -223,7 +368,6 @@ export default async function HomePage() {
                   </h3>
                   <p className="text-xs uppercase tracking-wider text-warmgrey mt-0.5">
                     {anim.designation}
-                    {anim.yearJoined ? ` · Since ${anim.yearJoined}` : ""}
                   </p>
                   {anim.responsibilities && (
                     <p className="text-sm text-charcoal/85 mt-2">{anim.responsibilities}</p>
@@ -234,9 +378,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Recent Gallery & Parish Contact */}
+        {/* Recent Gallery & Parish Location / Amenities */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             <div className="flex items-baseline justify-between border-b border-charcoal pb-2 mb-5">
               <h2 className="font-serif text-2xl font-semibold text-charcoal">
                 Parish Gallery Albums
@@ -267,23 +411,31 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-parchment border border-warmgrey-border p-6">
+          <div className="lg:col-span-6 bg-parchment border border-warmgrey-border p-6">
             <h2 className="font-serif text-2xl font-semibold text-burgundy mb-2">
-              Parish Office & Ministry Contact
+              Location, Contact & Parish Amenities
             </h2>
-            <p className="text-sm text-charcoal/85 mb-3">{settingsRow?.parishAddress}</p>
+            <p className="text-sm text-charcoal/85 mb-2">
+              <span className="font-semibold">Address:</span> {settingsRow?.parishAddress}
+            </p>
             <p className="text-sm text-charcoal/85">
+              <span className="font-semibold">Phone:</span> {settingsRow?.parishPhone} ·{" "}
               <span className="font-semibold">Email:</span> {settingsRow?.parishEmail}
             </p>
-            <p className="text-sm text-charcoal/85 mt-1">
-              <span className="font-semibold">Phone:</span> {settingsRow?.parishPhone}
+            <p className="text-xs text-warmgrey mt-2">
+              Amenities: Free parking lot, wheelchair-accessible entrance and parking, and restrooms.
             </p>
-            <div className="mt-5 pt-4 border-t border-warmgrey-border flex items-center justify-between">
-              <Link href="/about" className="text-sm font-semibold text-burgundy hover:underline">
-                About the Ministry
-              </Link>
-              <Link href="/register" className="text-sm font-semibold text-burgundy hover:underline">
-                Join as Altar Server &rarr;
+            <div className="mt-4 pt-4 border-t border-warmgrey-border flex flex-wrap items-center justify-between gap-3 text-sm">
+              <a
+                href="https://www.poonadiocese.org/parish/pune/SaintFrancisXavier.aspx"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-burgundy hover:underline"
+              >
+                Diocese of Poona Parish Listing &rarr;
+              </a>
+              <Link href="/contact" className="font-semibold text-burgundy hover:underline">
+                Full Contact Details
               </Link>
             </div>
           </div>

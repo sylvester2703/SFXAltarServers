@@ -47,17 +47,11 @@ export function PublicHeader({
       {/* Main editorial navigation */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3 group">
-          <svg
-            width="36"
-            height="36"
-            viewBox="0 0 36 36"
-            aria-hidden="true"
-            className="text-burgundy shrink-0"
-          >
-            <circle cx="18" cy="18" r="16.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-            <path d="M18 7V29M11 14H25" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
-            <circle cx="18" cy="14" r="2.2" fill="#B49A60" />
-          </svg>
+          <img
+            src="/images/logo.png"
+            alt="St. Francis Xavier Church Altar Servers Logo"
+            className="w-11 h-11 object-contain shrink-0"
+          />
           <div>
             <div className="font-serif text-xl sm:text-2xl font-semibold text-burgundy leading-tight">
               {ministryName}

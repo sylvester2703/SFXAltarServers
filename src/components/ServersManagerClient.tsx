@@ -190,18 +190,20 @@ export function ServersManagerClient({
             <option value="former">Former</option>
             <option value="archived">Archived</option>
           </select>
-          <select
-            value={groupFilter}
-            onChange={(e) => setGroupFilter(e.target.value)}
-            className="border border-warmgrey-border bg-white px-3 py-1.5 text-sm"
-          >
-            <option value="all">All Groups</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
+          {groups.length > 0 && (
+            <select
+              value={groupFilter}
+              onChange={(e) => setGroupFilter(e.target.value)}
+              className="border border-warmgrey-border bg-white px-3 py-1.5 text-sm"
+            >
+              <option value="all">All Groups</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
