@@ -1,0 +1,734 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 6452
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F10 20 Tf
+23. TL
+0.392 0.118 0.161 rg
+51.0236220472441033 785.1970866141732586 Td
+(Guide for the System Administrator) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.463 0.451 0.431 rg
+51.0236220472441033 756.8506299212598378 Td
+(St. Francis Xavier's Church, Chinchwad - Altar Servers Ministry) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+51.0236220472441033 732.7561417322834814 Td
+(This guide is written in plain language for the Ministry System Administrator \(admin@sfxchinchwad.org\). It) Tj
+T* (explains how to oversee user accounts, monitor activity, and update website settings without touching any) Tj
+T* (code.) Tj
+ET
+0.71 0.6 0.38 RG
+1.1338582677165356 w
+51.0236220472441033 675.7797637795275705 m
+544.2563779527558836 675.7797637795275705 l
+S
+BT
+/F10 13.5 Tf
+15.5249999999999986 TL
+0.392 0.118 0.161 rg
+51.0236220472441033 646.0159842519684616 Td
+(1. Signing In & Keeping the Admin Account Safe) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 623.3388188976377933 Td
+(1.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 623.3388188976377933 Td
+(Go to /login and sign in with admin@sfxchinchwad.org and your administrator password.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 604.346692913385823 Td
+(2.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 604.346692913385823 Td
+(You can change your password anytime under Change Password in the left menu.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 585.3545669291338527 Td
+(3.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 585.3545669291338527 Td
+(Because the Admin account can view all records and user accounts, never share the Admin) Tj
+T* (password with anyone else. Each Animator and the Parish Priest has their own separate login.) Tj
+ET
+0.71 0.6 0.38 RG
+1.1338582677165356 w
+51.0236220472441033 544.5356692913385359 m
+544.2563779527558836 544.5356692913385359 l
+S
+BT
+/F10 13.5 Tf
+15.5249999999999986 TL
+0.392 0.118 0.161 rg
+51.0236220472441033 514.7718897637794271 Td
+(2. Managing User Accounts \(Settings & Users\)) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+51.0236220472441033 492.0947244094487587 Td
+(Click Settings & Users in the left menu, then scroll to User Accounts & Access Control:) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 471.6852755905511572 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 471.6852755905511572 Td
+(Suspend / Restore: If an animator or member takes a break or should temporarily not log in, click) Tj
+T* (Suspend next to their name. Click Restore to allow them back in.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 437.952992125984224 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 437.952992125984224 Td
+(Delete Access: If someone has left the ministry permanently or an account was created by mistake,) Tj
+T* (click Delete next to their name and confirm. They will immediately lose login access. \(For safety, you) Tj
+T* (cannot delete your own currently signed-in Admin account.\)) Tj
+ET
+0.71 0.6 0.38 RG
+1.1338582677165356 w
+51.0236220472441033 382.3939370078739444 m
+544.2563779527558836 382.3939370078739444 l
+S
+BT
+/F10 13.5 Tf
+15.5249999999999986 TL
+0.392 0.118 0.161 rg
+51.0236220472441033 352.6301574803148924 Td
+(3. Viewing Everything That Happens \(Audit Logs\)) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+51.0236220472441033 329.952992125984224 Td
+(Click Audit Logs in the left menu \(only the System Administrator can see this page\):) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 309.5435433070865656 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 309.5435433070865656 Td
+(Every important action on the platform is automatically recorded here with the date/time \(IST\), who) Tj
+T* (did it, and what changed, including:) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 275.8112598425196893 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+87.8740157480315105 275.8112598425196893 Td
+(User sign-ins and password changes) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 256.819133858267719 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+87.8740157480315105 256.819133858267719 Td
+(New registrations approved or rejected) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 237.8270078740157487 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+87.8740157480315105 237.8270078740157487 Td
+(Altar servers added, updated, or deleted) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 218.8348818897637784 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+87.8740157480315105 218.8348818897637784 Td
+(Attendance submitted or corrected \(with the reason\)) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 199.8427559055119218 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+87.8740157480315105 199.8427559055119218 Td
+(Mass schedules created or published) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 180.8506299212599515 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+87.8740157480315105 180.8506299212599515 Td
+(Leave requests approved or rejected) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 161.8585039370079812 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+87.8740157480315105 161.8585039370079812 Td
+(Announcements, novena updates, and settings changes) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 142.8663779527561246 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 142.8663779527561246 Td
+(Audit logs cannot be erased by ordinary users, giving full transparency and accountability.) Tj
+ET
+0.71 0.6 0.38 RG
+1.1338582677165356 w
+51.0236220472441033 116.7876377952757849 m
+544.2563779527558836 116.7876377952757849 l
+S
+BT
+/F10 13.5 Tf
+15.5249999999999986 TL
+0.392 0.118 0.161 rg
+51.0236220472441033 87.0238582677167187 Td
+(4. Updating Church Details, WhatsApp Group Link & Rules) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.463 0.451 0.431 rg
+51.0236220472441033 28.3464566929134207 Td
+(St. Francis Xavier's Church, Chinchwad  |  Page 1 of 2) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 4202
+>>
+stream
+1.1338582677165356 w
+0.71 0.6 0.38 RG
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+51.0236220472441033 785.1970866141732586 Td
+(Under Settings & Users -> Parish Identity, Attendance Rules & Optional Modules:) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 764.7876377952756002 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 764.7876377952756002 Td
+(Parish Name, Address, Phone, Email: Update these anytime if parish office details change; the public) Tj
+T* (website updates automatically.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 731.0553543307086102 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 731.0553543307086102 Td
+(Altar Server WhatsApp Group Link: Paste your official WhatsApp group invite link) Tj
+T* (\(https://chat.whatsapp.com/...\). Whenever an animator clicks Share to Altar Server Group, it routes) Tj
+T* (straight to this group.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 682.5829133858267141 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 682.5829133858267141 Td
+(Attendance Rules:) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 663.5907874015747439 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+87.8740157480315105 663.5907874015747439 Td
+(Late counts as Present in %: Choose whether arriving late still counts toward a server's) Tj
+T* (attendance percentage.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 629.8585039370077538 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+87.8740157480315105 629.8585039370077538 Td
+(Exclude Approved Leave from Denominator: Recommended to keep ticked so approved leave) Tj
+T* (does not unfairly lower a server's percentage.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 596.1262204724408775 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 596.1262204724408775 Td
+(Cassock & Equipment Inventory: Tick Enable Cassock & Equipment Inventory if you want to track) Tj
+T* (cassock sizes and stock on the same page.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 562.3939370078738875 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 562.3939370078738875 Td
+(Always click Save Settings after making changes.) Tj
+ET
+0.71 0.6 0.38 RG
+1.1338582677165356 w
+51.0236220472441033 536.3151968503935905 m
+544.2563779527558836 536.3151968503935905 l
+S
+BT
+/F10 13.5 Tf
+15.5249999999999986 TL
+0.392 0.118 0.161 rg
+51.0236220472441033 506.5514173228345385 Td
+(5. Child Safeguarding & Privacy Rules Built Into the System) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 483.8742519685038133 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 483.8742519685038133 Td
+(Public website: Only shows general parish info, public notices, animators, novenas, and which altar) Tj
+T* (servers are serving on which day \(never their duties, phone numbers, addresses, birth dates, or) Tj
+T* (attendance\).) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 435.4018110236219172 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 435.4018110236219172 Td
+(Parents: Can only see their own linked children.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 416.4096850393699469 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 416.4096850393699469 Td
+(Gallery photos: Location/camera metadata \(GPS\) is automatically stripped before saving.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+59.5275590551181182 397.4175590551180335 Td
+(•) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.145 g
+73.7007874015748143 397.4175590551180335 Td
+(Automatic year: The website's copyright year and upcoming feast/event filters automatically follow) Tj
+T* (Indian Standard Time \(Asia/Kolkata\).) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.463 0.451 0.431 rg
+51.0236220472441033 28.3464566929134207 Td
+(St. Francis Xavier's Church, Chinchwad  |  Page 2 of 2) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R ]
+/Count 2
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 7 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+/F6 12 0 R
+/F7 13 0 R
+/F8 14 0 R
+/F9 15 0 R
+/F10 16 0 R
+/F11 17 0 R
+/F12 18 0 R
+/F13 19 0 R
+/F14 20 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+21 0 obj
+<<
+/Producer (jsPDF 3.0.4)
+/CreationDate (D:20261227134940+05'30')
+>>
+endobj
+22 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000011047 00000 n 
+0000012872 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000006656 00000 n 
+0000006793 00000 n 
+0000011110 00000 n 
+0000011235 00000 n 
+0000011365 00000 n 
+0000011498 00000 n 
+0000011636 00000 n 
+0000011760 00000 n 
+0000011889 00000 n 
+0000012021 00000 n 
+0000012157 00000 n 
+0000012285 00000 n 
+0000012412 00000 n 
+0000012541 00000 n 
+0000012674 00000 n 
+0000012776 00000 n 
+0000013122 00000 n 
+0000013208 00000 n 
+trailer
+<<
+/Size 23
+/Root 22 0 R
+/Info 21 0 R
+/ID [ <DB015343EFA7C136A86B6CE9728514BF> <DB015343EFA7C136A86B6CE9728514BF> ]
+>>
+startxref
+13312
+%%EOF
