@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import nodemailer from "nodemailer";
 import { getDb } from "@/db";
 import {
   emailUnsubscribeRequests,
@@ -40,14 +41,17 @@ async function sendViaResend(params: {
     return { ok: false, error: "Recipient has an approved email unsubscribe." };
   }
 
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.replace(/\s+/g, "").trim();
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey) {
-    return { ok: false, error: "RESEND_API_KEY is not configured." };
-  }
 
-  const from =
-    process.env.RESEND_FROM?.trim() ||
-    "St. Francis Xavier Altar Servers <onboarding@resend.dev>";
+  if (!smtpHost && !apiKey) {
+    return {
+      ok: false,
+      error: "Email is not configured (set SMTP_HOST/SMTP_USER/SMTP_PASS or RESEND_API_KEY).",
+    };
+  }
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app";
   const unsubToken = signPayload({ email: normalizedEmail, kind: "unsubscribe" }, 60 * 60 * 24 * 30);
@@ -76,6 +80,34 @@ async function sendViaResend(params: {
       </div>
     </div>
   `;
+
+  if (smtpHost && smtpUser && smtpPass) {
+    const smtpPort = Number(process.env.SMTP_PORT || "587");
+    const smtpFrom =
+      process.env.SMTP_FROM?.trim() || `St. Francis Xavier Altar Servers <${smtpUser}>`;
+    try {
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: { user: smtpUser, pass: smtpPass },
+      });
+      await transporter.sendMail({
+        from: smtpFrom,
+        to: normalizedEmail,
+        subject: params.subject,
+        text: fullText,
+        html,
+      });
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: `SMTP error: ${(err as Error).message}` };
+    }
+  }
+
+  const from =
+    process.env.RESEND_FROM?.trim() ||
+    "St. Francis Xavier Altar Servers <onboarding@resend.dev>";
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
