@@ -1,6 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { ensureDatabaseReady } from "@/db/bootstrap";
+import { formatZodError } from "@/lib/errors";
 import { getDb } from "@/db";
 import {
   altarServerProfiles,
@@ -185,7 +186,7 @@ export async function POST(req: Request) {
     const parsed = massServiceSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Invalid Mass service details." },
+        { error: formatZodError(parsed.error) },
         { status: 400 }
       );
     }

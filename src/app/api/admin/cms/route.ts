@@ -13,6 +13,7 @@ import {
 import { getCurrentUser } from "@/lib/auth";
 import { hasAnyRole } from "@/lib/rbac";
 import { announcementSchema } from "@/lib/validations";
+import { formatZodError } from "@/lib/errors";
 import { logAuditEvent } from "@/lib/audit";
 
 export async function PATCH(req: Request) {
@@ -118,7 +119,7 @@ export async function PATCH(req: Request) {
       const parsed = announcementSchema.safeParse(body.announcement);
       if (!parsed.success) {
         return NextResponse.json(
-          { error: parsed.error.errors[0]?.message ?? "Invalid announcement." },
+          { error: formatZodError(parsed.error) },
           { status: 400 }
         );
       }

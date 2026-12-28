@@ -18,6 +18,7 @@ import { hashPassword } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
 import { sendDirectNoReplyEmail } from "@/lib/notifications";
 import { getNextServerCode, nextUniqueServerEmail } from "@/lib/server-code";
+import { formatApiError } from "@/lib/errors";
 
 export async function GET() {
   try {
@@ -30,8 +31,8 @@ export async function GET() {
     ]);
     return NextResponse.json({ applications, groups: groupList });
   } catch (err) {
-    const status = (err as { status?: number }).status ?? 500;
-    return NextResponse.json({ error: (err as Error).message }, { status });
+    const formatted = formatApiError(err, "Unable to load registration applications.");
+    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
   }
 }
 
@@ -273,7 +274,7 @@ export async function POST(req: Request) {
       tempParentPassword: tempPassword,
     });
   } catch (err) {
-    const status = (err as { status?: number }).status ?? 500;
-    return NextResponse.json({ error: (err as Error).message }, { status });
+    const formatted = formatApiError(err, "Unable to process registration review.");
+    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
   }
 }

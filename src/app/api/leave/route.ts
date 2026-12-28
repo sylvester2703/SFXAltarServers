@@ -6,6 +6,7 @@ import { altarServerProfiles, availability, leaveRequests } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { hasAnyRole } from "@/lib/rbac";
 import { leaveRequestSchema } from "@/lib/validations";
+import { formatZodError } from "@/lib/errors";
 import { logAuditEvent } from "@/lib/audit";
 import { dispatchNotification } from "@/lib/notifications";
 
@@ -103,7 +104,7 @@ export async function POST(req: Request) {
     const parsed = leaveRequestSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Invalid leave request." },
+        { error: formatZodError(parsed.error) },
         { status: 400 }
       );
     }

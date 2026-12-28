@@ -4,6 +4,7 @@ import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import { loginAttempts, users } from "@/db/schema";
 import { loginSchema } from "@/lib/validations";
+import { formatZodError } from "@/lib/errors";
 import { verifyPassword, verifyTotpCode } from "@/lib/security";
 import { checkLoginRateLimit, createSessionForUser, setSessionCookie } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Invalid login credentials." },
+        { error: formatZodError(parsed.error) },
         { status: 400 }
       );
     }

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import QRCode from "qrcode";
 import { ensureDatabaseReady } from "@/db/bootstrap";
+import { formatZodError } from "@/lib/errors";
 import { getDb } from "@/db";
 import {
   altarServerProfiles,
@@ -119,7 +120,7 @@ export async function POST(req: Request) {
     const parsed = createSessionSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Invalid session data." },
+        { error: formatZodError(parsed.error) },
         { status: 400 }
       );
     }
@@ -187,7 +188,7 @@ export async function PATCH(req: Request) {
     const parsed = attendanceBatchSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Invalid attendance payload." },
+        { error: formatZodError(parsed.error) },
         { status: 400 }
       );
     }

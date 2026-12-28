@@ -10,6 +10,8 @@ import {
 } from "@/lib/security";
 import { canAccessServerRecord, hasPermission } from "@/lib/rbac";
 import { getNextServerCode, nextUniqueServerEmail } from "@/lib/server-code";
+import { formatApiError, formatZodError } from "@/lib/errors";
+import { z } from "zod";
 
 describe("Attendance Calculations", () => {
   it("prevents division by zero when there are no eligible sessions", () => {
@@ -186,5 +188,20 @@ describe("Security, RBAC & Safeguarding", () => {
     expect(nextUniqueServerEmail("john_doe@sfxaltarservers.com", taken)).toBe(
       "john_doe3@sfxaltarservers.com"
     );
+  });
+
+  it("explains missing fields and database errors clearly", () => {
+    const schema = z.object({ fullName: z.string().min(2), email: z.string().email() });
+    const parsed = schema.safeParse({ email: "not-an-email" });
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) {
+      const msg = formatZodError(parsed.error);
+      expect(msg).toContain("Full Name");
+      expect(msg).toContain("Email Address");
+    }
+
+    const dbErr = formatApiError({ code: "23505", message: "duplicate key value violates unique constraint" });
+    expect(dbErr.status).toBe(409);
+    expect(dbErr.message).not.toContain("violates unique constraint");
   });
 });

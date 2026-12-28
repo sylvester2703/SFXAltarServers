@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { registrationApplications, users } from "@/db/schema";
 import { registrationSchema } from "@/lib/validations";
 import { logAuditEvent } from "@/lib/audit";
+import { formatApiError, formatZodError } from "@/lib/errors";
 
 export async function GET(req: Request) {
   await ensureDatabaseReady();
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
     const parsed = registrationSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Invalid registration details." },
+        { error: formatZodError(parsed.error) },
         { status: 400 }
       );
     }
@@ -135,6 +136,7 @@ export async function POST(req: Request) {
     );
   } catch (err) {
     console.error("Registration error:", err);
-    return NextResponse.json({ error: "Unable to submit registration." }, { status: 500 });
+    const formatted = formatApiError(err, "Unable to submit registration. Please check all required fields and try again.");
+    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
   }
 }

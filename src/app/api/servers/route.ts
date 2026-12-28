@@ -7,6 +7,7 @@ import { altarServerProfiles, groups } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { getNextServerCode } from "@/lib/server-code";
+import { formatApiError, formatZodError } from "@/lib/errors";
 
 const createServerSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
     const parsed = createServerSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Invalid altar server details." },
+        { error: formatZodError(parsed.error) },
         { status: 400 }
       );
     }
@@ -132,8 +133,8 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ server: created }, { status: 201 });
   } catch (err) {
-    const status = (err as { status?: number }).status ?? 500;
-    return NextResponse.json({ error: (err as Error).message }, { status });
+    const formatted = formatApiError(err, "Unable to save altar server details.");
+    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
   }
 }
 
