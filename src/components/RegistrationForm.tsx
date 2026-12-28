@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PasswordInput } from "@/components/PasswordInput";
 
 export function RegistrationForm() {
   const [form, setForm] = useState({
@@ -181,9 +182,8 @@ export function RegistrationForm() {
                 <label htmlFor="serverPassword" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
                   Create Password (min 8 chars) *
                 </label>
-                <input
+                <PasswordInput
                   id="serverPassword"
-                  type="password"
                   required
                   minLength={8}
                   value={form.serverPassword}
@@ -195,9 +195,8 @@ export function RegistrationForm() {
                 <label htmlFor="confirmPassword" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
                   Confirm Password *
                 </label>
-                <input
+                <PasswordInput
                   id="confirmPassword"
-                  type="password"
                   required
                   minLength={8}
                   value={form.confirmPassword}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
+import { PasswordInput } from "@/components/PasswordInput";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -102,9 +103,8 @@ export default function LoginPage() {
                 <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
                   Password
                 </label>
-                <input
+                <PasswordInput
                   id="password"
-                  type="password"
                   required
                   autoComplete="current-password"
                   value={password}

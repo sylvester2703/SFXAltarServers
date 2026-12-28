@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PasswordInput } from "@/components/PasswordInput";
 
 export function ChangePasswordClient() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -66,9 +67,8 @@ export function ChangePasswordClient() {
         <label htmlFor="currentPassword" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
           Current Password
         </label>
-        <input
+        <PasswordInput
           id="currentPassword"
-          type="password"
           required
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
@@ -80,9 +80,8 @@ export function ChangePasswordClient() {
         <label htmlFor="newPassword" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
           New Password (min 8 characters)
         </label>
-        <input
+        <PasswordInput
           id="newPassword"
-          type="password"
           required
           minLength={8}
           value={newPassword}
@@ -95,9 +94,8 @@ export function ChangePasswordClient() {
         <label htmlFor="confirmPassword" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
           Confirm New Password
         </label>
-        <input
+        <PasswordInput
           id="confirmPassword"
-          type="password"
           required
           minLength={8}
           value={confirmPassword}
