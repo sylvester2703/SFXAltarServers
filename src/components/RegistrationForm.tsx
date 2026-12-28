@@ -102,7 +102,7 @@ export function RegistrationForm() {
               </p>
             )}
             <p className="text-xs text-warmgrey mt-3">
-              Your application will be reviewed by our Ministry Animators. Portal access is granted
+              Your application will be reviewed by our Animators. Portal access is granted
               only after verification and approval.
             </p>
           </div>
@@ -281,7 +281,7 @@ export function RegistrationForm() {
                 />
                 <span>
                   I confirm that I am the parent or legal guardian of the applicant and consent to
-                  their participation in Altar Servers Ministry training and Mass duties. *
+                  their participation in SFX ALTAR SERVERS training and Mass duties. *
                 </span>
               </label>
 

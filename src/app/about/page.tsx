@@ -8,7 +8,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "About the Ministry",
+  title: "About SFX Altar Servers",
 };
 
 export default async function AboutPage() {
@@ -26,7 +26,7 @@ export default async function AboutPage() {
   const sections = (page?.sectionsJson ?? {}) as Record<string, string>;
 
   const orderedSections = [
-    { key: "history", title: "History of the Altar Servers Ministry" },
+    { key: "history", title: "History of SFX Altar Servers" },
     { key: "mission", title: "Our Mission" },
     { key: "vision", title: "Our Vision" },
     { key: "objectives", title: "Spiritual Objectives" },
@@ -48,7 +48,7 @@ export default async function AboutPage() {
             {settings?.parishName}
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-burgundy">
-            {page?.title ?? "About the Altar Servers Ministry"}
+            {page?.title ?? "About SFX Altar Servers"}
           </h1>
         </header>
 

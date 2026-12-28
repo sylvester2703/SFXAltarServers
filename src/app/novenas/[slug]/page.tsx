@@ -105,7 +105,7 @@ export default async function NovenaPage({
               Nine-Day Novena & Feast Schedule ({novena.activeYear})
             </h2>
             <span className="text-xs text-warmgrey">
-              Configurable annually by Ministry Animators
+              Configurable annually by SFX Altar Servers Animators
             </span>
           </div>
 

@@ -68,7 +68,7 @@ export default function LoginPage() {
             St. Francis Xavier Church, Chinchwad
           </p>
           <h1 className="font-serif text-3xl font-semibold text-burgundy mb-2">
-            {resetMode ? "Reset Password" : "Ministry Portal Sign In"}
+            {resetMode ? "Reset Password" : "SFX Altar Servers Portal Sign In"}
           </h1>
           <p className="text-sm text-warmgrey mb-6">
             {resetMode

@@ -160,7 +160,7 @@ export function CmsAdminClient({
           <WhatsAppGroupShareButton
             whatsappGroupUrl={whatsappGroupUrl}
             parishName={parishName}
-            title={annForm.title || "Ministry Announcement"}
+            title={annForm.title || "SFX ALTAR SERVERS Announcement"}
             messageBody={annForm.content || "Please check the Altar Servers Portal for details."}
             label="Share to Altar Server Group"
           />

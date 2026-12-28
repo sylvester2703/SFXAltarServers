@@ -8,7 +8,7 @@ export default function OfflinePage() {
           Connection Unavailable
         </h1>
         <p className="text-sm text-charcoal/80 mb-6">
-          You appear to be offline. Sensitive ministry records require an active connection to
+          You appear to be offline. Sensitive altar server records require an active connection to
           ensure accurate schedules and attendance.
         </p>
         <Link

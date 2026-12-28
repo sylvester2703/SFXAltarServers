@@ -10,7 +10,7 @@ import { CalendarClient } from "@/components/CalendarClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Liturgical & Ministry Calendar",
+  title: "Liturgical & Parish Calendar",
 };
 
 export default async function CalendarPage() {
@@ -48,7 +48,7 @@ export default async function CalendarPage() {
             Parish Schedule & Liturgical Year
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-burgundy">
-            Liturgical & Ministry Calendar
+            Liturgical &amp; Parish Calendar
           </h1>
           <p className="text-sm text-warmgrey mt-1">
             All times shown in Indian Standard Time (Asia/Kolkata).

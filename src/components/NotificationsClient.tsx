@@ -169,7 +169,7 @@ export function NotificationsClient({
               </p>
               <textarea
                 rows={3}
-                placeholder="Type official ministry announcement for the Altar Server Group..."
+                placeholder="Type official announcement for the Altar Server Group..."
                 value={shareText}
                 onChange={(e) => setShareText(e.target.value)}
                 className="w-full border border-warmgrey-border p-2 text-sm bg-white"
@@ -177,7 +177,7 @@ export function NotificationsClient({
               <WhatsAppGroupShareButton
                 whatsappGroupUrl={whatsappGroupUrl}
                 parishName={parishName}
-                title="Ministry Notice"
+                title="SFX ALTAR SERVERS Notice"
                 messageBody={shareText || "Please check the Altar Servers Portal for the latest update."}
                 label="Send to Altar Server Group"
               />

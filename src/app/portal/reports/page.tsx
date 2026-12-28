@@ -74,7 +74,7 @@ export default async function ReportsPage() {
     <div className="space-y-6">
       <header className="border-b border-charcoal pb-4">
         <p className="text-xs uppercase tracking-widest text-gold-dark font-semibold">
-          Ministry Analytics & Exports (Confidential)
+          Analytics &amp; Exports (Confidential)
         </p>
         <h1 className="font-serif text-3xl font-semibold text-burgundy mt-1">
           Reports & Annual Summaries

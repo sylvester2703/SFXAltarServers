@@ -114,7 +114,7 @@ export default async function ContactPage() {
             </h2>
             <p className="text-sm text-charcoal/85 leading-relaxed mb-4">
               St. Francis Xavier&apos;s Church, Chinchwad is committed to the safety and dignity of
-              all minors in the Altar Servers Ministry. Personal records, birth dates, attendance,
+              all minors in SFX ALTAR SERVERS. Personal records, birth dates, attendance,
               and contact details of altar servers are never published publicly.
             </p>
             <p className="text-sm text-charcoal/85 leading-relaxed mb-4">

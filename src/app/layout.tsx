@@ -18,14 +18,14 @@ const sourceSans = Source_Sans_3({
 
 export const metadata: Metadata = {
   title: {
-    default: "Altar Servers Ministry — St. Francis Xavier Church, Chinchwad",
+    default: "SFX ALTAR SERVERS — St. Francis Xavier Church, Chinchwad",
     template: "%s | St. Francis Xavier Church, Chinchwad",
   },
   description:
-    "Official Altar Servers Ministry platform of St. Francis Xavier Church, Chinchwad. Liturgical schedules, novenas, formation, announcements, and ministry administration.",
+    "Official SFX ALTAR SERVERS platform of St. Francis Xavier Church, Chinchwad. Liturgical schedules, novenas, formation, announcements, and administration.",
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "Altar Servers Ministry — St. Francis Xavier Church, Chinchwad",
+    title: "SFX ALTAR SERVERS — St. Francis Xavier Church, Chinchwad",
     description:
       "Serving at the altar with reverence, discipline, and faith at St. Francis Xavier Church, Chinchwad.",
     type: "website",

@@ -64,7 +64,7 @@ export default async function PortalDashboardPage() {
       <div className="space-y-8">
         <header className="border-b border-charcoal pb-4">
           <p className="text-xs uppercase tracking-widest text-gold-dark font-semibold">
-            Ministry Operations · {formatDateIST(today)}
+            SFX ALTAR SERVERS Operations · {formatDateIST(today)}
           </p>
           <h1 className="font-serif text-3xl font-semibold text-burgundy mt-1">
             Animator & Parish Administration Workspace
@@ -165,7 +165,7 @@ export default async function PortalDashboardPage() {
 
           <section className="bg-white border border-warmgrey-border p-5">
             <h2 className="font-serif text-xl font-semibold text-charcoal border-b border-warmgrey-border pb-2 mb-4">
-              Recent Ministry Notices
+              Recent Notices
             </h2>
             <ul className="divide-y divide-warmgrey-border">
               {recentAnnouncements.map((a) => (

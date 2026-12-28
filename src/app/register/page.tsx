@@ -27,7 +27,7 @@ export default async function RegisterPage() {
       <main id="main-content" className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-12">
         <header className="border-b border-charcoal pb-4 mb-8">
           <p className="text-xs uppercase tracking-widest text-gold-dark font-semibold mb-1">
-            Join the Ministry
+            Join SFX ALTAR SERVERS
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-burgundy">
             Altar Server Registration

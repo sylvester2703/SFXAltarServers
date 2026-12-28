@@ -31,7 +31,7 @@ export default async function HomePage() {
     .where(eq(websiteSettings.id, 1))
     .limit(1);
   const parishName = settingsRow?.parishName ?? "St. Francis Xavier's Church, Chinchwad";
-  const ministryName = settingsRow?.ministryName ?? "Altar Servers Ministry";
+  const ministryName = settingsRow?.ministryName ?? "SFX ALTAR SERVERS";
 
   const [priest] = await db
     .select()
@@ -140,7 +140,7 @@ export default async function HomePage() {
                   href="/register"
                   className="bg-burgundy text-white px-5 py-2.5 text-sm font-semibold hover:bg-burgundy-dark transition-colors"
                 >
-                  Apply to Join the Ministry
+                  Apply to Join SFX ALTAR SERVERS
                 </Link>
                 <Link
                   href="/calendar"
@@ -355,7 +355,7 @@ export default async function HomePage() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="flex items-baseline justify-between border-b border-charcoal pb-2 mb-6">
               <h2 className="font-serif text-2xl font-semibold text-charcoal">
-                Ministry Animators
+                Altar Server Animators
               </h2>
               <Link href="/animators" className="text-xs font-semibold text-burgundy hover:underline">
                 Meet All Animators

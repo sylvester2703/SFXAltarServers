@@ -71,12 +71,12 @@ export function PublicFooter({
 
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-widest text-gold mb-3">
-            Ministry & Safeguarding
+            Safeguarding &amp; Information
           </h3>
           <ul className="space-y-2 text-sm">
             <li>
               <Link href="/about" className="hover:text-white hover:underline">
-                About the Ministry
+                About SFX Altar Servers
               </Link>
             </li>
             <li>

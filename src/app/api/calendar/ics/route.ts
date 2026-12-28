@@ -25,10 +25,10 @@ export async function GET() {
   const lines: string[] = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//St Francis Xavier Church Chinchwad//Altar Servers Ministry//EN",
+    "PRODID:-//St Francis Xavier Church Chinchwad//SFX ALTAR SERVERS//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:SFX Altar Servers Ministry",
+    "X-WR-CALNAME:SFX ALTAR SERVERS",
     "X-WR-TIMEZONE:Asia/Kolkata",
   ];
 

@@ -127,7 +127,7 @@ export async function GET(req: Request) {
       return new NextResponse(csvLines.join("\n"), {
         headers: {
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": 'attachment; filename="ministry-attendance-report.csv"',
+          "Content-Disposition": 'attachment; filename="sfx-altar-servers-attendance-report.csv"',
         },
       });
     }
@@ -141,7 +141,7 @@ export async function GET(req: Request) {
       });
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet("Attendance & Duties");
-      ws.addRow([overview.parishName, "Altar Servers Ministry Report"]);
+      ws.addRow([overview.parishName, "SFX ALTAR SERVERS Report"]);
       ws.addRow([`Generated: ${overview.generatedAt}`, `Range: ${startDate} to ${endDate}`]);
       ws.addRow([]);
       ws.addRow([
@@ -172,7 +172,7 @@ export async function GET(req: Request) {
       return new NextResponse(buffer as ArrayBuffer, {
         headers: {
           "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          "Content-Disposition": 'attachment; filename="ministry-attendance-report.xlsx"',
+          "Content-Disposition": 'attachment; filename="sfx-altar-servers-attendance-report.xlsx"',
         },
       });
     }
@@ -188,7 +188,7 @@ export async function GET(req: Request) {
       doc.setFontSize(15);
       doc.text(overview.parishName, 14, 18);
       doc.setFontSize(11);
-      doc.text("Altar Servers Ministry — Attendance & Duty Distribution Report", 14, 25);
+      doc.text("SFX ALTAR SERVERS — Attendance & Duty Distribution Report", 14, 25);
       doc.setFontSize(9);
       doc.text(`Generated: ${overview.generatedAt} | Period: ${startDate} to ${endDate}`, 14, 31);
       doc.text(
@@ -215,7 +215,7 @@ export async function GET(req: Request) {
       return new NextResponse(pdfBuffer, {
         headers: {
           "Content-Type": "application/pdf",
-          "Content-Disposition": 'attachment; filename="ministry-attendance-report.pdf"',
+          "Content-Disposition": 'attachment; filename="sfx-altar-servers-attendance-report.pdf"',
         },
       });
     }

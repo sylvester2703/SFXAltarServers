@@ -49,7 +49,7 @@ export default async function SettingsAdminPage() {
         initialSettings={
           settings ?? {
             parishName: "St. Francis Xavier Church, Chinchwad",
-            ministryName: "Altar Servers Ministry",
+            ministryName: "SFX ALTAR SERVERS",
             parishAddress: "Chinchwad, Pune, Maharashtra",
             parishPhone: "",
             parishEmail: "",

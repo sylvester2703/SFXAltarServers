@@ -28,7 +28,7 @@ export async function seedDatabase(): Promise<void> {
   // 1. Roles
   const roleDefs = [
     { name: "super_admin", label: "Super Administrator", description: "Full platform administration and security" },
-    { name: "animator", label: "Animator", description: "Altar servers ministry coordinator and scheduler" },
+    { name: "animator", label: "Animator", description: "SFX ALTAR SERVERS coordinator and scheduler" },
     { name: "parish_priest", label: "Parish Priest", description: "Spiritual guidance and schedule/content oversight" },
     { name: "team_leader", label: "Senior Altar Server / Team Leader", description: "Assists animators and leads Mass teams" },
     { name: "altar_server", label: "Altar Server", description: "Registered altar server" },
@@ -163,7 +163,7 @@ export async function seedDatabase(): Promise<void> {
 
   const adminUserId = await ensureUser({
     email: "admin@sfxchinchwad.org",
-    fullName: "Ministry System Administrator",
+    fullName: "System Administrator",
     password: adminPass,
     roleNames: ["super_admin", "animator"],
   });
@@ -244,8 +244,8 @@ export async function seedDatabase(): Promise<void> {
         fullName: "Sylvester Gard",
         photoUrl: "/images/animators/sylvester-gard.jpg",
         designation: "Animator",
-        responsibilities: "Ministry Coordination, Liturgical Formation & Feast Schedules",
-        bio: "Guiding the Altar Servers Ministry of St. Francis Xavier's Church, Chinchwad in liturgical discipline and reverence.",
+        responsibilities: "Coordination, Liturgical Formation & Feast Schedules",
+        bio: "Guiding SFX ALTAR SERVERS of St. Francis Xavier's Church, Chinchwad in liturgical discipline and reverence.",
         displayOrder: 1,
         isActive: true,
         showPublicContact: false,
@@ -338,7 +338,7 @@ export async function seedDatabase(): Promise<void> {
       { name: "Sunday & Feast Masses", slug: "mass", colorHex: "#641E29", isLiturgical: true },
       { name: "Novena", slug: "novena", colorHex: "#B49A60", isLiturgical: true },
       { name: "Practice & Training", slug: "practice", colorHex: "#252525", isLiturgical: false },
-      { name: "Ministry Meeting", slug: "meeting", colorHex: "#76736E", isLiturgical: false },
+      { name: "Altar Servers Meeting", slug: "meeting", colorHex: "#76736E", isLiturgical: false },
     ]);
   }
 
@@ -433,7 +433,7 @@ export async function seedDatabase(): Promise<void> {
   if (existingAnns.length === 0) {
     await db.insert(announcements).values([
       {
-        title: "Welcome to the Altar Servers Ministry Portal",
+        title: "Welcome to the SFX ALTAR SERVERS Portal",
         content:
           "This platform centralizes Mass duty schedules, attendance records, novena preparations, and parent communications for St. Francis Xavier's Church, Chinchwad.",
         category: "Important Notice",
@@ -447,7 +447,7 @@ export async function seedDatabase(): Promise<void> {
       {
         title: "New Altar Server Applications Open",
         content:
-          "Parents and guardians wishing to enroll their children in the St. Francis Xavier's Church Altar Servers Ministry may submit an online registration form with guardian consent.",
+          "Parents and guardians wishing to enroll their children in St. Francis Xavier's Church — SFX ALTAR SERVERS may submit an online registration form with guardian consent.",
         category: "Recruitment",
         priority: "normal",
         targetAudience: "public",
@@ -547,13 +547,13 @@ export async function seedDatabase(): Promise<void> {
   if (!existingAbout[0]) {
     await db.insert(contentPages).values({
       slug: "about-us",
-      title: "About the Altar Servers Ministry",
+      title: "About SFX ALTAR SERVERS",
       status: "published",
       publishedAt: new Date(),
       updatedBy: adminUserId,
       sectionsJson: {
         history:
-          "St. Francis Xavier's Church, Chinchwad is a Roman Catholic parish under the Diocese of Poona, located on Service Road in Kalbhor Nagar, MIDC, Chinchwad. The Altar Servers Ministry forms young parishioners in reverent service at the Eucharist.",
+          "St. Francis Xavier's Church, Chinchwad is a Roman Catholic parish under the Diocese of Poona, located on Service Road in Kalbhor Nagar, MIDC, Chinchwad. SFX ALTAR SERVERS forms young parishioners in reverent service at the Eucharist.",
         mission:
           "To assist the clergy with dignity and devotion during liturgical celebrations while fostering faith, discipline, and fellowship among youth.",
         vision:

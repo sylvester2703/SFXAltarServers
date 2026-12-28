@@ -35,7 +35,7 @@ const CATEGORIES = [
   "Retreats",
   "Parish celebrations",
   "Annual group photographs",
-  "Other ministry activities",
+  "Other activities",
 ];
 
 export function GalleryAdminClient({

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SFX Altar Servers Ministry",
+    name: "SFX ALTAR SERVERS",
     short_name: "SFX Servers",
     description: "Altar Servers Management Platform — St. Francis Xavier Church, Chinchwad",
     start_url: "/portal",

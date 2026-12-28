@@ -34,7 +34,7 @@ export default async function AnimatorsPage() {
       <main id="main-content" className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-12">
         <header className="border-b border-charcoal pb-4 mb-10">
           <p className="text-xs uppercase tracking-widest text-gold-dark font-semibold mb-1">
-            Ministry Leadership
+            Altar Servers Leadership
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-burgundy">
             Meet Our Animators
@@ -107,7 +107,7 @@ export default async function AnimatorsPage() {
 
                 {anim.showPublicContact && anim.publicEmail && (
                   <p className="text-sm text-burgundy mt-3">
-                    Ministry Email: {anim.publicEmail}
+                    Email: {anim.publicEmail}
                   </p>
                 )}
               </div>
