@@ -20,7 +20,7 @@ import {
   users,
   websiteSettings,
 } from "./schema";
-import { hashPassword, verifyPassword } from "@/lib/security";
+import { encryptAccountPassword, hashPassword, verifyPassword } from "@/lib/security";
 
 export async function seedDatabase(): Promise<void> {
   const db = await getDb();
@@ -128,6 +128,7 @@ export async function seedDatabase(): Promise<void> {
           email: params.email,
           fullName: params.fullName,
           passwordHash: hashPassword(params.password),
+          encryptedPassword: encryptAccountPassword(params.password),
           phone: params.phone ?? null,
           isActive: true,
           emailVerifiedAt: new Date(),
@@ -145,8 +146,15 @@ export async function seedDatabase(): Promise<void> {
   }
 
   // 3. Official Ministry & Clergy Accounts (No dummy altar server accounts)
-  const devPass = "ParishDev@2026!";
-  const adminPass = "SFXAltarServers@2027";
+  const oldDevPass = "ParishDev@2026!";
+  const oldAdminPass = "SFXAltarServers@2027";
+
+  const adminPass = "SfxAdmin#2026!";
+  const sylvesterPass = "Sylvester#2026!";
+  const eshitaPass = "Eshita#2026!";
+  const ashtonPass = "Ashton#2026!";
+  const priestPass = "SfxPriest#2026!";
+
   const adminUserId = await ensureUser({
     email: "admin@sfxchinchwad.org",
     fullName: "Ministry System Administrator",
@@ -154,44 +162,58 @@ export async function seedDatabase(): Promise<void> {
     roleNames: ["super_admin", "animator"],
   });
 
-  // Ensure existing admin account is updated if still using the old initial password
-  const [existingAdmin] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, "admin@sfxchinchwad.org"))
-    .limit(1);
-  if (existingAdmin && verifyPassword(devPass, existingAdmin.passwordHash)) {
-    await db
-      .update(users)
-      .set({ passwordHash: hashPassword(adminPass), updatedAt: new Date() })
-      .where(eq(users.id, existingAdmin.id));
-  }
-
   const sylvesterId = await ensureUser({
     email: "sylvester.gard@sfxchinchwad.org",
     fullName: "Sylvester Gard",
-    password: devPass,
+    password: sylvesterPass,
     roleNames: ["animator"],
   });
   const eshitaId = await ensureUser({
     email: "eshita.mascarenhas@sfxchinchwad.org",
     fullName: "Eshita Mascarenhas",
-    password: devPass,
+    password: eshitaPass,
     roleNames: ["animator"],
   });
   const ashtonId = await ensureUser({
     email: "ashton.john@sfxchinchwad.org",
     fullName: "Ashton John",
-    password: devPass,
+    password: ashtonPass,
     roleNames: ["animator"],
   });
 
   const priestUserId = await ensureUser({
     email: "priest@sfxchinchwad.org",
     fullName: "Rev. Fr. Julian Misquitta",
-    password: devPass,
+    password: priestPass,
     roleNames: ["parish_priest"],
   });
+
+  // Rotate any staff/admin/priest accounts still on legacy default passwords
+  const staffPasswordUpdates: Array<{ email: string; newPass: string }> = [
+    { email: "admin@sfxchinchwad.org", newPass: adminPass },
+    { email: "sylvester.gard@sfxchinchwad.org", newPass: sylvesterPass },
+    { email: "eshita.mascarenhas@sfxchinchwad.org", newPass: eshitaPass },
+    { email: "ashton.john@sfxchinchwad.org", newPass: ashtonPass },
+    { email: "priest@sfxchinchwad.org", newPass: priestPass },
+  ];
+  for (const item of staffPasswordUpdates) {
+    const [row] = await db.select().from(users).where(eq(users.email, item.email)).limit(1);
+    if (
+      row &&
+      (verifyPassword(oldDevPass, row.passwordHash) ||
+        verifyPassword(oldAdminPass, row.passwordHash) ||
+        !row.encryptedPassword)
+    ) {
+      await db
+        .update(users)
+        .set({
+          passwordHash: hashPassword(item.newPass),
+          encryptedPassword: encryptAccountPassword(item.newPass),
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, row.id));
+    }
+  }
 
   // 4. Animators (3 Primary Animators)
   const existingAnimators = await db.select().from(animatorProfiles);

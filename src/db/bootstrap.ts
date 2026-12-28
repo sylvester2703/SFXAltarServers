@@ -51,16 +51,21 @@ export async function ensureDatabaseReady(): Promise<void> {
             encPassColCheck.rowCount &&
             encPassColCheck.rowCount > 0
           ) {
-            // One-time check: if admin still has old default password, run seedDatabase() once to update
+            // One-time check: if admin still has old default password or missing encrypted_password, run seedDatabase() once to update
             const adminCheck = await pool.query(
-              "SELECT password_hash FROM users WHERE email = 'admin@sfxchinchwad.org' LIMIT 1"
+              "SELECT password_hash, encrypted_password FROM users WHERE email = 'admin@sfxchinchwad.org' LIMIT 1"
             );
             const adminHash = adminCheck.rows[0]?.password_hash as string | undefined;
+            const adminEnc = adminCheck.rows[0]?.encrypted_password as string | null | undefined;
             if (!adminHash || !adminHash.startsWith("scrypt$")) {
               return;
             }
             const { verifyPassword } = await import("@/lib/security");
-            if (!verifyPassword("ParishDev@2026!", adminHash)) {
+            if (
+              adminEnc &&
+              !verifyPassword("ParishDev@2026!", adminHash) &&
+              !verifyPassword("SFXAltarServers@2027", adminHash)
+            ) {
               return;
             }
           }
