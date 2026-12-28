@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   altarServerProfiles,
@@ -15,6 +15,7 @@ import {
 } from "@/db/schema";
 import { generateRandomToken, hashToken } from "./security";
 import { hasAnyRole, hasPermission, type Permission, type RoleName } from "./rbac";
+import { getNextServerCode } from "./server-code";
 
 export const SESSION_COOKIE_NAME = "sfx_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
@@ -138,6 +139,45 @@ export async function getUserBySessionToken(token: string): Promise<Authenticate
     .where(eq(altarServerProfiles.userId, user.userId))
     .limit(1);
 
+  let resolvedServerId = serverRows[0]?.id ?? null;
+  if (!resolvedServerId && (roleNames.includes("altar_server") || roleNames.includes("team_leader"))) {
+    const [unlinkedMatch] = await db
+      .select({ id: altarServerProfiles.id })
+      .from(altarServerProfiles)
+      .where(
+        and(
+          isNull(altarServerProfiles.userId),
+          sql`lower(${altarServerProfiles.fullName}) = lower(${user.fullName})`
+        )
+      )
+      .limit(1);
+
+    if (unlinkedMatch) {
+      await db
+        .update(altarServerProfiles)
+        .set({ userId: user.userId, updatedAt: new Date() })
+        .where(eq(altarServerProfiles.id, unlinkedMatch.id));
+      resolvedServerId = unlinkedMatch.id;
+    } else {
+      const existingCodes = await db
+        .select({ serverCode: altarServerProfiles.serverCode })
+        .from(altarServerProfiles);
+      const serverCode = getNextServerCode(existingCodes.map((s) => s.serverCode));
+      const [createdProfile] = await db
+        .insert(altarServerProfiles)
+        .values({
+          userId: user.userId,
+          serverCode,
+          fullName: user.fullName,
+          joiningDate: new Date().toISOString().slice(0, 10),
+          seniorityLevel: "probation",
+          status: "under_training",
+        })
+        .returning({ id: altarServerProfiles.id });
+      resolvedServerId = createdProfile?.id ?? null;
+    }
+  }
+
   const parentRows = await db
     .select({ id: parentProfiles.id })
     .from(parentProfiles)
@@ -161,7 +201,7 @@ export async function getUserBySessionToken(token: string): Promise<Authenticate
     phone: user.phone,
     roles: roleNames,
     mfaEnabled: user.mfaEnabled,
-    altarServerId: serverRows[0]?.id ?? null,
+    altarServerId: resolvedServerId,
     parentProfileId,
     linkedChildServerIds,
   };
