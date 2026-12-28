@@ -53,7 +53,8 @@ async function sendViaResend(params: {
     };
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app";
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app").replace(/\/$/, "");
+  const logoUrl = `${baseUrl}/images/logo.png`;
   const unsubToken = signPayload({ email: normalizedEmail, kind: "unsubscribe" }, 60 * 60 * 24 * 30);
   const unsubUrl = `${baseUrl}/unsubscribe?token=${encodeURIComponent(unsubToken)}`;
 
@@ -65,10 +66,17 @@ async function sendViaResend(params: {
 
   const html = `
     <div style="font-family: Georgia, serif; color: #252525; max-width: 600px; margin: 0 auto; border: 1px solid #E2DDD2; padding: 24px; background: #FAF8F2;">
-      <div style="border-bottom: 2px solid #641E29; padding-bottom: 10px; margin-bottom: 16px;">
-        <div style="font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #8D7642; font-weight: bold;">St. Francis Xavier's Church, Chinchwad</div>
-        <div style="font-size: 20px; color: #641E29; font-weight: bold;">SFX ALTAR SERVERS</div>
-      </div>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-bottom: 2px solid #641E29; padding-bottom: 12px; margin-bottom: 16px;">
+        <tr>
+          <td width="64" valign="middle" style="padding-right: 12px;">
+            <img src="${logoUrl}" alt="SFX Altar Servers Logo" width="52" height="52" style="display: block; width: 52px; height: 52px; object-fit: contain;" />
+          </td>
+          <td valign="middle">
+            <div style="font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #8D7642; font-weight: bold;">St. Francis Xavier's Church, Chinchwad</div>
+            <div style="font-size: 20px; color: #641E29; font-weight: bold;">SFX ALTAR SERVERS</div>
+          </td>
+        </tr>
+      </table>
       <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; white-space: pre-line;">${escapeHtml(params.text)}</div>
       <div style="margin-top: 20px; padding: 12px; background: #FFFFFF; border: 1px solid #E2DDD2; font-family: Arial, sans-serif; font-size: 12px;">
         <strong>For any queries or discrepancies, please contact our Animators:</strong><br/>
