@@ -84,10 +84,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, status: "rejected" });
     }
 
-    const INITIAL_DEFAULT_PASSWORD = "Altar@123";
+    const INITIAL_DEFAULT_PASSWORD = "SFX@1234";
 
     // Approval workflow:
-    // 1. Create Altar Server User account (with LIMITED altar_server role; common starting password Altar@123)
+    // 1. Create Altar Server User account (with LIMITED altar_server role; common starting password SFX@1234 for both parent & child)
     let serverUserId: string | null = null;
     let assignedServerEmail: string | null = app.serverEmail?.trim().toLowerCase() || null;
     if (assignedServerEmail) {
@@ -207,7 +207,7 @@ export async function POST(req: Request) {
       await sendDirectNoReplyEmail({
         to: recipientEmail,
         subject: `Altar Server Registration Approved — ${app.childFullName} (${serverCode})`,
-        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${assignedServerEmail ?? "Configured"}\nParent Portal Login Email: ${app.parentEmail}\nPortal Link: ${portalLoginUrl}\n\nPlease use the initial starting password provided by the Animators and change your password after signing in via Change Password in the portal.`,
+        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${assignedServerEmail ?? "Configured"}\nParent Portal Login Email: ${app.parentEmail}\nInitial Password (for both Parent and Altar Server accounts): ${INITIAL_DEFAULT_PASSWORD}\nPortal Link: ${portalLoginUrl}\n\nPlease sign in using this initial password and change your password afterwards via "Change Password" inside the portal.`,
       });
     }
 
