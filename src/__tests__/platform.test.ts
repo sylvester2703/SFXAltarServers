@@ -9,6 +9,7 @@ import {
   verifyTotpCode,
 } from "@/lib/security";
 import { canAccessServerRecord, hasPermission } from "@/lib/rbac";
+import { getNextServerCode, nextUniqueServerEmail } from "@/lib/server-code";
 
 describe("Attendance Calculations", () => {
   it("prevents division by zero when there are no eligible sessions", () => {
@@ -174,5 +175,16 @@ describe("Security, RBAC & Safeguarding", () => {
     const secret = generateTotpSecret();
     expect(secret.length).toBeGreaterThanOrEqual(16);
     expect(verifyTotpCode(secret, "000000")).toBeTypeOf("boolean");
+  });
+
+  it("generates unique server codes even after deletions and unique emails for same name/surname", () => {
+    // Gap after deletion of SFX-AS-001 and SFX-AS-002 when SFX-AS-003 still exists
+    expect(getNextServerCode(["SFX-AS-001", "SFX-AS-003"])).toBe("SFX-AS-004");
+    expect(getNextServerCode([])).toBe("SFX-AS-001");
+
+    const taken = new Set(["john_doe@sfxaltarservers.com", "john_doe2@sfxaltarservers.com"]);
+    expect(nextUniqueServerEmail("john_doe@sfxaltarservers.com", taken)).toBe(
+      "john_doe3@sfxaltarservers.com"
+    );
   });
 });

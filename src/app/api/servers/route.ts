@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { altarServerProfiles, groups } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
+import { getNextServerCode } from "@/lib/server-code";
 
 const createServerSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -48,24 +49,32 @@ export async function POST(req: Request) {
     // Support bulk CSV/JSON import
     if (Array.isArray(body.bulk)) {
       const existing = await db.select().from(altarServerProfiles);
-      const existingNames = new Set(existing.map((s) => s.fullName.toLowerCase()));
-      let nextNum = existing.length + 1;
+      const existingCodes = existing.map((s) => s.serverCode);
+      const existingIdentityKeys = new Set(
+        existing
+          .filter((s) => s.dateOfBirth)
+          .map((s) => `${s.fullName.toLowerCase()}::${s.dateOfBirth}`)
+      );
       const inserted: string[] = [];
       const skippedDuplicates: string[] = [];
 
       for (const item of body.bulk) {
         const parsed = createServerSchema.safeParse(item);
         if (!parsed.success) continue;
-        if (existingNames.has(parsed.data.fullName.toLowerCase())) {
+        const identityKey = parsed.data.dateOfBirth
+          ? `${parsed.data.fullName.toLowerCase()}::${parsed.data.dateOfBirth}`
+          : null;
+        if (identityKey && existingIdentityKeys.has(identityKey)) {
           skippedDuplicates.push(parsed.data.fullName);
           continue;
         }
-        const serverCode = `SFX-AS-${String(nextNum++).padStart(3, "0")}`;
+        const serverCode = getNextServerCode(existingCodes);
         await db.insert(altarServerProfiles).values({
           ...parsed.data,
           serverCode,
         });
-        existingNames.add(parsed.data.fullName.toLowerCase());
+        existingCodes.push(serverCode);
+        if (identityKey) existingIdentityKeys.add(identityKey);
         inserted.push(serverCode);
       }
 
@@ -92,7 +101,9 @@ export async function POST(req: Request) {
     const duplicate = existing.find(
       (s) =>
         s.fullName.toLowerCase() === parsed.data.fullName.toLowerCase() &&
-        (parsed.data.dateOfBirth ? s.dateOfBirth === parsed.data.dateOfBirth : true)
+        ((parsed.data.dateOfBirth && s.dateOfBirth === parsed.data.dateOfBirth) ||
+          (parsed.data.emergencyContactPhone &&
+            s.emergencyContactPhone === parsed.data.emergencyContactPhone))
     );
     if (duplicate) {
       return NextResponse.json(
@@ -101,7 +112,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const serverCode = `SFX-AS-${String(existing.length + 1).padStart(3, "0")}`;
+    const serverCode = getNextServerCode(existing.map((s) => s.serverCode));
     const [created] = await db
       .insert(altarServerProfiles)
       .values({

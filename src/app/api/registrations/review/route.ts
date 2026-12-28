@@ -17,6 +17,7 @@ import { requirePermission } from "@/lib/auth";
 import { hashPassword } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
 import { sendDirectNoReplyEmail } from "@/lib/notifications";
+import { getNextServerCode, nextUniqueServerEmail } from "@/lib/server-code";
 
 export async function GET() {
   try {
@@ -87,27 +88,40 @@ export async function POST(req: Request) {
     // Approval workflow:
     // 1. Create Altar Server User account (with LIMITED altar_server role; common starting password Altar@123)
     let serverUserId: string | null = null;
-    if (app.serverEmail) {
+    let assignedServerEmail: string | null = app.serverEmail?.trim().toLowerCase() || null;
+    if (assignedServerEmail) {
       const [existingServerUser] = await db
-        .select()
+        .select({ id: users.id })
         .from(users)
-        .where(eq(users.email, app.serverEmail.toLowerCase()))
+        .where(eq(users.email, assignedServerEmail))
         .limit(1);
 
       if (existingServerUser) {
-        serverUserId = existingServerUser.id;
-      } else {
-        const [createdSrvUser] = await db
-          .insert(users)
-          .values({
-            email: app.serverEmail.toLowerCase(),
-            fullName: app.childFullName,
-            passwordHash: hashPassword(INITIAL_DEFAULT_PASSWORD),
-            isActive: true,
-            emailVerifiedAt: new Date(),
-          })
-          .returning();
-        serverUserId = createdSrvUser!.id;
+        // Another person with the same name & surname already has this login email — generate a unique one
+        const allUserEmails = await db.select({ email: users.email }).from(users);
+        assignedServerEmail = nextUniqueServerEmail(
+          assignedServerEmail,
+          new Set(allUserEmails.map((u) => u.email.toLowerCase()))
+        );
+      }
+
+      const [createdSrvUser] = await db
+        .insert(users)
+        .values({
+          email: assignedServerEmail,
+          fullName: app.childFullName,
+          passwordHash: hashPassword(INITIAL_DEFAULT_PASSWORD),
+          isActive: true,
+          emailVerifiedAt: new Date(),
+        })
+        .returning();
+      serverUserId = createdSrvUser!.id;
+
+      if (assignedServerEmail !== app.serverEmail?.trim().toLowerCase()) {
+        await db
+          .update(registrationApplications)
+          .set({ serverEmail: assignedServerEmail, updatedAt: new Date() })
+          .where(eq(registrationApplications.id, id));
       }
 
       const [serverRole] = await db
@@ -124,8 +138,10 @@ export async function POST(req: Request) {
     }
 
     // 2. Generate Altar Server ID & Profile
-    const existingServers = await db.select({ id: altarServerProfiles.id }).from(altarServerProfiles);
-    const serverCode = `SFX-AS-${String(existingServers.length + 1).padStart(3, "0")}`;
+    const existingServers = await db
+      .select({ serverCode: altarServerProfiles.serverCode })
+      .from(altarServerProfiles);
+    const serverCode = getNextServerCode(existingServers.map((s) => s.serverCode));
 
     const [createdServer] = await db
       .insert(altarServerProfiles)
@@ -190,7 +206,7 @@ export async function POST(req: Request) {
       await sendDirectNoReplyEmail({
         to: recipientEmail,
         subject: `Altar Server Registration Approved — ${app.childFullName} (${serverCode})`,
-        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${app.serverEmail ?? "Configured"}\nParent Portal Login Email: ${app.parentEmail}\nPortal Link: ${portalLoginUrl}\n\nPlease use the initial starting password provided by the Animators and change your password after signing in via Change Password in the portal.`,
+        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${assignedServerEmail ?? "Configured"}\nParent Portal Login Email: ${app.parentEmail}\nPortal Link: ${portalLoginUrl}\n\nPlease use the initial starting password provided by the Animators and change your password after signing in via Change Password in the portal.`,
       });
     }
 
