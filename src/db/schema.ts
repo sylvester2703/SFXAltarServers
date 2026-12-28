@@ -132,6 +132,8 @@ export const altarServerProfiles = pgTable(
     status: text("status").default("active").notNull(), // active | newly_registered | under_training | temporarily_inactive | former | archived
     emergencyContactName: text("emergency_contact_name"),
     emergencyContactPhone: text("emergency_contact_phone"),
+    fatherEmail: text("father_email"),
+    motherEmail: text("mother_email"),
     animatorNotes: text("animator_notes"),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -545,6 +547,8 @@ export const registrationApplications = pgTable("registration_applications", {
   parentFullName: text("parent_full_name").notNull(),
   parentPhone: text("parent_phone").notNull(),
   parentEmail: text("parent_email").notNull(),
+  fatherEmail: text("father_email"),
+  motherEmail: text("mother_email"),
   address: text("address"),
   sacramentStatus: text("sacrament_status"),
   guardianConsentGiven: boolean("guardian_consent_given").default(false).notNull(),

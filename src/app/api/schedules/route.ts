@@ -23,7 +23,7 @@ import {
 } from "@/lib/scheduling";
 import { massServiceSchema } from "@/lib/validations";
 import { logAuditEvent } from "@/lib/audit";
-import { dispatchNotification } from "@/lib/notifications";
+import { dispatchNotification, sendDirectNoReplyEmail } from "@/lib/notifications";
 
 export async function GET(req: Request) {
   try {
@@ -351,15 +351,25 @@ export async function PATCH(req: Request) {
           altarServerId: dutyAssignments.altarServerId,
           fullName: altarServerProfiles.fullName,
           userId: altarServerProfiles.userId,
+          fatherEmail: altarServerProfiles.fatherEmail,
+          motherEmail: altarServerProfiles.motherEmail,
         })
         .from(dutyAssignments)
         .innerJoin(altarServerProfiles, eq(dutyAssignments.altarServerId, altarServerProfiles.id))
         .where(eq(dutyAssignments.massServiceId, svc.id));
 
-      const uniqueServers = new Map<string, { fullName: string; userId: string | null }>();
+      const uniqueServers = new Map<
+        string,
+        { fullName: string; userId: string | null; fatherEmail: string | null; motherEmail: string | null }
+      >();
       for (const r of assignedRows) {
         if (!uniqueServers.has(r.altarServerId)) {
-          uniqueServers.set(r.altarServerId, { fullName: r.fullName, userId: r.userId });
+          uniqueServers.set(r.altarServerId, {
+            fullName: r.fullName,
+            userId: r.userId,
+            fatherEmail: r.fatherEmail,
+            motherEmail: r.motherEmail,
+          });
         }
       }
 
@@ -377,6 +387,22 @@ export async function PATCH(req: Request) {
             title,
             message: msgBody,
             linkUrl: "/portal/schedules",
+          });
+          notifiedCount++;
+        }
+
+        const directParentEmails = Array.from(
+          new Set(
+            [srv.fatherEmail, srv.motherEmail]
+              .map((e) => e?.trim().toLowerCase())
+              .filter((e): e is string => Boolean(e))
+          )
+        );
+        for (const pEmail of directParentEmails) {
+          await sendDirectNoReplyEmail({
+            to: pEmail,
+            subject: title,
+            text: msgBody,
           });
           notifiedCount++;
         }

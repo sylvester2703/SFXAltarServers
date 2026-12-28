@@ -12,7 +12,8 @@ export function RegistrationForm() {
     confirmPassword: "",
     parentFullName: "",
     parentPhone: "",
-    parentEmail: "",
+    fatherEmail: "",
+    motherEmail: "",
     address: "",
     sacramentStatus: "First Holy Communion Received",
     guardianConsentGiven: false,
@@ -44,6 +45,10 @@ export function RegistrationForm() {
     setError(null);
     if (form.serverPassword !== form.confirmPassword) {
       setError("Passwords do not match.");
+      return;
+    }
+    if (!form.fatherEmail.trim() && !form.motherEmail.trim()) {
+      setError("Please enter at least one email address (Father's or Mother's).");
       return;
     }
     setSubmitting(true);
@@ -240,20 +245,41 @@ export function RegistrationForm() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="parentEmail" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Parent Email Address *
+                <label htmlFor="fatherEmail" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                  Father&apos;s Email Address
                 </label>
                 <input
-                  id="parentEmail"
+                  id="fatherEmail"
                   type="email"
-                  required
-                  value={form.parentEmail}
-                  onChange={(e) => setForm({ ...form, parentEmail: e.target.value })}
+                  value={form.fatherEmail}
+                  onChange={(e) => setForm({ ...form, fatherEmail: e.target.value })}
+                  placeholder="Optional if Mother's email is provided"
                   className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
                 />
               </div>
 
               <div>
+                <label htmlFor="motherEmail" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                  Mother&apos;s Email Address
+                </label>
+                <input
+                  id="motherEmail"
+                  type="email"
+                  value={form.motherEmail}
+                  onChange={(e) => setForm({ ...form, motherEmail: e.target.value })}
+                  placeholder="Optional if Father's email is provided"
+                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <p className="text-xs text-warmgrey">
+                  * At least one email address (Father&apos;s or Mother&apos;s) is compulsory. If both
+                  are entered, automated notifications will be sent to both.
+                </p>
+              </div>
+
+              <div className="sm:col-span-2">
                 <label htmlFor="sacramentStatus" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
                   Sacramental Preparation
                 </label>

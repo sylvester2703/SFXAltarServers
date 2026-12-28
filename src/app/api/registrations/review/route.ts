@@ -140,6 +140,8 @@ export async function POST(req: Request) {
         status: "under_training",
         emergencyContactName: app.parentFullName,
         emergencyContactPhone: app.parentPhone,
+        fatherEmail: app.fatherEmail ?? null,
+        motherEmail: app.motherEmail ?? null,
       })
       .returning();
 
@@ -175,13 +177,20 @@ export async function POST(req: Request) {
         .onConflictDoNothing();
     }
 
-    // 4. Send no-reply approval email via Resend to parent's real email (with server's login ID)
+    // 4. Send no-reply approval email via Resend to Father's and/or Mother's email (whichever are provided)
     const portalLoginUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app"}/login`;
-    if (app.parentEmail) {
+    const parentRecipients = Array.from(
+      new Set(
+        [app.fatherEmail, app.motherEmail, app.parentEmail]
+          .map((e) => e?.trim().toLowerCase())
+          .filter((e): e is string => Boolean(e))
+      )
+    );
+    for (const recipientEmail of parentRecipients) {
       await sendDirectNoReplyEmail({
-        to: app.parentEmail,
+        to: recipientEmail,
         subject: `Altar Server Registration Approved — ${app.childFullName} (${serverCode})`,
-        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to the St. Francis Xavier's Church, Chinchwad Altar Servers Ministry has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${app.serverEmail ?? "Configured"}\nAltar Server Password: ${app.serverPasswordHash ? "(the password entered during registration)" : INITIAL_DEFAULT_PASSWORD}\n\nParent Portal Login Email: ${app.parentEmail}\n${tempPassword ? `Parent Initial Password: ${tempPassword}\n` : ""}Portal Link: ${portalLoginUrl}\n\nPlease change any default password after signing in via Change Password in the portal.`,
+        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${app.serverEmail ?? "Configured"}\nAltar Server Password: ${app.serverPasswordHash ? "(the password entered during registration)" : INITIAL_DEFAULT_PASSWORD}\n\nParent Portal Login Email: ${app.parentEmail}\n${tempPassword ? `Parent Initial Password: ${tempPassword}\n` : ""}Portal Link: ${portalLoginUrl}\n\nPlease change any default password after signing in via Change Password in the portal.`,
       });
     }
 

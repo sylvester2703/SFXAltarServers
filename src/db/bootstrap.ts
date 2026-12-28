@@ -21,7 +21,7 @@ export async function ensureDatabaseReady(): Promise<void> {
             "SELECT 1 FROM duty_roles WHERE slug = 'sprinkler-bearer' AND is_active = true LIMIT 1"
           );
           const colCheck = await pool.query(
-            "SELECT 1 FROM information_schema.columns WHERE table_name = 'registration_applications' AND column_name = 'server_email' LIMIT 1"
+            "SELECT 1 FROM information_schema.columns WHERE table_name = 'registration_applications' AND column_name = 'father_email' LIMIT 1"
           );
           const priestUserCheck = await pool.query(
             "SELECT 1 FROM users WHERE email = 'priest@sfxchinchwad.org' AND full_name = 'Rev. Fr. Julian Misquitta' LIMIT 1"

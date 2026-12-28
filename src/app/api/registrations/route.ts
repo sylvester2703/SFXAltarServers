@@ -92,6 +92,10 @@ export async function POST(req: Request) {
       .toString("hex")
       .toUpperCase()}`;
 
+    const fatherEmail = parsed.data.fatherEmail?.trim().toLowerCase() || null;
+    const motherEmail = parsed.data.motherEmail?.trim().toLowerCase() || null;
+    const primaryParentEmail = fatherEmail || motherEmail || "";
+
     const [created] = await db
       .insert(registrationApplications)
       .values({
@@ -102,7 +106,9 @@ export async function POST(req: Request) {
         serverPasswordHash: hashPassword(parsed.data.serverPassword),
         parentFullName: parsed.data.parentFullName,
         parentPhone: parsed.data.parentPhone,
-        parentEmail: parsed.data.parentEmail.toLowerCase(),
+        parentEmail: primaryParentEmail,
+        fatherEmail,
+        motherEmail,
         address: parsed.data.address ?? null,
         sacramentStatus: parsed.data.sacramentStatus ?? null,
         guardianConsentGiven: parsed.data.guardianConsentGiven,
