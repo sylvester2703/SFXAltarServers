@@ -1,4 +1,5 @@
 import { asc } from "drizzle-orm";
+import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import {
   altarServerProfiles,
@@ -32,6 +33,7 @@ export interface EnrichedServerRow {
 }
 
 export async function fetchEnrichedServers(isAdmin: boolean): Promise<EnrichedServerRow[]> {
+  await ensureDatabaseReady();
   const db = await getDb();
   const [servers, allUsers, allLinks, allParents] = await Promise.all([
     db.select().from(altarServerProfiles).orderBy(asc(altarServerProfiles.serverCode)),

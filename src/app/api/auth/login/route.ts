@@ -40,7 +40,22 @@ export async function POST(req: Request) {
     }
 
     const db = await getDb();
-    const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    const [user] = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        fullName: users.fullName,
+        passwordHash: users.passwordHash,
+        isActive: users.isActive,
+        isSuspended: users.isSuspended,
+        mfaEnabled: users.mfaEnabled,
+        mfaSecret: users.mfaSecret,
+        failedLoginAttempts: users.failedLoginAttempts,
+        lockedUntil: users.lockedUntil,
+      })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
 
     if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
       await db.insert(loginAttempts).values({

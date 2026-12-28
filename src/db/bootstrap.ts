@@ -33,7 +33,7 @@ export async function ensureDatabaseReady(): Promise<void> {
             "SELECT 1 FROM information_schema.tables WHERE table_name = 'stored_files' LIMIT 1"
           );
           const encPassColCheck = await pool.query(
-            "SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'encrypted_password' LIMIT 1"
+            "SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'encrypted_password' LIMIT 1"
           );
           if (
             check.rowCount &&

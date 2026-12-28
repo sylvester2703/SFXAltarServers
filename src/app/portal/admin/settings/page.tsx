@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import { inventoryItems, roles, userRoles, users, websiteSettings } from "@/db/schema";
 import { requirePageRoles } from "@/lib/auth";
@@ -8,6 +9,7 @@ import { SettingsAdminClient } from "@/components/SettingsAdminClient";
 export const dynamic = "force-dynamic";
 
 export default async function SettingsAdminPage() {
+  await ensureDatabaseReady();
   const actor = await requirePageRoles(["super_admin", "animator"]);
   const db = await getDb();
 
