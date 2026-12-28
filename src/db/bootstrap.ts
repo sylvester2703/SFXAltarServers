@@ -35,6 +35,9 @@ export async function ensureDatabaseReady(): Promise<void> {
           const encPassColCheck = await pool.query(
             "SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'encrypted_password' LIMIT 1"
           );
+          const sylvesterActiveCheck = await pool.query(
+            "SELECT 1 FROM users u JOIN user_roles ur ON ur.user_id = u.id JOIN roles r ON r.id = ur.role_id WHERE u.email = 'sylvester.gard@sfxchinchwad.org' AND u.is_active = true AND u.is_suspended = false AND r.name = 'animator' LIMIT 1"
+          );
           if (
             check.rowCount &&
             check.rowCount > 0 &&
@@ -49,7 +52,9 @@ export async function ensureDatabaseReady(): Promise<void> {
             storedFilesCheck.rowCount &&
             storedFilesCheck.rowCount > 0 &&
             encPassColCheck.rowCount &&
-            encPassColCheck.rowCount > 0
+            encPassColCheck.rowCount > 0 &&
+            sylvesterActiveCheck.rowCount &&
+            sylvesterActiveCheck.rowCount > 0
           ) {
             // One-time check: if admin still has old default password or missing encrypted_password, run seedDatabase() once to update
             const adminCheck = await pool.query(

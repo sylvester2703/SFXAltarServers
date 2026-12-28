@@ -121,6 +121,12 @@ export async function seedDatabase(): Promise<void> {
     let userId: string;
     if (existing[0]) {
       userId = existing[0].id;
+      if (!existing[0].isActive || existing[0].isSuspended) {
+        await db
+          .update(users)
+          .set({ isActive: true, isSuspended: false, updatedAt: new Date() })
+          .where(eq(users.id, userId));
+      }
     } else {
       const [created] = await db
         .insert(users)
@@ -187,6 +193,20 @@ export async function seedDatabase(): Promise<void> {
     password: priestPass,
     roleNames: ["parish_priest"],
   });
+
+  // Ensure primary animator profiles remain linked to their user accounts if re-created
+  await db
+    .update(animatorProfiles)
+    .set({ userId: sylvesterId })
+    .where(eq(animatorProfiles.fullName, "Sylvester Gard"));
+  await db
+    .update(animatorProfiles)
+    .set({ userId: eshitaId })
+    .where(eq(animatorProfiles.fullName, "Eshita Mascarenhas"));
+  await db
+    .update(animatorProfiles)
+    .set({ userId: ashtonId })
+    .where(eq(animatorProfiles.fullName, "Ashton John"));
 
   // Rotate any staff/admin/priest accounts still on legacy default passwords
   const staffPasswordUpdates: Array<{ email: string; newPass: string }> = [
