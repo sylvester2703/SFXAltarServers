@@ -45,6 +45,7 @@ export default async function DocumentsPage() {
       <DocumentsClient
         initialDocs={visible}
         canManage={hasPermission(user.roles, "documents:manage")}
+        canDelete={hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"])}
       />
     </div>
   );

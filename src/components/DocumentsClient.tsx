@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Upload } from "lucide-react";
+import { Download, Trash2, Upload } from "lucide-react";
 
 interface DocRow {
   id: string;
@@ -17,9 +17,11 @@ interface DocRow {
 export function DocumentsClient({
   initialDocs,
   canManage,
+  canDelete,
 }: {
   initialDocs: DocRow[];
   canManage: boolean;
+  canDelete: boolean;
 }) {
   const [docs, setDocs] = useState<DocRow[]>(initialDocs);
   const [search, setSearch] = useState("");
@@ -62,6 +64,21 @@ export function DocumentsClient({
     setTitle("");
     setFile(null);
     setMessage("Document uploaded securely.");
+    await refresh();
+  }
+
+  async function handleDelete(doc: DocRow) {
+    if (!window.confirm(`Delete "${doc.title}"? This cannot be undone.`)) return;
+    setMessage(null);
+    const res = await fetch(`/api/documents?id=${encodeURIComponent(doc.id)}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setMessage(data.error ?? "Failed to delete document.");
+      return;
+    }
+    setMessage(`Deleted "${doc.title}".`);
     await refresh();
   }
 
@@ -143,6 +160,7 @@ export function DocumentsClient({
                 <th>Visibility</th>
                 <th>Size</th>
                 <th>Download</th>
+                {canDelete && <th>Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -163,6 +181,18 @@ export function DocumentsClient({
                       Download
                     </a>
                   </td>
+                  {canDelete && (
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(d)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-warmgrey hover:text-burgundy"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Delete
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

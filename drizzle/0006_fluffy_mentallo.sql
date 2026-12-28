@@ -1,0 +1,1 @@
+ALTER TABLE "notification_preferences" ALTER COLUMN "whatsapp_opt_in" SET DEFAULT true;

@@ -682,7 +682,7 @@ export const notificationPreferences = pgTable("notification_preferences", {
   inAppEnabled: boolean("in_app_enabled").default(true).notNull(),
   emailEnabled: boolean("email_enabled").default(true).notNull(),
   pushEnabled: boolean("push_enabled").default(false).notNull(),
-  whatsappOptIn: boolean("whatsapp_opt_in").default(false).notNull(),
+  whatsappOptIn: boolean("whatsapp_opt_in").default(true).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

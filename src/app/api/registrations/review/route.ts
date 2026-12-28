@@ -7,6 +7,7 @@ import {
   groups,
   guardianLinks,
   mediaConsents,
+  notificationPreferences,
   parentProfiles,
   registrationApplications,
   roles,
@@ -134,6 +135,19 @@ export async function POST(req: Request) {
         await db
           .insert(userRoles)
           .values({ userId: serverUserId, roleId: serverRole.id, assignedBy: actor.id })
+          .onConflictDoNothing();
+      }
+
+      if (serverUserId) {
+        await db
+          .insert(notificationPreferences)
+          .values({
+            userId: serverUserId,
+            inAppEnabled: true,
+            emailEnabled: true,
+            pushEnabled: false,
+            whatsappOptIn: true,
+          })
           .onConflictDoNothing();
       }
     }

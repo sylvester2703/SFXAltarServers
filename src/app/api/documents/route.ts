@@ -7,6 +7,7 @@ import { getCurrentUser, requirePermission } from "@/lib/auth";
 import { hasAnyRole } from "@/lib/rbac";
 import {
   createSignedDocumentDownloadToken,
+  deleteStoredFile,
   readStoredFileAsync,
   savePrivateDocument,
   verifySignedDocumentDownloadToken,
@@ -128,6 +129,61 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ document: created }, { status: 201 });
+  } catch (err) {
+    const status = (err as { status?: number }).status ?? 500;
+    return NextResponse.json({ error: (err as Error).message }, { status });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    }
+    const canDelete = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"]);
+    if (!canDelete) {
+      return NextResponse.json(
+        { error: "Only Animators, Super Admin, and the Parish Priest can delete documents." },
+        { status: 403 }
+      );
+    }
+
+    const url = new URL(req.url);
+    let id = url.searchParams.get("id");
+    if (!id) {
+      try {
+        const body = await req.json();
+        id = body?.id;
+      } catch {
+        // Ignore empty body
+      }
+    }
+
+    if (!id) {
+      return NextResponse.json({ error: "Document ID is required." }, { status: 400 });
+    }
+
+    const db = await getDb();
+    const [existing] = await db.select().from(documents).where(eq(documents.id, id)).limit(1);
+    if (!existing) {
+      return NextResponse.json({ error: "Document not found." }, { status: 404 });
+    }
+
+    await db.delete(documents).where(eq(documents.id, id));
+    await deleteStoredFile(existing.filePath);
+
+    await logAuditEvent({
+      actorUserId: user.id,
+      actorEmail: user.email,
+      action: "document.deleted",
+      entityType: "document",
+      entityId: id,
+      beforeJson: { title: existing.title, fileName: existing.fileName },
+    });
+
+    return NextResponse.json({ success: true });
   } catch (err) {
     const status = (err as { status?: number }).status ?? 500;
     return NextResponse.json({ error: (err as Error).message }, { status });

@@ -40,6 +40,22 @@ export default async function NotificationsPage() {
     createdAt: i.createdAt.toISOString(),
   }));
 
+  let savedPrefs = prefs[0];
+  if (!savedPrefs) {
+    const [createdPrefs] = await db
+      .insert(notificationPreferences)
+      .values({
+        userId: user.id,
+        inAppEnabled: true,
+        emailEnabled: true,
+        pushEnabled: false,
+        whatsappOptIn: true,
+      })
+      .onConflictDoNothing()
+      .returning();
+    savedPrefs = createdPrefs;
+  }
+
   return (
     <div className="space-y-6">
       <header className="border-b border-charcoal pb-4">
@@ -54,11 +70,11 @@ export default async function NotificationsPage() {
       <NotificationsClient
         initialItems={serialized}
         initialPrefs={
-          prefs[0] ?? {
+          savedPrefs ?? {
             inAppEnabled: true,
             emailEnabled: true,
             pushEnabled: false,
-            whatsappOptIn: false,
+            whatsappOptIn: true,
           }
         }
         initialUnsubscribeRequests={unsubRows}

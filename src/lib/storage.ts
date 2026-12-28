@@ -194,6 +194,21 @@ export async function readStoredFileAsync(relPath: string): Promise<Buffer | nul
   return buf;
 }
 
+export async function deleteStoredFile(relPath: string): Promise<void> {
+  const normalized = path.posix.normalize(relPath).replace(/^(\.\.(\/|\\|$))+/, "");
+  const db = await getDb();
+  await db.delete(storedFiles).where(eq(storedFiles.relPath, normalized));
+
+  try {
+    const fullPath = path.resolve(getStorageRoot(), normalized);
+    if (fullPath.startsWith(getStorageRoot()) && fs.existsSync(fullPath)) {
+      fs.unlinkSync(fullPath);
+    }
+  } catch {
+    // Ignore local cache delete errors
+  }
+}
+
 export function createSignedDocumentDownloadToken(documentId: string, userId: string): string {
   return signPayload({ documentId, userId, kind: "doc_download" }, 300); // 5 minutes expiry
 }

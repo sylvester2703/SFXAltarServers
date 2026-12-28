@@ -43,6 +43,13 @@
       "when": 1798445869215,
       "tag": "0005_powerful_the_call",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798446845856,
+      "tag": "0006_fluffy_mentallo",
+      "breakpoints": true
     }
   ]
 }
