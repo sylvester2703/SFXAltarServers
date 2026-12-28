@@ -1,4 +1,4 @@
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
@@ -17,10 +17,56 @@ export async function GET() {
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
     const db = await getDb();
-    const isReviewer = hasAnyRole(user.roles, ["super_admin", "animator"]);
+    const canViewAll = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"]);
 
-    if (isReviewer) {
-      const list = await db
+    if (canViewAll) {
+      const [list, availList] = await Promise.all([
+        db
+          .select({
+            id: leaveRequests.id,
+            altarServerId: leaveRequests.altarServerId,
+            startDate: leaveRequests.startDate,
+            endDate: leaveRequests.endDate,
+            reason: leaveRequests.reason,
+            status: leaveRequests.status,
+            reviewComment: leaveRequests.reviewComment,
+            createdAt: leaveRequests.createdAt,
+            serverName: altarServerProfiles.fullName,
+            serverCode: altarServerProfiles.serverCode,
+          })
+          .from(leaveRequests)
+          .innerJoin(altarServerProfiles, eq(leaveRequests.altarServerId, altarServerProfiles.id))
+          .orderBy(desc(leaveRequests.createdAt)),
+        db
+          .select({
+            id: availability.id,
+            altarServerId: availability.altarServerId,
+            targetDate: availability.targetDate,
+            isAvailable: availability.isAvailable,
+            notes: availability.notes,
+            createdAt: availability.createdAt,
+            serverName: altarServerProfiles.fullName,
+            serverCode: altarServerProfiles.serverCode,
+          })
+          .from(availability)
+          .innerJoin(altarServerProfiles, eq(availability.altarServerId, altarServerProfiles.id))
+          .orderBy(desc(availability.targetDate), desc(availability.createdAt)),
+      ]);
+      return NextResponse.json({ leaves: list, availabilities: availList });
+    }
+
+    const allowedIds = user.roles.includes("parent")
+      ? user.linkedChildServerIds
+      : user.altarServerId
+      ? [user.altarServerId]
+      : [];
+
+    if (allowedIds.length === 0) {
+      return NextResponse.json({ leaves: [], availabilities: [] });
+    }
+
+    const [list, availList] = await Promise.all([
+      db
         .select({
           id: leaveRequests.id,
           altarServerId: leaveRequests.altarServerId,
@@ -35,39 +81,26 @@ export async function GET() {
         })
         .from(leaveRequests)
         .innerJoin(altarServerProfiles, eq(leaveRequests.altarServerId, altarServerProfiles.id))
-        .orderBy(desc(leaveRequests.createdAt));
-      return NextResponse.json({ leaves: list });
-    }
+        .where(inArray(leaveRequests.altarServerId, allowedIds))
+        .orderBy(desc(leaveRequests.createdAt)),
+      db
+        .select({
+          id: availability.id,
+          altarServerId: availability.altarServerId,
+          targetDate: availability.targetDate,
+          isAvailable: availability.isAvailable,
+          notes: availability.notes,
+          createdAt: availability.createdAt,
+          serverName: altarServerProfiles.fullName,
+          serverCode: altarServerProfiles.serverCode,
+        })
+        .from(availability)
+        .innerJoin(altarServerProfiles, eq(availability.altarServerId, altarServerProfiles.id))
+        .where(inArray(availability.altarServerId, allowedIds))
+        .orderBy(desc(availability.targetDate), desc(availability.createdAt)),
+    ]);
 
-    const allowedIds = user.roles.includes("parent")
-      ? user.linkedChildServerIds
-      : user.altarServerId
-      ? [user.altarServerId]
-      : [];
-
-    if (allowedIds.length === 0) {
-      return NextResponse.json({ leaves: [] });
-    }
-
-    const list = await db
-      .select({
-        id: leaveRequests.id,
-        altarServerId: leaveRequests.altarServerId,
-        startDate: leaveRequests.startDate,
-        endDate: leaveRequests.endDate,
-        reason: leaveRequests.reason,
-        status: leaveRequests.status,
-        reviewComment: leaveRequests.reviewComment,
-        createdAt: leaveRequests.createdAt,
-        serverName: altarServerProfiles.fullName,
-        serverCode: altarServerProfiles.serverCode,
-      })
-      .from(leaveRequests)
-      .innerJoin(altarServerProfiles, eq(leaveRequests.altarServerId, altarServerProfiles.id))
-      .where(inArray(leaveRequests.altarServerId, allowedIds))
-      .orderBy(desc(leaveRequests.createdAt));
-
-    return NextResponse.json({ leaves: list });
+    return NextResponse.json({ leaves: list, availabilities: availList });
   } catch (err) {
     return NextResponse.json({ error: (err as Error).message }, { status: 500 });
   }
@@ -83,19 +116,29 @@ export async function POST(req: Request) {
     const db = await getDb();
 
     if (body.kind === "availability") {
-      const targetServerId = body.altarServerId as string;
+      const targetServerId = (body.altarServerId as string | undefined) || user.altarServerId || "";
+      const targetDate = typeof body.targetDate === "string" ? body.targetDate.trim() : "";
+      if (!targetServerId) {
+        return NextResponse.json({ error: "Please select an Altar Server." }, { status: 400 });
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) {
+        return NextResponse.json({ error: "Please select a valid availability date." }, { status: 400 });
+      }
       const canSubmitFor =
         hasAnyRole(user.roles, ["super_admin", "animator"]) ||
         user.altarServerId === targetServerId ||
         user.linkedChildServerIds.includes(targetServerId);
       if (!canSubmitFor) {
-        return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+        return NextResponse.json({ error: "You may only update availability for yourself or linked children." }, { status: 403 });
       }
+      await db
+        .delete(availability)
+        .where(and(eq(availability.altarServerId, targetServerId), eq(availability.targetDate, targetDate)));
       await db.insert(availability).values({
         altarServerId: targetServerId,
-        targetDate: body.targetDate,
+        targetDate,
         isAvailable: Boolean(body.isAvailable),
-        notes: body.notes ?? null,
+        notes: typeof body.notes === "string" && body.notes.trim() ? body.notes.trim() : null,
         submittedBy: user.id,
       });
       return NextResponse.json({ success: true }, { status: 201 });

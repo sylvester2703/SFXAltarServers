@@ -1,6 +1,6 @@
 import { asc, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
-import { altarServerProfiles, leaveRequests } from "@/db/schema";
+import { altarServerProfiles, availability, leaveRequests } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { hasAnyRole } from "@/lib/rbac";
 import { LeaveManagerClient } from "@/components/LeaveManagerClient";
@@ -11,6 +11,7 @@ export default async function LeavePage() {
   const user = (await getCurrentUser())!;
   const db = await getDb();
   const isReviewer = hasAnyRole(user.roles, ["super_admin", "animator"]);
+  const canViewAll = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"]);
 
   const eligibleIds = isReviewer
     ? null
@@ -55,13 +56,35 @@ export default async function LeavePage() {
     .from(leaveRequests)
     .innerJoin(altarServerProfiles, eq(leaveRequests.altarServerId, altarServerProfiles.id));
 
-  const leaves = isReviewer
-    ? await baseQuery.orderBy(desc(leaveRequests.createdAt))
-    : eligibleIds && eligibleIds.length > 0
-    ? await baseQuery
-        .where(inArray(leaveRequests.altarServerId, eligibleIds))
-        .orderBy(desc(leaveRequests.createdAt))
-    : [];
+  const availBaseQuery = db
+    .select({
+      id: availability.id,
+      altarServerId: availability.altarServerId,
+      targetDate: availability.targetDate,
+      isAvailable: availability.isAvailable,
+      notes: availability.notes,
+      serverName: altarServerProfiles.fullName,
+      serverCode: altarServerProfiles.serverCode,
+    })
+    .from(availability)
+    .innerJoin(altarServerProfiles, eq(availability.altarServerId, altarServerProfiles.id));
+
+  const [leaves, availabilities] = await Promise.all([
+    canViewAll
+      ? baseQuery.orderBy(desc(leaveRequests.createdAt))
+      : eligibleIds && eligibleIds.length > 0
+      ? baseQuery
+          .where(inArray(leaveRequests.altarServerId, eligibleIds))
+          .orderBy(desc(leaveRequests.createdAt))
+      : Promise.resolve([]),
+    canViewAll
+      ? availBaseQuery.orderBy(desc(availability.targetDate), desc(availability.createdAt))
+      : eligibleIds && eligibleIds.length > 0
+      ? availBaseQuery
+          .where(inArray(availability.altarServerId, eligibleIds))
+          .orderBy(desc(availability.targetDate), desc(availability.createdAt))
+      : Promise.resolve([]),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -76,8 +99,10 @@ export default async function LeavePage() {
 
       <LeaveManagerClient
         initialLeaves={leaves}
+        initialAvailabilities={availabilities}
         eligibleServers={eligibleServers}
         isReviewer={isReviewer}
+        canViewAll={canViewAll}
       />
     </div>
   );

@@ -57,7 +57,7 @@ const PORTAL_NAV: NavItem[] = [
     href: "/portal/leave",
     label: "Leave & Availability",
     icon: <FileText className="w-4 h-4" />,
-    roles: ["super_admin", "animator", "team_leader", "altar_server", "parent"],
+    roles: ["super_admin", "animator", "parish_priest", "team_leader", "altar_server", "parent"],
   },
   {
     href: "/portal/formation",
