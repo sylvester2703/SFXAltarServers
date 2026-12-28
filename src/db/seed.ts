@@ -105,6 +105,10 @@ export async function seedDatabase(): Promise<void> {
     .update(priestProfiles)
     .set({ fullName: "Rev. Fr. Julian Misquitta", updatedAt: new Date() })
     .where(eq(priestProfiles.fullName, "Rev. Parish Priest (Update via Admin CMS)"));
+  await db
+    .update(users)
+    .set({ fullName: "Rev. Fr. Julian Misquitta", updatedAt: new Date() })
+    .where(eq(users.email, "priest@sfxchinchwad.org"));
 
   async function ensureUser(params: {
     email: string;
