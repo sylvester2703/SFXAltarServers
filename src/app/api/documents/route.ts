@@ -7,7 +7,7 @@ import { getCurrentUser, requirePermission } from "@/lib/auth";
 import { hasAnyRole } from "@/lib/rbac";
 import {
   createSignedDocumentDownloadToken,
-  readStoredFile,
+  readStoredFileAsync,
   savePrivateDocument,
   verifySignedDocumentDownloadToken,
 } from "@/lib/storage";
@@ -30,8 +30,16 @@ export async function GET(req: Request) {
       const [doc] = await db.select().from(documents).where(eq(documents.id, downloadId)).limit(1);
       if (!doc) return NextResponse.json({ error: "Document not found." }, { status: 404 });
 
-      const buf = readStoredFile(doc.filePath);
-      if (!buf) return NextResponse.json({ error: "File missing from storage." }, { status: 404 });
+      const buf = await readStoredFileAsync(doc.filePath);
+      if (!buf) {
+        return NextResponse.json(
+          {
+            error:
+              "This file is no longer in temporary storage (it was uploaded before cloud database storage was enabled). Please ask an Animator or Admin to re-upload this document.",
+          },
+          { status: 404 }
+        );
+      }
 
       return new NextResponse(new Uint8Array(buf), {
         headers: {

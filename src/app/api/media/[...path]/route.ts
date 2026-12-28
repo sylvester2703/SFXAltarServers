@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { readStoredFile } from "@/lib/storage";
+import { ensureDatabaseReady } from "@/db/bootstrap";
+import { readStoredFileAsync } from "@/lib/storage";
 
 const MIME_BY_EXT: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -17,8 +18,9 @@ export async function GET(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  await ensureDatabaseReady();
   const relPath = segments.join("/");
-  const buf = readStoredFile(relPath);
+  const buf = await readStoredFileAsync(relPath);
   if (!buf) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

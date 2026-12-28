@@ -31,9 +31,9 @@ export function PublicHeader({
     <header className="bg-white border-b border-warmgrey-border no-print">
       {/* Subtle institutional top bar */}
       <div className="bg-burgundy text-ivory text-xs tracking-wide">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between">
-          <span>{parishName}</span>
-          <div className="flex items-center gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
+          <span className="truncate max-w-[60vw] sm:max-w-none">{parishName}</span>
+          <div className="flex items-center gap-3 sm:gap-4">
             <Link href="/contact" className="hover:underline text-ivory/90">
               Parish Contact
             </Link>

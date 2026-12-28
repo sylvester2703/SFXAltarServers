@@ -12,8 +12,11 @@
   --border-stone: #E2DDD2;
 }
 
-html {
+html,
+body {
   scroll-behavior: smooth;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -74,6 +77,14 @@ h1, h2, h3, h4, .font-editorial {
 
 .editorial-table tbody tr:hover {
   background-color: #F7F3E9;
+}
+
+@media (max-width: 640px) {
+  .editorial-table th,
+  .editorial-table td {
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+  }
 }
 
 @media print {

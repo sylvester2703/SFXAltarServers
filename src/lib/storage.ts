@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { storedFiles } from "@/db/schema";
 import { stripImageMetadata, signPayload, verifySignedPayload } from "./security";
 
 export const MAX_IMAGE_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB
@@ -69,9 +72,31 @@ export async function savePublicImage(params: {
   const fileName = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}${ext}`;
 
   const relPath = path.posix.join("public", safeFolder, fileName);
-  const fullPath = path.join(getStorageRoot(), relPath);
-  fs.mkdirSync(path.dirname(fullPath), { recursive: true });
-  fs.writeFileSync(fullPath, cleaned);
+  try {
+    const fullPath = path.join(getStorageRoot(), relPath);
+    fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+    fs.writeFileSync(fullPath, cleaned);
+  } catch {
+    // Best-effort local disk cache; PostgreSQL stored_files is the durable store
+  }
+
+  const db = await getDb();
+  await db
+    .insert(storedFiles)
+    .values({
+      relPath,
+      mimeType: params.mimeType,
+      dataBase64: cleaned.toString("base64"),
+      byteLength: cleaned.byteLength,
+    })
+    .onConflictDoUpdate({
+      target: storedFiles.relPath,
+      set: {
+        mimeType: params.mimeType,
+        dataBase64: cleaned.toString("base64"),
+        byteLength: cleaned.byteLength,
+      },
+    });
 
   return {
     filePath: relPath,
@@ -97,9 +122,31 @@ export async function savePrivateDocument(params: {
   const safeFolder = params.folder.replace(/[^a-zA-Z0-9_-]/g, "");
   const fileName = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}${ext}`;
   const relPath = path.posix.join("private", safeFolder, fileName);
-  const fullPath = path.join(getStorageRoot(), relPath);
-  fs.mkdirSync(path.dirname(fullPath), { recursive: true });
-  fs.writeFileSync(fullPath, params.buffer);
+  try {
+    const fullPath = path.join(getStorageRoot(), relPath);
+    fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+    fs.writeFileSync(fullPath, params.buffer);
+  } catch {
+    // Best-effort local disk cache; PostgreSQL stored_files is the durable store
+  }
+
+  const db = await getDb();
+  await db
+    .insert(storedFiles)
+    .values({
+      relPath,
+      mimeType: params.mimeType,
+      dataBase64: params.buffer.toString("base64"),
+      byteLength: params.buffer.byteLength,
+    })
+    .onConflictDoUpdate({
+      target: storedFiles.relPath,
+      set: {
+        mimeType: params.mimeType,
+        dataBase64: params.buffer.toString("base64"),
+        byteLength: params.buffer.byteLength,
+      },
+    });
 
   return {
     filePath: relPath,
@@ -118,6 +165,33 @@ export function readStoredFile(relPath: string): Buffer | null {
     return null;
   }
   return fs.readFileSync(fullPath);
+}
+
+export async function readStoredFileAsync(relPath: string): Promise<Buffer | null> {
+  const normalized = path.posix.normalize(relPath).replace(/^(\.\.(\/|\\|$))+/, "");
+  const localBuf = readStoredFile(normalized);
+  if (localBuf) return localBuf;
+
+  const db = await getDb();
+  const [row] = await db
+    .select()
+    .from(storedFiles)
+    .where(eq(storedFiles.relPath, normalized))
+    .limit(1);
+
+  if (!row) return null;
+
+  const buf = Buffer.from(row.dataBase64, "base64");
+  try {
+    const fullPath = path.resolve(getStorageRoot(), normalized);
+    if (fullPath.startsWith(getStorageRoot())) {
+      fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+      fs.writeFileSync(fullPath, buf);
+    }
+  } catch {
+    // Ignore local cache write failures
+  }
+  return buf;
 }
 
 export function createSignedDocumentDownloadToken(documentId: string, userId: string): string {

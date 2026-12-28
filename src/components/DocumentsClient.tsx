@@ -113,7 +113,7 @@ export function DocumentsClient({
               required
               accept=".pdf,.csv,.xlsx,.docx,.jpg,.png"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="text-sm"
+              className="text-sm max-w-full"
             />
             <button
               type="submit"
@@ -132,7 +132,7 @@ export function DocumentsClient({
           placeholder="Search documents..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border border-warmgrey-border bg-white px-3 py-1.5 text-sm w-64 mb-4"
+          className="border border-warmgrey-border bg-white px-3 py-1.5 text-sm w-full sm:w-64 mb-4"
         />
         <div className="bg-white border border-warmgrey-border overflow-x-auto">
           <table className="editorial-table">

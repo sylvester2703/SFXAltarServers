@@ -803,3 +803,11 @@ export const inventoryAllocations = pgTable("inventory_allocations", {
   notes: text("notes"),
   allocatedBy: uuid("allocated_by").references(() => users.id, { onDelete: "set null" }),
 });
+
+export const storedFiles = pgTable("stored_files", {
+  relPath: text("rel_path").primaryKey(),
+  mimeType: text("mime_type").notNull(),
+  dataBase64: text("data_base64").notNull(),
+  byteLength: integer("byte_length").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
