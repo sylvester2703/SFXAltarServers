@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import nodemailer from "nodemailer";
 import { getDb } from "@/db";
@@ -54,7 +56,12 @@ async function sendViaResend(params: {
   }
 
   const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app").replace(/\/$/, "");
-  const logoUrl = `${baseUrl}/images/logo.png`;
+  const logoDiskPath = path.resolve(process.cwd(), "public", "images", "logo.png");
+  const hasLocalLogo = fs.existsSync(logoDiskPath);
+  const useCidLogo = Boolean(smtpHost && smtpUser && smtpPass && hasLocalLogo);
+  const logoUrl = useCidLogo
+    ? "cid:sfx-altar-logo"
+    : `${baseUrl.startsWith("https://") ? baseUrl : "https://sfxaltarservers.vercel.app"}/images/logo.png`;
   const unsubToken = signPayload({ email: normalizedEmail, kind: "unsubscribe" }, 60 * 60 * 24 * 30);
   const unsubUrl = `${baseUrl}/unsubscribe?token=${encodeURIComponent(unsubToken)}`;
 
@@ -106,6 +113,15 @@ async function sendViaResend(params: {
         subject: params.subject,
         text: fullText,
         html,
+        attachments: useCidLogo
+          ? [
+              {
+                filename: "sfx-logo.png",
+                path: logoDiskPath,
+                cid: "sfx-altar-logo",
+              },
+            ]
+          : undefined,
       });
       return { ok: true };
     } catch (err) {
