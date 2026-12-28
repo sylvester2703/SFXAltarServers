@@ -219,12 +219,19 @@ export async function POST(req: Request) {
           .filter((e): e is string => Boolean(e))
       )
     );
+    const emailSentTo: string[] = [];
+    const emailErrors: string[] = [];
     for (const recipientEmail of parentRecipients) {
-      await sendDirectNoReplyEmail({
+      const emailRes = await sendDirectNoReplyEmail({
         to: recipientEmail,
         subject: `Altar Server Registration Approved — ${app.childFullName} (${serverCode})`,
         text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${assignedServerEmail ?? "Configured"}\nInitial Password (for Altar Server accounts): ${INITIAL_DEFAULT_PASSWORD}\nPortal Link: ${portalLoginUrl}\n\nPlease sign in using this initial password and change your password afterwards via "Change Password" inside the portal.`,
       });
+      if (emailRes.ok) {
+        emailSentTo.push(recipientEmail);
+      } else {
+        emailErrors.push(`${recipientEmail}: ${emailRes.error ?? "Failed"}`);
+      }
     }
 
     const [existingParentProfile] = await db
@@ -286,8 +293,10 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       serverCode,
-      serverEmail: app.serverEmail,
+      serverEmail: assignedServerEmail ?? app.serverEmail,
       tempParentPassword: tempPassword,
+      emailSentTo,
+      emailErrors,
     });
   } catch (err) {
     const formatted = formatApiError(err, "Unable to process registration review.");

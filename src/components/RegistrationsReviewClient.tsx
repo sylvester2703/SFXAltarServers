@@ -58,14 +58,22 @@ export function RegistrationsReviewClient({
       )
     );
     if (decision === "approved") {
+      const sentInfo =
+        Array.isArray(data.emailSentTo) && data.emailSentTo.length > 0
+          ? ` · Email sent to: ${data.emailSentTo.join(", ")}`
+          : "";
+      const errInfo =
+        Array.isArray(data.emailErrors) && data.emailErrors.length > 0
+          ? ` · Email error: ${data.emailErrors.join("; ")}`
+          : "";
       setMessage(
         `Approved! Server ID: ${data.serverCode}${
           data.serverEmail ? ` · Login ID: ${data.serverEmail}` : ""
         }.${
           data.tempParentPassword
-            ? ` Initial parent password: ${data.tempParentPassword}`
+            ? ` Initial password: ${data.tempParentPassword}`
             : ""
-        }`
+        }${sentInfo}${errInfo}`
       );
     } else {
       setMessage("Application rejected.");
