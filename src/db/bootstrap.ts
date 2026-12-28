@@ -32,6 +32,9 @@ export async function ensureDatabaseReady(): Promise<void> {
           const storedFilesCheck = await pool.query(
             "SELECT 1 FROM information_schema.tables WHERE table_name = 'stored_files' LIMIT 1"
           );
+          const encPassColCheck = await pool.query(
+            "SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'encrypted_password' LIMIT 1"
+          );
           if (
             check.rowCount &&
             check.rowCount > 0 &&
@@ -44,7 +47,9 @@ export async function ensureDatabaseReady(): Promise<void> {
             unsubTableCheck.rowCount &&
             unsubTableCheck.rowCount > 0 &&
             storedFilesCheck.rowCount &&
-            storedFilesCheck.rowCount > 0
+            storedFilesCheck.rowCount > 0 &&
+            encPassColCheck.rowCount &&
+            encPassColCheck.rowCount > 0
           ) {
             // One-time check: if admin still has old default password, run seedDatabase() once to update
             const adminCheck = await pool.query(

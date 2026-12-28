@@ -4,7 +4,7 @@ import { z } from "zod";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import { users, verificationTokens } from "@/db/schema";
-import { generateRandomToken, hashPassword, hashToken } from "@/lib/security";
+import { encryptAccountPassword, generateRandomToken, hashPassword, hashToken } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
 
 const requestResetSchema = z.object({
@@ -50,7 +50,11 @@ export async function POST(req: Request) {
 
     await db
       .update(users)
-      .set({ passwordHash: hashPassword(parsed.data.newPassword), updatedAt: new Date() })
+      .set({
+        passwordHash: hashPassword(parsed.data.newPassword),
+        encryptedPassword: encryptAccountPassword(parsed.data.newPassword),
+        updatedAt: new Date(),
+      })
       .where(eq(users.id, row.userId));
 
     await db

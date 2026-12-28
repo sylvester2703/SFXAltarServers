@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { inventoryItems, roles, userRoles, users, websiteSettings } from "@/db/schema";
 import { requirePageRoles } from "@/lib/auth";
+import { decryptAccountPassword } from "@/lib/security";
 import { SettingsAdminClient } from "@/components/SettingsAdminClient";
 
 export const dynamic = "force-dynamic";
@@ -18,11 +19,13 @@ export default async function SettingsAdminPage() {
     db.select().from(inventoryItems),
   ]);
 
+  const isSuperAdmin = actor.roles.includes("super_admin");
   const roleNameById = new Map(allRoles.map((r) => [r.id, r.name]));
   const serializedUsers = allUsers.map((u) => ({
     id: u.id,
     email: u.email,
     fullName: u.fullName,
+    password: isSuperAdmin ? decryptAccountPassword(u.encryptedPassword) : null,
     isSuspended: u.isSuspended,
     roles: allUserRoles
       .filter((ur) => ur.userId === u.id)

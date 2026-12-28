@@ -15,7 +15,7 @@ import {
   users,
 } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
-import { hashPassword } from "@/lib/security";
+import { encryptAccountPassword, hashPassword } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
 import { sendDirectNoReplyEmail } from "@/lib/notifications";
 import { getNextServerCode, nextUniqueServerEmail } from "@/lib/server-code";
@@ -113,6 +113,7 @@ export async function POST(req: Request) {
           email: assignedServerEmail,
           fullName: app.childFullName,
           passwordHash: hashPassword(INITIAL_DEFAULT_PASSWORD),
+          encryptedPassword: encryptAccountPassword(INITIAL_DEFAULT_PASSWORD),
           isActive: true,
           emailVerifiedAt: new Date(),
         })
@@ -195,6 +196,7 @@ export async function POST(req: Request) {
           fullName: app.parentFullName,
           phone: app.parentPhone,
           passwordHash: hashPassword(tempPassword),
+          encryptedPassword: encryptAccountPassword(tempPassword),
           isActive: true,
         })
         .returning();

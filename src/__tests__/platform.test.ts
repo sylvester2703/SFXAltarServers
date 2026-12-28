@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { calculateAttendanceSummary, countConsecutiveAbsences } from "@/lib/attendance";
 import { detectScheduleConflicts, recommendFairAssignments } from "@/lib/scheduling";
 import {
+  decryptAccountPassword,
+  encryptAccountPassword,
   generateTotpSecret,
   hashPassword,
   stripImageMetadata,
@@ -203,5 +205,8 @@ describe("Security, RBAC & Safeguarding", () => {
     const dbErr = formatApiError({ code: "23505", message: "duplicate key value violates unique constraint" });
     expect(dbErr.status).toBe(409);
     expect(dbErr.message).not.toContain("violates unique constraint");
+
+    const cipher = encryptAccountPassword("SFX@1234");
+    expect(decryptAccountPassword(cipher)).toBe("SFX@1234");
   });
 });

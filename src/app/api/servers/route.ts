@@ -3,10 +3,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
-import { altarServerProfiles, groups } from "@/db/schema";
+import { altarServerProfiles, groups, users } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { getNextServerCode } from "@/lib/server-code";
+import { fetchEnrichedServers } from "@/lib/servers-directory";
 import { formatApiError, formatZodError } from "@/lib/errors";
 
 const createServerSchema = z.object({
@@ -26,13 +27,13 @@ const createServerSchema = z.object({
 export async function GET() {
   try {
     await ensureDatabaseReady();
-    await requirePermission("servers:view_all");
+    const actor = await requirePermission("servers:view_all");
     const db = await getDb();
-    const list = await db
-      .select()
-      .from(altarServerProfiles)
-      .orderBy(asc(altarServerProfiles.serverCode));
-    const groupList = await db.select().from(groups).orderBy(asc(groups.name));
+    const isAdmin = actor.roles.includes("super_admin");
+    const [list, groupList] = await Promise.all([
+      fetchEnrichedServers(isAdmin),
+      db.select().from(groups).orderBy(asc(groups.name)),
+    ]);
     return NextResponse.json({ servers: list, groups: groupList });
   } catch (err) {
     const status = (err as { status?: number }).status ?? 500;
@@ -44,6 +45,12 @@ export async function POST(req: Request) {
   try {
     await ensureDatabaseReady();
     const actor = await requirePermission("servers:manage");
+    if (!actor.roles.includes("super_admin")) {
+      return NextResponse.json(
+        { error: "Only Super Admin can add or modify altar server profiles." },
+        { status: 403 }
+      );
+    }
     const body = await req.json();
     const db = await getDb();
 
@@ -142,6 +149,12 @@ export async function PATCH(req: Request) {
   try {
     await ensureDatabaseReady();
     const actor = await requirePermission("servers:manage");
+    if (!actor.roles.includes("super_admin")) {
+      return NextResponse.json(
+        { error: "Only Super Admin can edit altar server details." },
+        { status: 403 }
+      );
+    }
     const body = await req.json();
     const id = body.id as string | undefined;
     if (!id) {
@@ -161,6 +174,19 @@ export async function PATCH(req: Request) {
     const updatePayload: Partial<typeof altarServerProfiles.$inferInsert> = {
       updatedAt: new Date(),
     };
+    if (typeof body.fullName === "string" && body.fullName.trim().length >= 2) {
+      updatePayload.fullName = body.fullName.trim();
+    }
+    if (body.dateOfBirth !== undefined) updatePayload.dateOfBirth = body.dateOfBirth || null;
+    if (body.joiningDate !== undefined) updatePayload.joiningDate = body.joiningDate || null;
+    if (body.emergencyContactName !== undefined) {
+      updatePayload.emergencyContactName = body.emergencyContactName || null;
+    }
+    if (body.emergencyContactPhone !== undefined) {
+      updatePayload.emergencyContactPhone = body.emergencyContactPhone || null;
+    }
+    if (body.fatherEmail !== undefined) updatePayload.fatherEmail = body.fatherEmail || null;
+    if (body.motherEmail !== undefined) updatePayload.motherEmail = body.motherEmail || null;
     if (body.status) {
       updatePayload.status = body.status;
       updatePayload.archivedAt = body.status === "archived" ? new Date() : null;
@@ -174,6 +200,13 @@ export async function PATCH(req: Request) {
       .set(updatePayload)
       .where(eq(altarServerProfiles.id, id))
       .returning();
+
+    if (updatePayload.fullName && before.userId) {
+      await db
+        .update(users)
+        .set({ fullName: updatePayload.fullName, updatedAt: new Date() })
+        .where(eq(users.id, before.userId));
+    }
 
     await logAuditEvent({
       actorUserId: actor.id,
@@ -196,6 +229,12 @@ export async function DELETE(req: Request) {
   try {
     await ensureDatabaseReady();
     const actor = await requirePermission("servers:manage");
+    if (!actor.roles.includes("super_admin")) {
+      return NextResponse.json(
+        { error: "Only Super Admin can delete altar server profiles." },
+        { status: 403 }
+      );
+    }
     const url = new URL(req.url);
     const id = url.searchParams.get("id");
     if (!id) {

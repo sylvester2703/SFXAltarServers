@@ -2,9 +2,10 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
-import { inventoryItems, roles, userRoles, users, websiteSettings } from "@/db/schema";
+import { altarServerProfiles, inventoryItems, roles, userRoles, users, websiteSettings } from "@/db/schema";
 import { getCurrentUser, requirePermission } from "@/lib/auth";
 import { hasAnyRole } from "@/lib/rbac";
+import { encryptAccountPassword, hashPassword } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
 
 export async function PATCH(req: Request) {
@@ -100,6 +101,73 @@ export async function PATCH(req: Request) {
         })
         .returning();
       return NextResponse.json({ item }, { status: 201 });
+    }
+
+    if (body.kind === "user_update") {
+      if (!user.roles.includes("super_admin")) {
+        return NextResponse.json(
+          { error: "Only the Super Admin can edit user accounts or change passwords." },
+          { status: 403 }
+        );
+      }
+      const targetUserId = String(body.userId ?? "").trim();
+      if (!targetUserId) {
+        return NextResponse.json({ error: "User ID is required." }, { status: 400 });
+      }
+      const [existing] = await db.select().from(users).where(eq(users.id, targetUserId)).limit(1);
+      if (!existing) {
+        return NextResponse.json({ error: "Account not found." }, { status: 404 });
+      }
+
+      const fullName = typeof body.fullName === "string" ? body.fullName.trim() : existing.fullName;
+      const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : existing.email;
+      const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
+
+      if (fullName.length < 2) {
+        return NextResponse.json({ error: "Full Name must be at least 2 characters." }, { status: 400 });
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return NextResponse.json({ error: "Please enter a valid Login Email Address." }, { status: 400 });
+      }
+      if (newPassword && newPassword.length < 6) {
+        return NextResponse.json({ error: "New password must be at least 6 characters." }, { status: 400 });
+      }
+
+      const updateFields: Partial<typeof users.$inferInsert> = {
+        fullName,
+        email,
+        updatedAt: new Date(),
+      };
+      if (newPassword) {
+        updateFields.passwordHash = hashPassword(newPassword);
+        updateFields.encryptedPassword = encryptAccountPassword(newPassword);
+      }
+
+      await db.update(users).set(updateFields).where(eq(users.id, targetUserId));
+      await db
+        .update(altarServerProfiles)
+        .set({ fullName, updatedAt: new Date() })
+        .where(eq(altarServerProfiles.userId, targetUserId));
+
+      await logAuditEvent({
+        actorUserId: user.id,
+        actorEmail: user.email,
+        action: newPassword ? "user.account_and_password_updated" : "user.account_updated",
+        entityType: "user",
+        entityId: targetUserId,
+        beforeJson: { email: existing.email, fullName: existing.fullName },
+        afterJson: { email, fullName, passwordChanged: Boolean(newPassword) },
+      });
+
+      return NextResponse.json({
+        success: true,
+        user: {
+          id: targetUserId,
+          email,
+          fullName,
+          password: newPassword || undefined,
+        },
+      });
     }
 
     return NextResponse.json({ error: "Unsupported settings operation." }, { status: 400 });

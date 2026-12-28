@@ -35,6 +35,34 @@ export function hashToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
 
+function getCipherKey(): Buffer {
+  return crypto.createHash("sha256").update(getSecret()).digest();
+}
+
+export function encryptAccountPassword(plain: string): string {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", getCipherKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `aesgcm$${iv.toString("base64url")}$${tag.toString("base64url")}$${encrypted.toString("base64url")}`;
+}
+
+export function decryptAccountPassword(payload: string | null | undefined): string | null {
+  if (!payload || !payload.startsWith("aesgcm$")) return null;
+  const parts = payload.split("$");
+  if (parts.length !== 4) return null;
+  try {
+    const iv = Buffer.from(parts[1]!, "base64url");
+    const tag = Buffer.from(parts[2]!, "base64url");
+    const data = Buffer.from(parts[3]!, "base64url");
+    const decipher = crypto.createDecipheriv("aes-256-gcm", getCipherKey(), iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
 export function signPayload(payload: Record<string, unknown>, expiresInSeconds: number): string {
   const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
   const body = Buffer.from(JSON.stringify({ ...payload, exp })).toString("base64url");

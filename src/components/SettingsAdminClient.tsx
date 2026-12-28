@@ -24,6 +24,7 @@ interface UserRow {
   id: string;
   email: string;
   fullName: string;
+  password: string | null;
   isSuspended: boolean;
   roles: string[];
 }
@@ -56,6 +57,9 @@ export function SettingsAdminClient({
   const [invName, setInvName] = useState("");
   const [invSize, setInvSize] = useState("M");
   const [invQty, setInvQty] = useState(5);
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editUserForm, setEditUserForm] = useState({ fullName: "", email: "", newPassword: "" });
+  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
   const [msg, setMsg] = useState<string | null>(null);
 
   async function saveSettings(e: React.FormEvent) {
@@ -278,52 +282,174 @@ export function SettingsAdminClient({
       )}
 
       {isSuperAdmin && (
-        <section className="bg-white border border-warmgrey-border p-6">
-          <h2 className="font-serif text-xl font-semibold text-charcoal mb-4">
-            User Accounts & Access Control
+        <section className="bg-white border border-warmgrey-border p-6 space-y-4">
+          <h2 className="font-serif text-xl font-semibold text-charcoal">
+            User Accounts, Credentials &amp; Access Control
           </h2>
+          <p className="text-xs text-warmgrey">
+            Only Super Admin can view login credentials (ID &amp; Password) and edit account names, emails, or passwords.
+          </p>
+
+          {editingUserId && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setMsg(null);
+                const res = await fetch("/api/admin/settings", {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    kind: "user_update",
+                    userId: editingUserId,
+                    ...editUserForm,
+                  }),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                  setMsg(data.error ?? "Failed to update account.");
+                  return;
+                }
+                setUsersList((prev) =>
+                  prev.map((u) =>
+                    u.id === editingUserId
+                      ? {
+                          ...u,
+                          fullName: data.user.fullName,
+                          email: data.user.email,
+                          password: data.user.password ?? u.password,
+                        }
+                      : u
+                  )
+                );
+                setEditingUserId(null);
+                setEditUserForm({ fullName: "", email: "", newPassword: "" });
+                setMsg("Account details updated.");
+              }}
+              className="border border-burgundy/40 bg-ivory p-4 space-y-3"
+            >
+              <div className="text-xs font-semibold uppercase text-burgundy">
+                Edit Account &amp; Password
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  required
+                  placeholder="Full Name"
+                  value={editUserForm.fullName}
+                  onChange={(e) => setEditUserForm({ ...editUserForm, fullName: e.target.value })}
+                  className="border border-warmgrey-border bg-white px-3 py-2 text-sm"
+                />
+                <input
+                  required
+                  type="email"
+                  placeholder="Login Email / ID"
+                  value={editUserForm.email}
+                  onChange={(e) => setEditUserForm({ ...editUserForm, email: e.target.value })}
+                  className="border border-warmgrey-border bg-white px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  placeholder="New Password (leave blank to keep)"
+                  value={editUserForm.newPassword}
+                  onChange={(e) => setEditUserForm({ ...editUserForm, newPassword: e.target.value })}
+                  className="border border-warmgrey-border bg-white px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="flex gap-3">
+                <button
+                  type="submit"
+                  className="bg-burgundy text-white px-4 py-1.5 text-xs font-semibold uppercase"
+                >
+                  Save Account
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingUserId(null)}
+                  className="border border-warmgrey-border px-4 py-1.5 text-xs font-semibold uppercase"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+
           <div className="overflow-x-auto">
             <table className="editorial-table">
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th>Email</th>
+                  <th>Login ID (Email)</th>
+                  <th>Password</th>
                   <th>Roles</th>
                   <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
               <tbody>
-                {usersList.map((u) => (
-                  <tr key={u.id}>
-                    <td className="text-sm font-medium">{u.fullName}</td>
-                    <td className="text-xs">{u.email}</td>
-                    <td className="text-xs uppercase">{u.roles.join(", ")}</td>
-                    <td className="text-xs font-semibold">
-                      {u.isSuspended ? "Suspended" : "Active"}
-                    </td>
-                    <td>
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => toggleSuspend(u.id, !u.isSuspended)}
-                          className="text-xs font-semibold text-burgundy hover:underline"
-                        >
-                          {u.isSuspended ? "Restore" : "Suspend"}
-                        </button>
-                        {u.id !== currentUserId && (
+                {usersList.map((u) => {
+                  const shown = Boolean(visiblePasswords[u.id]);
+                  return (
+                    <tr key={u.id}>
+                      <td className="text-sm font-medium">{u.fullName}</td>
+                      <td className="text-xs font-mono">{u.email}</td>
+                      <td className="text-xs font-mono">
+                        {u.password ? (
+                          <div className="flex items-center gap-2">
+                            <span>{shown ? u.password : "••••••••"}</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setVisiblePasswords((prev) => ({ ...prev, [u.id]: !prev[u.id] }))
+                              }
+                              className="text-[11px] font-sans font-semibold text-burgundy hover:underline"
+                            >
+                              {shown ? "Hide" : "Show"}
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-warmgrey font-sans">Set via Edit</span>
+                        )}
+                      </td>
+                      <td className="text-xs uppercase">{u.roles.join(", ")}</td>
+                      <td className="text-xs font-semibold">
+                        {u.isSuspended ? "Suspended" : "Active"}
+                      </td>
+                      <td>
+                        <div className="flex flex-wrap items-center gap-3">
                           <button
                             type="button"
-                            onClick={() => deleteUserAccess(u)}
-                            className="text-xs font-semibold text-warmgrey hover:text-burgundy hover:underline"
+                            onClick={() => {
+                              setEditingUserId(u.id);
+                              setEditUserForm({
+                                fullName: u.fullName,
+                                email: u.email,
+                                newPassword: "",
+                              });
+                            }}
+                            className="text-xs font-semibold text-burgundy hover:underline"
                           >
-                            Delete
+                            Edit / Password
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          <button
+                            type="button"
+                            onClick={() => toggleSuspend(u.id, !u.isSuspended)}
+                            className="text-xs font-semibold text-burgundy hover:underline"
+                          >
+                            {u.isSuspended ? "Restore" : "Suspend"}
+                          </button>
+                          {u.id !== currentUserId && (
+                            <button
+                              type="button"
+                              onClick={() => deleteUserAccess(u)}
+                              className="text-xs font-semibold text-warmgrey hover:text-burgundy hover:underline"
+                            >
+                              Delete
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

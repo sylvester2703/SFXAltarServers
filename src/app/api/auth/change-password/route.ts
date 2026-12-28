@@ -5,7 +5,7 @@ import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import { hashPassword, verifyPassword } from "@/lib/security";
+import { encryptAccountPassword, hashPassword, verifyPassword } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
 
 const changePasswordSchema = z.object({
@@ -19,6 +19,12 @@ export async function POST(req: Request) {
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    }
+    if (!currentUser.roles.includes("super_admin")) {
+      return NextResponse.json(
+        { error: "Only the Super Admin can change account passwords. Please contact the Admin." },
+        { status: 403 }
+      );
     }
 
     const body = await req.json();
@@ -45,6 +51,7 @@ export async function POST(req: Request) {
       .update(users)
       .set({
         passwordHash: hashPassword(parsed.data.newPassword),
+        encryptedPassword: encryptAccountPassword(parsed.data.newPassword),
         updatedAt: new Date(),
       })
       .where(eq(users.id, currentUser.id));

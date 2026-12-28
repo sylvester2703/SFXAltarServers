@@ -50,6 +50,13 @@
       "when": 1798446845856,
       "tag": "0006_fluffy_mentallo",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798452942557,
+      "tag": "0007_bitter_rick_jones",
+      "breakpoints": true
     }
   ]
 }
