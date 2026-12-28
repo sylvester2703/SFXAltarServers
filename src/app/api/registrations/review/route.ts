@@ -207,7 +207,7 @@ export async function POST(req: Request) {
       await sendDirectNoReplyEmail({
         to: recipientEmail,
         subject: `Altar Server Registration Approved — ${app.childFullName} (${serverCode})`,
-        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${assignedServerEmail ?? "Configured"}\nParent Portal Login Email: ${app.parentEmail}\nInitial Password (for both Parent and Altar Server accounts): ${INITIAL_DEFAULT_PASSWORD}\nPortal Link: ${portalLoginUrl}\n\nPlease sign in using this initial password and change your password afterwards via "Change Password" inside the portal.`,
+        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${assignedServerEmail ?? "Configured"}\nInitial Password (for Altar Server accounts): ${INITIAL_DEFAULT_PASSWORD}\nPortal Link: ${portalLoginUrl}\n\nPlease sign in using this initial password and change your password afterwards via "Change Password" inside the portal.`,
       });
     }
 
