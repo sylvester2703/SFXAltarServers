@@ -69,7 +69,38 @@ export async function ensureDatabaseReady(): Promise<void> {
         }
       }
 
-      await runMigrations();
+      try {
+        await runMigrations();
+      } catch (migErr) {
+        // If schema was previously pushed manually (e.g., drizzle-kit push), ensure latest columns/tables exist idempotently
+        if (pool) {
+          await pool.query(`
+            ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "encrypted_password" text;
+            ALTER TABLE "registration_applications" ADD COLUMN IF NOT EXISTS "father_email" text;
+            ALTER TABLE "registration_applications" ADD COLUMN IF NOT EXISTS "mother_email" text;
+            ALTER TABLE "altar_server_profiles" ADD COLUMN IF NOT EXISTS "father_email" text;
+            ALTER TABLE "altar_server_profiles" ADD COLUMN IF NOT EXISTS "mother_email" text;
+            CREATE TABLE IF NOT EXISTS "email_unsubscribe_requests" (
+              "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+              "email" text NOT NULL,
+              "reason" text,
+              "status" text DEFAULT 'pending' NOT NULL,
+              "reviewed_by" uuid,
+              "reviewed_at" timestamp with time zone,
+              "created_at" timestamp with time zone DEFAULT now() NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS "stored_files" (
+              "rel_path" text PRIMARY KEY NOT NULL,
+              "mime_type" text NOT NULL,
+              "data_base64" text NOT NULL,
+              "byte_length" integer NOT NULL,
+              "created_at" timestamp with time zone DEFAULT now() NOT NULL
+            );
+          `);
+        } else {
+          throw migErr;
+        }
+      }
       await seedDatabase();
     })().catch((err) => {
       globalForBoot.__dbBootPromise = undefined;

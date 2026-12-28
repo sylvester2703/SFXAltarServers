@@ -4,7 +4,7 @@ import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import { loginAttempts, users } from "@/db/schema";
 import { loginSchema } from "@/lib/validations";
-import { formatZodError } from "@/lib/errors";
+import { formatApiError, formatZodError } from "@/lib/errors";
 import { verifyPassword, verifyTotpCode } from "@/lib/security";
 import { checkLoginRateLimit, createSessionForUser, setSessionCookie } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
@@ -104,6 +104,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, redirectTo: "/portal" });
   } catch (err) {
     console.error("Login error:", err);
-    return NextResponse.json({ error: "Authentication service error." }, { status: 500 });
+    const formatted = formatApiError(err, "Authentication service error. Please check database and environment configuration.");
+    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
   }
 }
