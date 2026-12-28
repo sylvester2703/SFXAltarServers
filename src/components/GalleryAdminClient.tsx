@@ -52,7 +52,9 @@ export function GalleryAdminClient({
   const [eventYear, setEventYear] = useState(new Date().getFullYear());
   const [description, setDescription] = useState("");
 
-  const [uploadAlbumId, setUploadAlbumId] = useState(initialAlbums[0]?.id ?? "");
+  const [uploadAlbumId, setUploadAlbumId] = useState(initialAlbums[0]?.id ?? "__custom__");
+  const [customEventTitle, setCustomEventTitle] = useState("");
+  const [customEventCategory, setCustomEventCategory] = useState("Other activities");
   const [caption, setCaption] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [consentVerified, setConsentVerified] = useState(false);
@@ -91,11 +93,19 @@ export function GalleryAdminClient({
   async function uploadPhoto(e: React.FormEvent) {
     e.preventDefault();
     if (!file || !uploadAlbumId) return;
+    if (uploadAlbumId === "__custom__" && !customEventTitle.trim()) {
+      setMsg("Please enter the Event / Photo Name.");
+      return;
+    }
     setMsg(null);
     setUploading(true);
     const fd = new FormData();
     fd.append("file", file);
     fd.append("albumId", uploadAlbumId);
+    if (uploadAlbumId === "__custom__") {
+      fd.append("customAlbumTitle", customEventTitle.trim());
+      fd.append("customAlbumCategory", customEventCategory);
+    }
     fd.append("caption", caption);
     fd.append("minorConsentVerified", String(consentVerified));
 
@@ -107,7 +117,11 @@ export function GalleryAdminClient({
       return;
     }
     setCaption("");
+    setCustomEventTitle("");
     setFile(null);
+    if (data.albumId) {
+      setUploadAlbumId(data.albumId);
+    }
     setMsg(
       `Photo uploaded safely (EXIF/GPS stripped: ${data.media?.exifStripped ? "Yes" : "N/A"}).`
     );
@@ -222,7 +236,30 @@ export function GalleryAdminClient({
                 {a.title} ({a.eventYear})
               </option>
             ))}
+            <option value="__custom__">+ Other / Custom Event (type name below)</option>
           </select>
+          {uploadAlbumId === "__custom__" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                required
+                placeholder="Event / Photo Name (e.g. Christmas Mass 2026)"
+                value={customEventTitle}
+                onChange={(e) => setCustomEventTitle(e.target.value)}
+                className="border border-warmgrey-border px-3 py-2 text-sm"
+              />
+              <select
+                value={customEventCategory}
+                onChange={(e) => setCustomEventCategory(e.target.value)}
+                className="border border-warmgrey-border px-3 py-2 text-sm bg-white"
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <input
             placeholder="Caption (do not include children's personal info)"
             value={caption}

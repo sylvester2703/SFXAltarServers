@@ -34,12 +34,38 @@ export async function POST(req: Request) {
     if (contentType.includes("multipart/form-data")) {
       const fd = await req.formData();
       const file = fd.get("file") as File | null;
-      const albumId = String(fd.get("albumId") ?? "");
+      let albumId = String(fd.get("albumId") ?? "");
+      const customAlbumTitle = String(fd.get("customAlbumTitle") ?? "").trim();
+      const customAlbumCategory = String(fd.get("customAlbumCategory") ?? "Other activities").trim();
       const caption = String(fd.get("caption") ?? "").trim();
       const minorConsentVerified = fd.get("minorConsentVerified") === "true";
 
-      if (!file || !albumId) {
-        return NextResponse.json({ error: "Album and image file are required." }, { status: 400 });
+      if (!file || (!albumId && !customAlbumTitle)) {
+        return NextResponse.json({ error: "Album or event name and image file are required." }, { status: 400 });
+      }
+      if (albumId === "__custom__") {
+        if (!customAlbumTitle) {
+          return NextResponse.json({ error: "Please enter the Event / Photo Name." }, { status: 400 });
+        }
+        const slugBase =
+          customAlbumTitle
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "") || "event";
+        const [newAlbum] = await db
+          .insert(galleryAlbums)
+          .values({
+            slug: `${slugBase}-${Date.now()}`,
+            title: customAlbumTitle,
+            category: customAlbumCategory || "Other activities",
+            eventYear: new Date().getFullYear(),
+            description: caption || null,
+            isPublic: true,
+            isApproved: true,
+            createdBy: actor.id,
+          })
+          .returning();
+        albumId = newAlbum!.id;
       }
       if (!minorConsentVerified) {
         return NextResponse.json(
@@ -117,7 +143,7 @@ export async function POST(req: Request) {
         afterJson: { albumId, exifStripped },
       });
 
-      return NextResponse.json({ media }, { status: 201 });
+      return NextResponse.json({ media, albumId }, { status: 201 });
     }
 
     const body = await req.json();
