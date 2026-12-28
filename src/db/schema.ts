@@ -686,6 +686,16 @@ export const notificationPreferences = pgTable("notification_preferences", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const emailUnsubscribeRequests = pgTable("email_unsubscribe_requests", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  email: text("email").notNull(),
+  reason: text("reason"),
+  status: text("status").default("pending").notNull(), // pending | approved | rejected
+  reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const documents = pgTable("documents", {
   id: uuid("id").defaultRandom().primaryKey(),
   title: text("title").notNull(),

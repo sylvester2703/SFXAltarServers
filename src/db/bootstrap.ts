@@ -26,6 +26,9 @@ export async function ensureDatabaseReady(): Promise<void> {
           const priestUserCheck = await pool.query(
             "SELECT 1 FROM users WHERE email = 'priest@sfxchinchwad.org' AND full_name = 'Rev. Fr. Julian Misquitta' LIMIT 1"
           );
+          const unsubTableCheck = await pool.query(
+            "SELECT 1 FROM information_schema.tables WHERE table_name = 'email_unsubscribe_requests' LIMIT 1"
+          );
           if (
             check.rowCount &&
             check.rowCount > 0 &&
@@ -34,7 +37,9 @@ export async function ensureDatabaseReady(): Promise<void> {
             colCheck.rowCount &&
             colCheck.rowCount > 0 &&
             priestUserCheck.rowCount &&
-            priestUserCheck.rowCount > 0
+            priestUserCheck.rowCount > 0 &&
+            unsubTableCheck.rowCount &&
+            unsubTableCheck.rowCount > 0
           ) {
             // One-time check: if admin still has old default password, run seedDatabase() once to update
             const adminCheck = await pool.query(

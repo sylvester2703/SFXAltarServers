@@ -82,10 +82,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, status: "rejected" });
     }
 
-    const INITIAL_DEFAULT_PASSWORD = "ParishDev@2026!";
+    const INITIAL_DEFAULT_PASSWORD = "Altar@123";
 
     // Approval workflow:
-    // 1. Create Altar Server User account (with LIMITED altar_server role; uses chosen password or initial ParishDev@2026!)
+    // 1. Create Altar Server User account (with LIMITED altar_server role; common starting password Altar@123)
     let serverUserId: string | null = null;
     if (app.serverEmail) {
       const [existingServerUser] = await db
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
           .values({
             email: app.serverEmail.toLowerCase(),
             fullName: app.childFullName,
-            passwordHash: app.serverPasswordHash || hashPassword(INITIAL_DEFAULT_PASSWORD),
+            passwordHash: hashPassword(INITIAL_DEFAULT_PASSWORD),
             isActive: true,
             emailVerifiedAt: new Date(),
           })
@@ -190,7 +190,7 @@ export async function POST(req: Request) {
       await sendDirectNoReplyEmail({
         to: recipientEmail,
         subject: `Altar Server Registration Approved — ${app.childFullName} (${serverCode})`,
-        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${app.serverEmail ?? "Configured"}\nAltar Server Password: ${app.serverPasswordHash ? "(the password entered during registration)" : INITIAL_DEFAULT_PASSWORD}\n\nParent Portal Login Email: ${app.parentEmail}\n${tempPassword ? `Parent Initial Password: ${tempPassword}\n` : ""}Portal Link: ${portalLoginUrl}\n\nPlease change any default password after signing in via Change Password in the portal.`,
+        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${app.serverEmail ?? "Configured"}\nParent Portal Login Email: ${app.parentEmail}\nPortal Link: ${portalLoginUrl}\n\nPlease use the initial starting password provided by the Animators and change your password after signing in via Change Password in the portal.`,
       });
     }
 

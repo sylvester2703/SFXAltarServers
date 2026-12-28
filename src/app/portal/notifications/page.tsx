@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { notificationPreferences, notifications, websiteSettings } from "@/db/schema";
+import { emailUnsubscribeRequests, notificationPreferences, notifications, websiteSettings } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { hasAnyRole } from "@/lib/rbac";
 import { NotificationsClient } from "@/components/NotificationsClient";
@@ -11,7 +11,8 @@ export default async function NotificationsPage() {
   const user = (await getCurrentUser())!;
   const db = await getDb();
 
-  const [items, prefs, [settings]] = await Promise.all([
+  const isManager = hasAnyRole(user.roles, ["super_admin", "animator"]);
+  const [items, prefs, [settings], unsubRows] = await Promise.all([
     db
       .select()
       .from(notifications)
@@ -24,6 +25,13 @@ export default async function NotificationsPage() {
       .where(eq(notificationPreferences.userId, user.id))
       .limit(1),
     db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1),
+    isManager
+      ? db
+          .select()
+          .from(emailUnsubscribeRequests)
+          .orderBy(desc(emailUnsubscribeRequests.createdAt))
+          .limit(50)
+      : Promise.resolve([]),
   ]);
 
   const serialized = items.map((i) => ({
@@ -53,7 +61,8 @@ export default async function NotificationsPage() {
             whatsappOptIn: false,
           }
         }
-        canShareWhatsApp={hasAnyRole(user.roles, ["super_admin", "animator"])}
+        initialUnsubscribeRequests={unsubRows}
+        canShareWhatsApp={isManager}
         whatsappGroupUrl={settings?.whatsappGroupUrl ?? null}
         parishName={settings?.parishName}
       />

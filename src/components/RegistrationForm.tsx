@@ -1,15 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { PasswordInput } from "@/components/PasswordInput";
 
 export function RegistrationForm() {
   const [form, setForm] = useState({
     firstName: "",
     surname: "",
     dateOfBirth: "",
-    serverPassword: "",
-    confirmPassword: "",
     parentFullName: "",
     parentPhone: "",
     fatherEmail: "",
@@ -43,10 +40,6 @@ export function RegistrationForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (form.serverPassword !== form.confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
     if (!form.fatherEmail.trim() && !form.motherEmail.trim()) {
       setError("Please enter at least one email address (Father's or Mother's).");
       return;
@@ -174,43 +167,16 @@ export function RegistrationForm() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-ivory border border-warmgrey-border p-4">
-              <div>
-                <span className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Generated Portal Login ID
-                </span>
-                <div className="border border-warmgrey-border px-3 py-2 text-sm bg-parchment font-mono text-burgundy truncate">
-                  {previewLoginEmail}
-                </div>
+            <div className="bg-ivory border border-warmgrey-border p-4">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                Generated Portal Login ID
+              </span>
+              <div className="border border-warmgrey-border px-3 py-2 text-sm bg-parchment font-mono text-burgundy truncate">
+                {previewLoginEmail}
               </div>
-              <div>
-                <label htmlFor="serverPassword" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Create Password (min 8 chars) *
-                </label>
-                <PasswordInput
-                  id="serverPassword"
-                  required
-                  minLength={8}
-                  value={form.serverPassword}
-                  onChange={(e) => setForm({ ...form, serverPassword: e.target.value })}
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
-              </div>
-              <div>
-                <label htmlFor="confirmPassword" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Confirm Password *
-                </label>
-                <PasswordInput
-                  id="confirmPassword"
-                  required
-                  minLength={8}
-                  value={form.confirmPassword}
-                  onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
-              </div>
-              <p className="sm:col-span-3 text-xs text-warmgrey">
-                Your login ID ({previewLoginEmail}) and password will only become active after an Animator approves this application.
+              <p className="text-xs text-warmgrey mt-2">
+                Your portal login ID ({previewLoginEmail}) will become active after an Animator
+                approves this application. You can change your password after your first sign-in.
               </p>
             </div>
 

@@ -5,7 +5,6 @@ import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import { registrationApplications, users } from "@/db/schema";
 import { registrationSchema } from "@/lib/validations";
-import { hashPassword } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
 
 export async function GET(req: Request) {
@@ -103,7 +102,6 @@ export async function POST(req: Request) {
         childFullName,
         dateOfBirth: parsed.data.dateOfBirth,
         serverEmail,
-        serverPasswordHash: hashPassword(parsed.data.serverPassword),
         parentFullName: parsed.data.parentFullName,
         parentPhone: parsed.data.parentPhone,
         parentEmail: primaryParentEmail,

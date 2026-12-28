@@ -11,7 +11,6 @@ export const registrationSchema = z
     firstName: z.string().trim().min(1, "First name is required.").max(60),
     surname: z.string().trim().min(1, "Surname is required.").max(60),
     dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Valid date of birth (YYYY-MM-DD) is required."),
-    serverPassword: z.string().min(8, "Password must be at least 8 characters.").max(128),
     parentFullName: z.string().trim().min(2, "Parent/Guardian full name is required.").max(120),
     parentPhone: z.string().trim().min(8, "Valid phone number is required.").max(20),
     fatherEmail: z

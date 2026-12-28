@@ -13,9 +13,17 @@ interface NotifRow {
   createdAt: string;
 }
 
+interface UnsubscribeRow {
+  id: string;
+  email: string;
+  reason: string | null;
+  status: string;
+}
+
 export function NotificationsClient({
   initialItems,
   initialPrefs,
+  initialUnsubscribeRequests,
   canShareWhatsApp,
   whatsappGroupUrl,
   parishName,
@@ -27,14 +35,30 @@ export function NotificationsClient({
     pushEnabled: boolean;
     whatsappOptIn: boolean;
   };
+  initialUnsubscribeRequests: UnsubscribeRow[];
   canShareWhatsApp: boolean;
   whatsappGroupUrl: string | null;
   parishName?: string;
 }) {
   const [items, setItems] = useState(initialItems);
   const [prefs, setPrefs] = useState(initialPrefs);
+  const [unsubRequests, setUnsubRequests] = useState(initialUnsubscribeRequests);
   const [shareText, setShareText] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+
+  async function decideUnsubscribe(id: string, decision: "approved" | "rejected") {
+    const res = await fetch("/api/unsubscribe", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, decision }),
+    });
+    if (res.ok) {
+      setUnsubRequests((prev) =>
+        prev.map((u) => (u.id === id ? { ...u, status: decision } : u))
+      );
+      setMsg(`Unsubscribe request ${decision}.`);
+    }
+  }
 
   async function markRead(id: string) {
     await fetch("/api/notifications", {
@@ -161,6 +185,57 @@ export function NotificationsClient({
           )}
         </aside>
       </div>
+
+      {canShareWhatsApp && (
+        <section className="bg-white border border-warmgrey-border p-5">
+          <h2 className="font-serif text-xl font-semibold text-burgundy border-b border-warmgrey-border pb-2 mb-4">
+            Email Unsubscribe Requests (Requires Approval)
+          </h2>
+          {unsubRequests.length === 0 ? (
+            <p className="text-sm text-warmgrey">No unsubscribe requests received.</p>
+          ) : (
+            <table className="editorial-table">
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {unsubRequests.map((u) => (
+                  <tr key={u.id}>
+                    <td className="text-sm font-medium">{u.email}</td>
+                    <td className="text-xs text-warmgrey">{u.reason ?? "—"}</td>
+                    <td className="text-xs uppercase font-semibold">{u.status}</td>
+                    <td>
+                      {u.status === "pending" && (
+                        <div className="flex gap-3 text-xs font-semibold">
+                          <button
+                            type="button"
+                            onClick={() => decideUnsubscribe(u.id, "approved")}
+                            className="text-burgundy hover:underline"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => decideUnsubscribe(u.id, "rejected")}
+                            className="text-warmgrey hover:underline"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
     </div>
   );
 }
