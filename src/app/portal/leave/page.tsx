@@ -15,11 +15,12 @@ export default async function LeavePage() {
 
   const eligibleIds = isReviewer
     ? null
-    : user.roles.includes("parent")
-    ? user.linkedChildServerIds
-    : user.altarServerId
-    ? [user.altarServerId]
-    : [];
+    : Array.from(
+        new Set([
+          ...(user.altarServerId ? [user.altarServerId] : []),
+          ...user.linkedChildServerIds,
+        ])
+      );
 
   const eligibleServers = isReviewer
     ? await db

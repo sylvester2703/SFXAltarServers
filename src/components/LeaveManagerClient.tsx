@@ -120,7 +120,11 @@ export function LeaveManagerClient({
         </div>
       )}
 
-      {eligibleServers.length > 0 && (
+      {eligibleServers.length === 0 ? (
+        <div className="bg-white border border-warmgrey-border p-5 text-sm text-warmgrey">
+          No Altar Server profile is linked to this account yet. Please contact an Animator (Sylvester: 9527561595, Eshita: 9518386013, Ashton: 9119461367) to link your profile so you can submit Availability and Leave requests.
+        </div>
+      ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <form onSubmit={handleSubmitLeave} className="bg-white border border-warmgrey-border p-5 space-y-4">
             <h2 className="font-serif text-xl font-semibold text-burgundy">Submit Leave Request</h2>

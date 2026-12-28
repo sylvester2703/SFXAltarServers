@@ -355,9 +355,9 @@ export default async function PortalDashboardPage() {
         <div className="p-4 flex items-center justify-between">
           <div>
             <div className="text-xs uppercase tracking-wider text-warmgrey">Quick Actions</div>
-            <div className="mt-1 flex gap-3 text-xs font-semibold text-burgundy">
+            <div className="mt-1 flex flex-wrap gap-3 text-xs font-semibold text-burgundy">
               <Link href="/portal/leave" className="hover:underline">
-                Request Leave
+                Submit Availability &amp; Leave
               </Link>
               <Link href="/portal/formation" className="hover:underline">
                 Formation
