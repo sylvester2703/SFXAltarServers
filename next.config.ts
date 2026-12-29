@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: ["@electric-sql/pglite", "pg", "exceljs", "jspdf", "jspdf-autotable"],
   outputFileTracingIncludes: {
-    "/**": ["./drizzle/**/*"],
+    "/**": ["./drizzle/**/*", "./public/images/logo.png"],
   },
   headers: async () => [
     {

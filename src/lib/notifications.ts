@@ -117,7 +117,9 @@ async function sendViaResend(params: {
           ? [
               {
                 filename: "sfx-logo.png",
-                path: logoDiskPath,
+                content: fs.readFileSync(logoDiskPath),
+                contentType: "image/png",
+                contentDisposition: "inline",
                 cid: "sfx-altar-logo",
               },
             ]
