@@ -49,6 +49,8 @@ export function LeaveManagerClient({
   const [availDate, setAvailDate] = useState(new Date().toISOString().slice(0, 10));
   const [isAvailable, setIsAvailable] = useState(true);
   const [availNotes, setAvailNotes] = useState("");
+  const [submittingLeave, setSubmittingLeave] = useState(false);
+  const [savingAvail, setSavingAvail] = useState(false);
 
   async function refresh() {
     const res = await fetch("/api/leave");
@@ -61,44 +63,56 @@ export function LeaveManagerClient({
 
   async function handleSubmitLeave(e: React.FormEvent) {
     e.preventDefault();
+    if (submittingLeave) return;
+    setSubmittingLeave(true);
     setMessage(null);
-    const res = await fetch("/api/leave", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ altarServerId: serverId, startDate, endDate, reason }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setMessage(data.error ?? "Failed to submit leave request.");
-      return;
+    try {
+      const res = await fetch("/api/leave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ altarServerId: serverId, startDate, endDate, reason }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.error ?? "Failed to submit leave request.");
+        return;
+      }
+      setReason("");
+      setMessage("Leave request submitted successfully.");
+      await refresh();
+    } finally {
+      setSubmittingLeave(false);
     }
-    setReason("");
-    setMessage("Leave request submitted.");
-    await refresh();
   }
 
   async function handleAvailability(e: React.FormEvent) {
     e.preventDefault();
+    if (savingAvail) return;
+    setSavingAvail(true);
     setMessage(null);
-    const res = await fetch("/api/leave", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        kind: "availability",
-        altarServerId: serverId,
-        targetDate: availDate,
-        isAvailable,
-        notes: availNotes,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setMessage(data.error ?? "Failed to save availability.");
-      return;
+    try {
+      const res = await fetch("/api/leave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "availability",
+          altarServerId: serverId,
+          targetDate: availDate,
+          isAvailable,
+          notes: availNotes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.error ?? "Failed to save availability.");
+        return;
+      }
+      setAvailNotes("");
+      setMessage(`Availability saved for ${formatDateIST(availDate)}!`);
+      await refresh();
+    } finally {
+      setSavingAvail(false);
     }
-    setAvailNotes("");
-    setMessage(`Availability recorded for ${formatDateIST(availDate)}.`);
-    await refresh();
   }
 
   async function handleDecision(id: string, status: "approved" | "rejected" | "withdrawn") {
@@ -169,8 +183,12 @@ export function LeaveManagerClient({
               onChange={(e) => setReason(e.target.value)}
               className="w-full border border-warmgrey-border p-2 text-sm"
             />
-            <button type="submit" className="bg-burgundy text-white px-4 py-2 text-xs font-semibold uppercase">
-              Submit Request
+            <button
+              type="submit"
+              disabled={submittingLeave}
+              className="bg-burgundy text-white px-4 py-2 text-xs font-semibold uppercase disabled:opacity-50"
+            >
+              {submittingLeave ? "Submitting..." : "Submit Request"}
             </button>
           </form>
 
@@ -215,9 +233,10 @@ export function LeaveManagerClient({
             />
             <button
               type="submit"
-              className="border border-burgundy text-burgundy px-4 py-2 text-xs font-semibold uppercase"
+              disabled={savingAvail}
+              className="border border-burgundy text-burgundy px-4 py-2 text-xs font-semibold uppercase disabled:opacity-50"
             >
-              Save Availability
+              {savingAvail ? "Saving..." : "Save Availability"}
             </button>
           </form>
         </div>

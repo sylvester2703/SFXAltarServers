@@ -99,6 +99,16 @@ export function PublicFooter({
                 Contact & Safeguarding
               </Link>
             </li>
+            <li>
+              <Link href="/privacy" className="hover:text-white hover:underline">
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="hover:text-white hover:underline">
+                Terms of Use
+              </Link>
+            </li>
           </ul>
         </div>
       </div>

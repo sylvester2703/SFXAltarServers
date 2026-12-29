@@ -29,6 +29,7 @@ export function DocumentsClient({
   const [category, setCategory] = useState("Training Manual");
   const [visibility, setVisibility] = useState("internal");
   const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const filtered = docs.filter(
@@ -47,24 +48,29 @@ export function DocumentsClient({
 
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
-    if (!file) return;
+    if (!file || uploading) return;
+    setUploading(true);
     setMessage(null);
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("title", title);
-    fd.append("category", category);
-    fd.append("visibility", visibility);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("title", title);
+      fd.append("category", category);
+      fd.append("visibility", visibility);
 
-    const res = await fetch("/api/documents", { method: "POST", body: fd });
-    const data = await res.json();
-    if (!res.ok) {
-      setMessage(data.error ?? "Upload failed.");
-      return;
+      const res = await fetch("/api/documents", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.error ?? "Upload failed.");
+        return;
+      }
+      setTitle("");
+      setFile(null);
+      setMessage("Document uploaded securely.");
+      await refresh();
+    } finally {
+      setUploading(false);
     }
-    setTitle("");
-    setFile(null);
-    setMessage("Document uploaded securely.");
-    await refresh();
   }
 
   async function handleDelete(doc: DocRow) {
@@ -134,10 +140,11 @@ export function DocumentsClient({
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 bg-burgundy text-white px-4 py-2 text-xs font-semibold uppercase"
+              disabled={uploading}
+              className="inline-flex items-center gap-1.5 bg-burgundy text-white px-4 py-2 text-xs font-semibold uppercase disabled:opacity-50"
             >
               <Upload className="w-3.5 h-3.5" />
-              Upload
+              {uploading ? "Uploading..." : "Upload"}
             </button>
           </div>
         </form>

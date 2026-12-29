@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Cormorant_Garamond, Source_Sans_3 } from "next/font/google";
+import { CookieNotice } from "@/components/CookieNotice";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -125,6 +127,8 @@ export default function RootLayout({
           Skip to main content
         </a>
         {children}
+        <CookieNotice />
+        <Analytics />
       </body>
     </html>
   );

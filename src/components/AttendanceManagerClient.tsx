@@ -96,30 +96,38 @@ export function AttendanceManagerClient({
 
   async function handleCreateSession(e: React.FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/attendance", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: newTitle,
-        sessionType: newType,
-        sessionDate: newDate,
-        enableQr,
-        qrValidityMinutes: 45,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setMessage(data.error ?? "Failed to create session.");
-      return;
+    if (saving) return;
+    setSaving(true);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/attendance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: newTitle,
+          sessionType: newType,
+          sessionDate: newDate,
+          enableQr,
+          qrValidityMinutes: 45,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.error ?? "Failed to create session.");
+        return;
+      }
+      setSessions([data.session, ...sessions]);
+      setShowNew(false);
+      setNewTitle("");
+      if (data.qrDataUrl) {
+        setQrDataUrl(data.qrDataUrl);
+        setQrTokenInfo({ sessionId: data.session.id, token: data.qrRawToken });
+      }
+      setMessage(`Attendance session "${data.session.title}" created.`);
+      await openSession(data.session.id);
+    } finally {
+      setSaving(false);
     }
-    setSessions([data.session, ...sessions]);
-    setShowNew(false);
-    setNewTitle("");
-    if (data.qrDataUrl) {
-      setQrDataUrl(data.qrDataUrl);
-      setQrTokenInfo({ sessionId: data.session.id, token: data.qrRawToken });
-    }
-    await openSession(data.session.id);
   }
 
   function markAllExpectedPresent() {
@@ -136,33 +144,44 @@ export function AttendanceManagerClient({
   }
 
   async function saveAttendance(submit: boolean) {
-    if (!activeSession) return;
+    if (!activeSession || saving) return;
     setSaving(true);
     setMessage(null);
-    const records = Object.values(drafts);
-    const res = await fetch("/api/attendance", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessionId: activeSession.id,
-        submit,
-        records,
-      }),
-    });
-    const data = await res.json();
-    setSaving(false);
-    if (!res.ok) {
-      setMessage(data.error ?? "Failed to save attendance.");
-      return;
+    try {
+      const records = Object.values(drafts);
+      const res = await fetch("/api/attendance", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: activeSession.id,
+          submit,
+          records,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.error ?? "Failed to save attendance.");
+        return;
+      }
+      setMessage(
+        submit
+          ? `Attendance submitted and recorded for "${activeSession.title}"!`
+          : `Attendance draft saved for "${activeSession.title}".`
+      );
+      await openSession(activeSession.id);
+    } finally {
+      setSaving(false);
     }
-    setMessage(submit ? "Attendance submitted and locked." : "Attendance draft saved.");
-    await openSession(activeSession.id);
   }
 
   return (
     <div className="space-y-6">
       {message && (
-        <div className="border-l-4 border-burgundy bg-white border border-warmgrey-border p-3 text-sm">
+        <div
+          role="status"
+          aria-live="polite"
+          className="border-l-4 border-burgundy bg-white border border-warmgrey-border p-3 text-sm font-medium text-charcoal"
+        >
           {message}
         </div>
       )}
@@ -378,18 +397,18 @@ export function AttendanceManagerClient({
                   type="button"
                   disabled={saving}
                   onClick={() => saveAttendance(false)}
-                  className="border border-burgundy text-burgundy px-4 py-2 text-xs font-semibold uppercase"
+                  className="border border-burgundy text-burgundy px-4 py-2 text-xs font-semibold uppercase disabled:opacity-50"
                 >
-                  Save Draft
+                  {saving ? "Saving..." : "Save Draft"}
                 </button>
                 {canApprove && (
                   <button
                     type="button"
                     disabled={saving}
                     onClick={() => saveAttendance(true)}
-                    className="bg-burgundy text-white px-4 py-2 text-xs font-semibold uppercase"
+                    className="bg-burgundy text-white px-4 py-2 text-xs font-semibold uppercase disabled:opacity-50"
                   >
-                    Submit Attendance
+                    {saving ? "Submitting..." : "Submit Attendance"}
                   </button>
                 )}
               </div>

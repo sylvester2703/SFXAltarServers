@@ -87,6 +87,17 @@ h1, h2, h3, h4, .font-editorial {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled),
+  a[class*="bg-burgundy"],
+  a[class*="border-burgundy"] {
+    transition: transform 120ms ease, background-color 150ms ease, color 150ms ease;
+  }
+  button:not(:disabled):active {
+    transform: scale(0.985);
+  }
+}
+
 @media print {
   body {
     background: #FFFFFF;
