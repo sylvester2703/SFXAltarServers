@@ -66,71 +66,115 @@ export async function POST(req: Request) {
         .toLowerCase()
         .replace(/[^a-z0-9]/g, "")
         .slice(0, 30) || "server";
-    const baseLocal = `${cleanPart(parsed.data.firstName)}_${cleanPart(parsed.data.surname)}`;
-    let serverEmail = `${baseLocal}@sfxaltarservers.com`;
 
-    // Ensure uniqueness if another server has the same name
-    let suffix = 2;
-    while (true) {
-      const [existingUser] = await db
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.email, serverEmail))
-        .limit(1);
-      const [existingApp] = await db
-        .select({ id: registrationApplications.id })
-        .from(registrationApplications)
-        .where(eq(registrationApplications.serverEmail, serverEmail))
-        .limit(1);
-      if (!existingUser && !existingApp) break;
-      serverEmail = `${baseLocal}${suffix++}@sfxaltarservers.com`;
-    }
-
-    const childFullName = `${parsed.data.firstName} ${parsed.data.surname}`.trim();
-    const referenceCode = `SFX-${new Date().getFullYear()}-${crypto
-      .randomBytes(3)
-      .toString("hex")
-      .toUpperCase()}`;
+    const childrenList =
+      parsed.data.children && parsed.data.children.length > 0
+        ? parsed.data.children
+        : [
+            {
+              firstName: parsed.data.firstName!,
+              surname: parsed.data.surname!,
+              dateOfBirth: parsed.data.dateOfBirth!,
+              sacramentStatus: parsed.data.sacramentStatus,
+            },
+          ];
 
     const fatherEmail = parsed.data.fatherEmail?.trim().toLowerCase() || null;
     const motherEmail = parsed.data.motherEmail?.trim().toLowerCase() || null;
     const primaryParentEmail = fatherEmail || motherEmail || "";
 
-    const [created] = await db
-      .insert(registrationApplications)
-      .values({
-        referenceCode,
-        childFullName,
-        dateOfBirth: parsed.data.dateOfBirth,
-        serverEmail,
-        parentFullName: parsed.data.parentFullName,
-        parentPhone: parsed.data.parentPhone,
-        parentEmail: primaryParentEmail,
-        fatherEmail,
-        motherEmail,
-        address: parsed.data.address ?? null,
-        sacramentStatus: parsed.data.sacramentStatus ?? null,
-        guardianConsentGiven: parsed.data.guardianConsentGiven,
-        photoConsentGiven: parsed.data.photoConsentGiven,
-        consentSignedBy: parsed.data.consentSignedBy,
-        status: "pending",
-      })
-      .returning();
+    const batchTakenEmails = new Set<string>();
+    const batchUsedRefs = new Set<string>();
+    const createdApplications: Array<{
+      id: string;
+      referenceCode: string;
+      childFullName: string;
+      serverEmail: string;
+    }> = [];
 
-    await logAuditEvent({
-      action: "registration.submitted",
-      entityType: "registration_application",
-      entityId: created?.id,
-      afterJson: { referenceCode },
-    });
+    for (const child of childrenList) {
+      const baseLocal = `${cleanPart(child.firstName)}_${cleanPart(child.surname)}`;
+      let serverEmail = `${baseLocal}@sfxaltarservers.com`;
+
+      // Ensure uniqueness across existing users, existing applications, and earlier siblings in this batch
+      let suffix = 2;
+      while (true) {
+        if (!batchTakenEmails.has(serverEmail)) {
+          const [existingUser] = await db
+            .select({ id: users.id })
+            .from(users)
+            .where(eq(users.email, serverEmail))
+            .limit(1);
+          const [existingApp] = await db
+            .select({ id: registrationApplications.id })
+            .from(registrationApplications)
+            .where(eq(registrationApplications.serverEmail, serverEmail))
+            .limit(1);
+          if (!existingUser && !existingApp) break;
+        }
+        serverEmail = `${baseLocal}${suffix++}@sfxaltarservers.com`;
+      }
+      batchTakenEmails.add(serverEmail);
+
+      let referenceCode = `SFX-${new Date().getFullYear()}-${crypto
+        .randomBytes(3)
+        .toString("hex")
+        .toUpperCase()}`;
+      while (batchUsedRefs.has(referenceCode)) {
+        referenceCode = `SFX-${new Date().getFullYear()}-${crypto
+          .randomBytes(3)
+          .toString("hex")
+          .toUpperCase()}`;
+      }
+      batchUsedRefs.add(referenceCode);
+
+      const childFullName = `${child.firstName} ${child.surname}`.trim();
+
+      const [created] = await db
+        .insert(registrationApplications)
+        .values({
+          referenceCode,
+          childFullName,
+          dateOfBirth: child.dateOfBirth,
+          serverEmail,
+          parentFullName: parsed.data.parentFullName,
+          parentPhone: parsed.data.parentPhone,
+          parentEmail: primaryParentEmail,
+          fatherEmail,
+          motherEmail,
+          address: parsed.data.address ?? null,
+          sacramentStatus: child.sacramentStatus ?? parsed.data.sacramentStatus ?? null,
+          guardianConsentGiven: parsed.data.guardianConsentGiven,
+          photoConsentGiven: parsed.data.photoConsentGiven,
+          consentSignedBy: parsed.data.consentSignedBy,
+          status: "pending",
+        })
+        .returning();
+
+      if (created) {
+        createdApplications.push({
+          id: created.id,
+          referenceCode,
+          childFullName,
+          serverEmail,
+        });
+        await logAuditEvent({
+          action: "registration.submitted",
+          entityType: "registration_application",
+          entityId: created.id,
+          afterJson: { referenceCode, childFullName },
+        });
+      }
+    }
 
     return NextResponse.json(
       {
-        referenceCode,
-        serverEmail,
+        referenceCode: createdApplications[0]?.referenceCode,
+        serverEmail: createdApplications[0]?.serverEmail,
+        applications: createdApplications,
         status: "pending",
         message:
-          "Application received. An animator will review your submission before portal activation.",
+          "Application(s) received. An animator will review your submission before portal activation.",
       },
       { status: 201 }
     );

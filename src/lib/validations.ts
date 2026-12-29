@@ -6,37 +6,60 @@ export const loginSchema = z.object({
   totpCode: z.string().optional(),
 });
 
+const childApplicantSchema = z.object({
+  firstName: z.string().trim().min(1, "First name is required.").max(60),
+  surname: z.string().trim().min(1, "Surname is required.").max(60),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Valid date of birth (YYYY-MM-DD) is required."),
+  sacramentStatus: z.string().trim().max(120).optional(),
+});
+
+const parentRegistrationBase = {
+  parentFullName: z.string().trim().min(2, "Parent/Guardian full name is required.").max(120),
+  parentPhone: z.string().trim().min(8, "Valid phone number is required.").max(20),
+  fatherEmail: z
+    .string()
+    .trim()
+    .email("Please enter a valid Father's email address.")
+    .optional()
+    .or(z.literal("")),
+  motherEmail: z
+    .string()
+    .trim()
+    .email("Please enter a valid Mother's email address.")
+    .optional()
+    .or(z.literal("")),
+  address: z.string().trim().max(300).optional(),
+  guardianConsentGiven: z.literal(true, {
+    errorMap: () => ({ message: "Parent/Guardian consent is mandatory." }),
+  }),
+  photoConsentGiven: z.boolean().default(false),
+  consentSignedBy: z.string().trim().min(2, "Guardian signature name is required.").max(120),
+  honeypot: z.string().max(0, "Spam check failed.").optional(),
+};
+
 export const registrationSchema = z
   .object({
-    firstName: z.string().trim().min(1, "First name is required.").max(60),
-    surname: z.string().trim().min(1, "Surname is required.").max(60),
-    dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Valid date of birth (YYYY-MM-DD) is required."),
-    parentFullName: z.string().trim().min(2, "Parent/Guardian full name is required.").max(120),
-    parentPhone: z.string().trim().min(8, "Valid phone number is required.").max(20),
-    fatherEmail: z
+    ...parentRegistrationBase,
+    firstName: z.string().trim().min(1, "First name is required.").max(60).optional(),
+    surname: z.string().trim().min(1, "Surname is required.").max(60).optional(),
+    dateOfBirth: z
       .string()
-      .trim()
-      .email("Please enter a valid Father's email address.")
-      .optional()
-      .or(z.literal("")),
-    motherEmail: z
-      .string()
-      .trim()
-      .email("Please enter a valid Mother's email address.")
-      .optional()
-      .or(z.literal("")),
-    address: z.string().trim().max(300).optional(),
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Valid date of birth (YYYY-MM-DD) is required.")
+      .optional(),
     sacramentStatus: z.string().trim().max(120).optional(),
-    guardianConsentGiven: z.literal(true, {
-      errorMap: () => ({ message: "Parent/Guardian consent is mandatory." }),
-    }),
-    photoConsentGiven: z.boolean().default(false),
-    consentSignedBy: z.string().trim().min(2, "Guardian signature name is required.").max(120),
-    honeypot: z.string().max(0, "Spam check failed.").optional(),
+    children: z.array(childApplicantSchema).min(1, "Please add at least one Altar Server.").max(10).optional(),
   })
   .refine((data) => Boolean(data.fatherEmail?.trim() || data.motherEmail?.trim()), {
     message: "Please enter at least one email address (Father's or Mother's).",
-  });
+  })
+  .refine(
+    (data) =>
+      (data.children && data.children.length > 0) ||
+      Boolean(data.firstName?.trim() && data.surname?.trim() && data.dateOfBirth?.trim()),
+    {
+      message: "Please enter First Name, Surname, and Date of Birth for the Altar Server.",
+    }
+  );
 
 export const leaveRequestSchema = z.object({
   altarServerId: z.string().uuid(),

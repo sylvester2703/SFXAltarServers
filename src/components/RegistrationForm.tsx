@@ -2,17 +2,34 @@
 
 import { useState } from "react";
 
+interface ChildApplicant {
+  firstName: string;
+  surname: string;
+  dateOfBirth: string;
+  sacramentStatus: string;
+}
+
+interface SubmittedAppSummary {
+  referenceCode: string;
+  childFullName: string;
+  serverEmail: string;
+}
+
+const emptyChild = (): ChildApplicant => ({
+  firstName: "",
+  surname: "",
+  dateOfBirth: "",
+  sacramentStatus: "First Holy Communion Received",
+});
+
 export function RegistrationForm() {
+  const [children, setChildren] = useState<ChildApplicant[]>([emptyChild()]);
   const [form, setForm] = useState({
-    firstName: "",
-    surname: "",
-    dateOfBirth: "",
     parentFullName: "",
     parentPhone: "",
     fatherEmail: "",
     motherEmail: "",
     address: "",
-    sacramentStatus: "First Holy Communion Received",
     guardianConsentGiven: false,
     photoConsentGiven: false,
     consentSignedBy: "",
@@ -20,14 +37,25 @@ export function RegistrationForm() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [refCode, setRefCode] = useState<string | null>(null);
-  const [assignedEmail, setAssignedEmail] = useState<string | null>(null);
+  const [submittedApps, setSubmittedApps] = useState<SubmittedAppSummary[] | null>(null);
 
   const cleanPart = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "") || "name";
-  const previewLoginEmail =
-    form.firstName || form.surname
-      ? `${cleanPart(form.firstName)}_${cleanPart(form.surname)}@sfxaltarservers.com`
+  const getPreviewEmail = (child: ChildApplicant) =>
+    child.firstName || child.surname
+      ? `${cleanPart(child.firstName)}_${cleanPart(child.surname)}@sfxaltarservers.com`
       : "name_surname@sfxaltarservers.com";
+
+  function updateChild(index: number, patch: Partial<ChildApplicant>) {
+    setChildren((prev) => prev.map((c, i) => (i === index ? { ...c, ...patch } : c)));
+  }
+
+  function addChild() {
+    setChildren((prev) => (prev.length < 10 ? [...prev, emptyChild()] : prev));
+  }
+
+  function removeChild(index: number) {
+    setChildren((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev));
+  }
 
   const [trackRef, setTrackRef] = useState("");
   const [trackResult, setTrackResult] = useState<{
@@ -50,14 +78,26 @@ export function RegistrationForm() {
       const res = await fetch("/api/registrations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          children,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Submission failed.");
       } else {
-        setRefCode(data.referenceCode);
-        setAssignedEmail(data.serverEmail ?? null);
+        setSubmittedApps(
+          Array.isArray(data.applications) && data.applications.length > 0
+            ? data.applications
+            : [
+                {
+                  referenceCode: data.referenceCode,
+                  childFullName: `${children[0]?.firstName ?? ""} ${children[0]?.surname ?? ""}`.trim(),
+                  serverEmail: data.serverEmail ?? "",
+                },
+              ]
+        );
       }
     } catch {
       setError("Network error while submitting application.");
@@ -86,25 +126,52 @@ export function RegistrationForm() {
           New Altar Server Application
         </h2>
 
-        {refCode ? (
-          <div className="border-l-4 border-burgundy bg-ivory p-5">
+        {submittedApps ? (
+          <div className="border-l-4 border-burgundy bg-ivory p-5 space-y-4">
             <h3 className="font-serif text-xl font-semibold text-burgundy">
-              Application Submitted Successfully
+              {submittedApps.length > 1
+                ? `${submittedApps.length} Applications Submitted Successfully`
+                : "Application Submitted Successfully"}
             </h3>
-            <p className="text-sm text-charcoal mt-2">
-              Please retain your application reference code for tracking:
+            <p className="text-sm text-charcoal">
+              Please retain your application reference code(s) for tracking:
             </p>
-            <p className="font-mono text-lg font-bold text-charcoal mt-2">{refCode}</p>
-            {assignedEmail && (
-              <p className="text-sm text-charcoal mt-3">
-                Altar Server Portal Login ID (active once approved):{" "}
-                <span className="font-mono font-semibold text-burgundy">{assignedEmail}</span>
-              </p>
-            )}
-            <p className="text-xs text-warmgrey mt-3">
-              Your application will be reviewed by our Animators. Portal access is granted
+            <div className="space-y-3">
+              {submittedApps.map((app) => (
+                <div
+                  key={app.referenceCode}
+                  className="bg-white border border-warmgrey-border p-3 text-sm space-y-1"
+                >
+                  <div className="font-semibold text-charcoal">{app.childFullName}</div>
+                  <div>
+                    Application ID:{" "}
+                    <span className="font-mono font-bold text-charcoal">{app.referenceCode}</span>
+                  </div>
+                  {app.serverEmail && (
+                    <div>
+                      Altar Server Login ID (active once approved):{" "}
+                      <span className="font-mono font-semibold text-burgundy">
+                        {app.serverEmail}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-warmgrey">
+              Your application(s) will be reviewed by our Animators. Portal access is granted
               only after verification and approval.
             </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmittedApps(null);
+                setChildren([emptyChild()]);
+              }}
+              className="border border-burgundy text-burgundy px-4 py-2 text-xs font-semibold uppercase"
+            >
+              Submit Another Application
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -125,59 +192,116 @@ export function RegistrationForm() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label htmlFor="firstName" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  First Name *
-                </label>
-                <input
-                  id="firstName"
-                  required
-                  value={form.firstName}
-                  onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
-              </div>
+            <div className="space-y-4">
+              {children.map((child, idx) => {
+                const previewEmail = getPreviewEmail(child);
+                return (
+                  <div
+                    key={idx}
+                    className="border border-warmgrey-border bg-ivory/40 p-4 space-y-4"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-burgundy">
+                        {children.length > 1
+                          ? `Altar Server #${idx + 1}`
+                          : "Altar Server Details"}
+                      </span>
+                      {children.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeChild(idx)}
+                          className="text-xs font-semibold text-warmgrey hover:text-burgundy hover:underline"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
 
-              <div>
-                <label htmlFor="surname" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Surname *
-                </label>
-                <input
-                  id="surname"
-                  required
-                  value={form.surname}
-                  onChange={(e) => setForm({ ...form, surname: e.target.value })}
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
-              </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label
+                          htmlFor={`firstName-${idx}`}
+                          className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                        >
+                          First Name *
+                        </label>
+                        <input
+                          id={`firstName-${idx}`}
+                          required
+                          value={child.firstName}
+                          onChange={(e) => updateChild(idx, { firstName: e.target.value })}
+                          className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                        />
+                      </div>
 
-              <div>
-                <label htmlFor="dateOfBirth" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Date of Birth *
-                </label>
-                <input
-                  id="dateOfBirth"
-                  type="date"
-                  required
-                  value={form.dateOfBirth}
-                  onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
-              </div>
-            </div>
+                      <div>
+                        <label
+                          htmlFor={`surname-${idx}`}
+                          className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                        >
+                          Surname *
+                        </label>
+                        <input
+                          id={`surname-${idx}`}
+                          required
+                          value={child.surname}
+                          onChange={(e) => updateChild(idx, { surname: e.target.value })}
+                          className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                        />
+                      </div>
 
-            <div className="bg-ivory border border-warmgrey-border p-4">
-              <span className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                Generated Portal Login ID
-              </span>
-              <div className="border border-warmgrey-border px-3 py-2 text-sm bg-parchment font-mono text-burgundy truncate">
-                {previewLoginEmail}
-              </div>
-              <p className="text-xs text-warmgrey mt-2">
-                Your portal login ID ({previewLoginEmail}) will become active after an Animator
-                approves this application. You can change your password after your first sign-in.
-              </p>
+                      <div>
+                        <label
+                          htmlFor={`dateOfBirth-${idx}`}
+                          className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                        >
+                          Date of Birth *
+                        </label>
+                        <input
+                          id={`dateOfBirth-${idx}`}
+                          type="date"
+                          required
+                          value={child.dateOfBirth}
+                          onChange={(e) => updateChild(idx, { dateOfBirth: e.target.value })}
+                          className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`sacramentStatus-${idx}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                      >
+                        Sacramental Preparation
+                      </label>
+                      <input
+                        id={`sacramentStatus-${idx}`}
+                        value={child.sacramentStatus}
+                        onChange={(e) => updateChild(idx, { sacramentStatus: e.target.value })}
+                        className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                      />
+                    </div>
+
+                    <div className="bg-white border border-warmgrey-border p-3">
+                      <span className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                        Generated Portal Login ID
+                      </span>
+                      <div className="border border-warmgrey-border px-3 py-1.5 text-sm bg-parchment font-mono text-burgundy truncate">
+                        {previewEmail}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={addChild}
+                className="border border-burgundy text-burgundy px-4 py-2 text-xs font-semibold uppercase hover:bg-burgundy hover:text-white transition-colors"
+              >
+                + Add Another Altar Server
+              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -243,18 +367,6 @@ export function RegistrationForm() {
                   * At least one email address (Father&apos;s or Mother&apos;s) is compulsory. If both
                   are entered, automated notifications will be sent to both.
                 </p>
-              </div>
-
-              <div className="sm:col-span-2">
-                <label htmlFor="sacramentStatus" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Sacramental Preparation
-                </label>
-                <input
-                  id="sacramentStatus"
-                  value={form.sacramentStatus}
-                  onChange={(e) => setForm({ ...form, sacramentStatus: e.target.value })}
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
               </div>
             </div>
 
