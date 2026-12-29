@@ -2,11 +2,19 @@
 
 import { useState } from "react";
 
-interface ChildApplicant {
+interface ApplicationDraft {
   firstName: string;
   surname: string;
   dateOfBirth: string;
   sacramentStatus: string;
+  parentFullName: string;
+  parentPhone: string;
+  fatherEmail: string;
+  motherEmail: string;
+  address: string;
+  guardianConsentGiven: boolean;
+  photoConsentGiven: boolean;
+  consentSignedBy: string;
 }
 
 interface SubmittedAppSummary {
@@ -15,46 +23,44 @@ interface SubmittedAppSummary {
   serverEmail: string;
 }
 
-const emptyChild = (): ChildApplicant => ({
+const emptyApplication = (): ApplicationDraft => ({
   firstName: "",
   surname: "",
   dateOfBirth: "",
   sacramentStatus: "First Holy Communion Received",
+  parentFullName: "",
+  parentPhone: "",
+  fatherEmail: "",
+  motherEmail: "",
+  address: "",
+  guardianConsentGiven: false,
+  photoConsentGiven: false,
+  consentSignedBy: "",
 });
 
 export function RegistrationForm() {
-  const [children, setChildren] = useState<ChildApplicant[]>([emptyChild()]);
-  const [form, setForm] = useState({
-    parentFullName: "",
-    parentPhone: "",
-    fatherEmail: "",
-    motherEmail: "",
-    address: "",
-    guardianConsentGiven: false,
-    photoConsentGiven: false,
-    consentSignedBy: "",
-    honeypot: "",
-  });
+  const [applications, setApplications] = useState<ApplicationDraft[]>([emptyApplication()]);
+  const [honeypot, setHoneypot] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedApps, setSubmittedApps] = useState<SubmittedAppSummary[] | null>(null);
 
   const cleanPart = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "") || "name";
-  const getPreviewEmail = (child: ChildApplicant) =>
-    child.firstName || child.surname
-      ? `${cleanPart(child.firstName)}_${cleanPart(child.surname)}@sfxaltarservers.com`
+  const getPreviewEmail = (app: ApplicationDraft) =>
+    app.firstName || app.surname
+      ? `${cleanPart(app.firstName)}_${cleanPart(app.surname)}@sfxaltarservers.com`
       : "name_surname@sfxaltarservers.com";
 
-  function updateChild(index: number, patch: Partial<ChildApplicant>) {
-    setChildren((prev) => prev.map((c, i) => (i === index ? { ...c, ...patch } : c)));
+  function updateApp(index: number, patch: Partial<ApplicationDraft>) {
+    setApplications((prev) => prev.map((a, i) => (i === index ? { ...a, ...patch } : a)));
   }
 
-  function addChild() {
-    setChildren((prev) => (prev.length < 10 ? [...prev, emptyChild()] : prev));
+  function addAnotherServer() {
+    setApplications((prev) => (prev.length < 15 ? [...prev, emptyApplication()] : prev));
   }
 
-  function removeChild(index: number) {
-    setChildren((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev));
+  function removeApp(index: number) {
+    setApplications((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev));
   }
 
   const [trackRef, setTrackRef] = useState("");
@@ -68,9 +74,16 @@ export function RegistrationForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!form.fatherEmail.trim() && !form.motherEmail.trim()) {
-      setError("Please enter at least one email address (Father's or Mother's).");
-      return;
+    for (let i = 0; i < applications.length; i++) {
+      const app = applications[i]!;
+      if (!app.fatherEmail.trim() && !app.motherEmail.trim()) {
+        setError(
+          applications.length > 1
+            ? `Altar Server #${i + 1}: Please enter at least one email address (Father's or Mother's).`
+            : "Please enter at least one email address (Father's or Mother's)."
+        );
+        return;
+      }
     }
     setSubmitting(true);
 
@@ -79,8 +92,8 @@ export function RegistrationForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...form,
-          children,
+          applications,
+          honeypot,
         }),
       });
       const data = await res.json();
@@ -93,7 +106,7 @@ export function RegistrationForm() {
             : [
                 {
                   referenceCode: data.referenceCode,
-                  childFullName: `${children[0]?.firstName ?? ""} ${children[0]?.surname ?? ""}`.trim(),
+                  childFullName: `${applications[0]?.firstName ?? ""} ${applications[0]?.surname ?? ""}`.trim(),
                   serverEmail: data.serverEmail ?? "",
                 },
               ]
@@ -166,7 +179,7 @@ export function RegistrationForm() {
               type="button"
               onClick={() => {
                 setSubmittedApps(null);
-                setChildren([emptyChild()]);
+                setApplications([emptyApplication()]);
               }}
               className="border border-burgundy text-burgundy px-4 py-2 text-xs font-semibold uppercase"
             >
@@ -174,14 +187,14 @@ export function RegistrationForm() {
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-6">
             {/* Honeypot */}
             <input
               type="text"
               tabIndex={-1}
               autoComplete="off"
-              value={form.honeypot}
-              onChange={(e) => setForm({ ...form, honeypot: e.target.value })}
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
               className="hidden"
               aria-hidden="true"
             />
@@ -192,83 +205,170 @@ export function RegistrationForm() {
               </div>
             )}
 
-            <div className="space-y-4">
-              {children.map((child, idx) => {
-                const previewEmail = getPreviewEmail(child);
-                return (
-                  <div
-                    key={idx}
-                    className="border border-warmgrey-border bg-ivory/40 p-4 space-y-4"
-                  >
-                    <div className="flex items-center justify-between">
+            {applications.map((app, idx) => {
+              const previewLoginEmail = getPreviewEmail(app);
+              return (
+                <div
+                  key={idx}
+                  className="border border-warmgrey-border bg-ivory/30 p-4 sm:p-5 space-y-4"
+                >
+                  {applications.length > 1 && (
+                    <div className="flex items-center justify-between border-b border-warmgrey-border pb-2">
                       <span className="text-xs font-semibold uppercase tracking-wider text-burgundy">
-                        {children.length > 1
-                          ? `Altar Server #${idx + 1}`
-                          : "Altar Server Details"}
+                        Altar Server Application #{idx + 1}
                       </span>
-                      {children.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => removeChild(idx)}
-                          className="text-xs font-semibold text-warmgrey hover:text-burgundy hover:underline"
-                        >
-                          Remove
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeApp(idx)}
+                        className="text-xs font-semibold text-warmgrey hover:text-burgundy hover:underline"
+                      >
+                        Remove
+                      </button>
                     </div>
+                  )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div>
-                        <label
-                          htmlFor={`firstName-${idx}`}
-                          className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
-                        >
-                          First Name *
-                        </label>
-                        <input
-                          id={`firstName-${idx}`}
-                          required
-                          value={child.firstName}
-                          onChange={(e) => updateChild(idx, { firstName: e.target.value })}
-                          className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor={`surname-${idx}`}
-                          className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
-                        >
-                          Surname *
-                        </label>
-                        <input
-                          id={`surname-${idx}`}
-                          required
-                          value={child.surname}
-                          onChange={(e) => updateChild(idx, { surname: e.target.value })}
-                          className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor={`dateOfBirth-${idx}`}
-                          className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
-                        >
-                          Date of Birth *
-                        </label>
-                        <input
-                          id={`dateOfBirth-${idx}`}
-                          type="date"
-                          required
-                          value={child.dateOfBirth}
-                          onChange={(e) => updateChild(idx, { dateOfBirth: e.target.value })}
-                          className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                        />
-                      </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label
+                        htmlFor={`firstName-${idx}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                      >
+                        First Name *
+                      </label>
+                      <input
+                        id={`firstName-${idx}`}
+                        required
+                        value={app.firstName}
+                        onChange={(e) => updateApp(idx, { firstName: e.target.value })}
+                        className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                      />
                     </div>
 
                     <div>
+                      <label
+                        htmlFor={`surname-${idx}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                      >
+                        Surname *
+                      </label>
+                      <input
+                        id={`surname-${idx}`}
+                        required
+                        value={app.surname}
+                        onChange={(e) => updateApp(idx, { surname: e.target.value })}
+                        className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`dateOfBirth-${idx}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                      >
+                        Date of Birth *
+                      </label>
+                      <input
+                        id={`dateOfBirth-${idx}`}
+                        type="date"
+                        required
+                        value={app.dateOfBirth}
+                        onChange={(e) => updateApp(idx, { dateOfBirth: e.target.value })}
+                        className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="bg-ivory border border-warmgrey-border p-4">
+                    <span className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                      Generated Portal Login ID
+                    </span>
+                    <div className="border border-warmgrey-border px-3 py-2 text-sm bg-parchment font-mono text-burgundy truncate">
+                      {previewLoginEmail}
+                    </div>
+                    <p className="text-xs text-warmgrey mt-2">
+                      Your portal login ID ({previewLoginEmail}) will become active after an Animator
+                      approves this application. You can change your password after your first sign-in.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor={`parentFullName-${idx}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                      >
+                        Parent / Guardian Full Name *
+                      </label>
+                      <input
+                        id={`parentFullName-${idx}`}
+                        required
+                        value={app.parentFullName}
+                        onChange={(e) => updateApp(idx, { parentFullName: e.target.value })}
+                        className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`parentPhone-${idx}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                      >
+                        Parent Phone Number *
+                      </label>
+                      <input
+                        id={`parentPhone-${idx}`}
+                        type="tel"
+                        required
+                        value={app.parentPhone}
+                        onChange={(e) => updateApp(idx, { parentPhone: e.target.value })}
+                        className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor={`fatherEmail-${idx}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                      >
+                        Father&apos;s Email Address
+                      </label>
+                      <input
+                        id={`fatherEmail-${idx}`}
+                        type="email"
+                        value={app.fatherEmail}
+                        onChange={(e) => updateApp(idx, { fatherEmail: e.target.value })}
+                        placeholder="Optional if Mother's email is provided"
+                        className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`motherEmail-${idx}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                      >
+                        Mother&apos;s Email Address
+                      </label>
+                      <input
+                        id={`motherEmail-${idx}`}
+                        type="email"
+                        value={app.motherEmail}
+                        onChange={(e) => updateApp(idx, { motherEmail: e.target.value })}
+                        placeholder="Optional if Father's email is provided"
+                        className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <p className="text-xs text-warmgrey">
+                        * At least one email address (Father&apos;s or Mother&apos;s) is compulsory. If both
+                        are entered, automated notifications will be sent to both.
+                      </p>
+                    </div>
+
+                    <div className="sm:col-span-2">
                       <label
                         htmlFor={`sacramentStatus-${idx}`}
                         className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
@@ -277,161 +377,100 @@ export function RegistrationForm() {
                       </label>
                       <input
                         id={`sacramentStatus-${idx}`}
-                        value={child.sacramentStatus}
-                        onChange={(e) => updateChild(idx, { sacramentStatus: e.target.value })}
+                        value={app.sacramentStatus}
+                        onChange={(e) => updateApp(idx, { sacramentStatus: e.target.value })}
                         className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
                       />
                     </div>
+                  </div>
 
-                    <div className="bg-white border border-warmgrey-border p-3">
-                      <span className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                        Generated Portal Login ID
+                  <div>
+                    <label
+                      htmlFor={`address-${idx}`}
+                      className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                    >
+                      Residential Address (Chinchwad / Parish Zone)
+                    </label>
+                    <input
+                      id={`address-${idx}`}
+                      value={app.address}
+                      onChange={(e) => updateApp(idx, { address: e.target.value })}
+                      className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                    />
+                  </div>
+
+                  <div className="border-t border-warmgrey-border pt-4 space-y-3">
+                    <label className="flex items-start gap-2.5 text-sm">
+                      <input
+                        type="checkbox"
+                        required
+                        checked={app.guardianConsentGiven}
+                        onChange={(e) =>
+                          updateApp(idx, { guardianConsentGiven: e.target.checked })
+                        }
+                        className="mt-1"
+                      />
+                      <span>
+                        I confirm that I am the parent or legal guardian of the applicant and consent to
+                        their participation in SFX ALTAR SERVERS training and Mass duties. *
                       </span>
-                      <div className="border border-warmgrey-border px-3 py-1.5 text-sm bg-parchment font-mono text-burgundy truncate">
-                        {previewEmail}
-                      </div>
+                    </label>
+
+                    <label className="flex items-start gap-2.5 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={app.photoConsentGiven}
+                        onChange={(e) => updateApp(idx, { photoConsentGiven: e.target.checked })}
+                        className="mt-1"
+                      />
+                      <span>
+                        I grant permission for parish-approved liturgical event photographs (without
+                        personal details) to appear in the parish gallery. (Optional; may be withdrawn at
+                        any time.)
+                      </span>
+                    </label>
+
+                    <div>
+                      <label
+                        htmlFor={`consentSignedBy-${idx}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
+                      >
+                        Parent / Guardian Digital Signature (Full Name) *
+                      </label>
+                      <input
+                        id={`consentSignedBy-${idx}`}
+                        required
+                        value={app.consentSignedBy}
+                        onChange={(e) => updateApp(idx, { consentSignedBy: e.target.value })}
+                        className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
+                      />
                     </div>
                   </div>
-                );
-              })}
+                </div>
+              );
+            })}
 
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={addChild}
-                className="border border-burgundy text-burgundy px-4 py-2 text-xs font-semibold uppercase hover:bg-burgundy hover:text-white transition-colors"
+                onClick={addAnotherServer}
+                className="border border-burgundy text-burgundy px-5 py-2.5 text-sm font-semibold hover:bg-burgundy hover:text-white transition-colors"
               >
                 + Add Another Altar Server
               </button>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="bg-burgundy text-white px-6 py-2.5 text-sm font-semibold hover:bg-burgundy-dark disabled:opacity-50"
+              >
+                {submitting
+                  ? "Submitting Application..."
+                  : applications.length > 1
+                  ? `Submit ${applications.length} Registrations`
+                  : "Submit Registration"}
+              </button>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="parentFullName" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Parent / Guardian Full Name *
-                </label>
-                <input
-                  id="parentFullName"
-                  required
-                  value={form.parentFullName}
-                  onChange={(e) => setForm({ ...form, parentFullName: e.target.value })}
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="parentPhone" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Parent Phone Number *
-                </label>
-                <input
-                  id="parentPhone"
-                  type="tel"
-                  required
-                  value={form.parentPhone}
-                  onChange={(e) => setForm({ ...form, parentPhone: e.target.value })}
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="fatherEmail" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Father&apos;s Email Address
-                </label>
-                <input
-                  id="fatherEmail"
-                  type="email"
-                  value={form.fatherEmail}
-                  onChange={(e) => setForm({ ...form, fatherEmail: e.target.value })}
-                  placeholder="Optional if Mother's email is provided"
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="motherEmail" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Mother&apos;s Email Address
-                </label>
-                <input
-                  id="motherEmail"
-                  type="email"
-                  value={form.motherEmail}
-                  onChange={(e) => setForm({ ...form, motherEmail: e.target.value })}
-                  placeholder="Optional if Father's email is provided"
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <p className="text-xs text-warmgrey">
-                  * At least one email address (Father&apos;s or Mother&apos;s) is compulsory. If both
-                  are entered, automated notifications will be sent to both.
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="address" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                Residential Address (Chinchwad / Parish Zone)
-              </label>
-              <input
-                id="address"
-                value={form.address}
-                onChange={(e) => setForm({ ...form, address: e.target.value })}
-                className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-              />
-            </div>
-
-            <div className="border-t border-warmgrey-border pt-4 space-y-3">
-              <label className="flex items-start gap-2.5 text-sm">
-                <input
-                  type="checkbox"
-                  required
-                  checked={form.guardianConsentGiven}
-                  onChange={(e) => setForm({ ...form, guardianConsentGiven: e.target.checked })}
-                  className="mt-1"
-                />
-                <span>
-                  I confirm that I am the parent or legal guardian of the applicant and consent to
-                  their participation in SFX ALTAR SERVERS training and Mass duties. *
-                </span>
-              </label>
-
-              <label className="flex items-start gap-2.5 text-sm">
-                <input
-                  type="checkbox"
-                  checked={form.photoConsentGiven}
-                  onChange={(e) => setForm({ ...form, photoConsentGiven: e.target.checked })}
-                  className="mt-1"
-                />
-                <span>
-                  I grant permission for parish-approved liturgical event photographs (without
-                  personal details) to appear in the parish gallery. (Optional; may be withdrawn at
-                  any time.)
-                </span>
-              </label>
-
-              <div>
-                <label htmlFor="consentSignedBy" className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
-                  Parent / Guardian Digital Signature (Full Name) *
-                </label>
-                <input
-                  id="consentSignedBy"
-                  required
-                  value={form.consentSignedBy}
-                  onChange={(e) => setForm({ ...form, consentSignedBy: e.target.value })}
-                  className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="bg-burgundy text-white px-6 py-2.5 text-sm font-semibold hover:bg-burgundy-dark disabled:opacity-50"
-            >
-              {submitting ? "Submitting Application..." : "Submit Registration"}
-            </button>
           </form>
         )}
       </div>

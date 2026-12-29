@@ -67,21 +67,8 @@ export async function POST(req: Request) {
         .replace(/[^a-z0-9]/g, "")
         .slice(0, 30) || "server";
 
-    const childrenList =
-      parsed.data.children && parsed.data.children.length > 0
-        ? parsed.data.children
-        : [
-            {
-              firstName: parsed.data.firstName!,
-              surname: parsed.data.surname!,
-              dateOfBirth: parsed.data.dateOfBirth!,
-              sacramentStatus: parsed.data.sacramentStatus,
-            },
-          ];
-
-    const fatherEmail = parsed.data.fatherEmail?.trim().toLowerCase() || null;
-    const motherEmail = parsed.data.motherEmail?.trim().toLowerCase() || null;
-    const primaryParentEmail = fatherEmail || motherEmail || "";
+    const applicationsList =
+      "applications" in parsed.data ? parsed.data.applications : [parsed.data];
 
     const batchTakenEmails = new Set<string>();
     const batchUsedRefs = new Set<string>();
@@ -92,11 +79,11 @@ export async function POST(req: Request) {
       serverEmail: string;
     }> = [];
 
-    for (const child of childrenList) {
-      const baseLocal = `${cleanPart(child.firstName)}_${cleanPart(child.surname)}`;
+    for (const item of applicationsList) {
+      const baseLocal = `${cleanPart(item.firstName)}_${cleanPart(item.surname)}`;
       let serverEmail = `${baseLocal}@sfxaltarservers.com`;
 
-      // Ensure uniqueness across existing users, existing applications, and earlier siblings in this batch
+      // Ensure uniqueness across existing users, existing applications, and earlier entries in this batch
       let suffix = 2;
       while (true) {
         if (!batchTakenEmails.has(serverEmail)) {
@@ -128,25 +115,28 @@ export async function POST(req: Request) {
       }
       batchUsedRefs.add(referenceCode);
 
-      const childFullName = `${child.firstName} ${child.surname}`.trim();
+      const childFullName = `${item.firstName} ${item.surname}`.trim();
+      const fatherEmail = item.fatherEmail?.trim().toLowerCase() || null;
+      const motherEmail = item.motherEmail?.trim().toLowerCase() || null;
+      const primaryParentEmail = fatherEmail || motherEmail || "";
 
       const [created] = await db
         .insert(registrationApplications)
         .values({
           referenceCode,
           childFullName,
-          dateOfBirth: child.dateOfBirth,
+          dateOfBirth: item.dateOfBirth,
           serverEmail,
-          parentFullName: parsed.data.parentFullName,
-          parentPhone: parsed.data.parentPhone,
+          parentFullName: item.parentFullName,
+          parentPhone: item.parentPhone,
           parentEmail: primaryParentEmail,
           fatherEmail,
           motherEmail,
-          address: parsed.data.address ?? null,
-          sacramentStatus: child.sacramentStatus ?? parsed.data.sacramentStatus ?? null,
-          guardianConsentGiven: parsed.data.guardianConsentGiven,
-          photoConsentGiven: parsed.data.photoConsentGiven,
-          consentSignedBy: parsed.data.consentSignedBy,
+          address: item.address ?? null,
+          sacramentStatus: item.sacramentStatus ?? null,
+          guardianConsentGiven: item.guardianConsentGiven,
+          photoConsentGiven: item.photoConsentGiven,
+          consentSignedBy: item.consentSignedBy,
           status: "pending",
         })
         .returning();
