@@ -4,6 +4,7 @@ import { meetings, trainingModules, trainingProgress } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/rbac";
 import { FormationManagerClient } from "@/components/FormationManagerClient";
+import { LiturgicalItemsGuide } from "@/components/LiturgicalItemsGuide";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,8 @@ export default async function FormationPage() {
         canManage={hasPermission(user.roles, "training:manage")}
         myServerId={user.altarServerId}
       />
+
+      <LiturgicalItemsGuide />
     </div>
   );
 }
