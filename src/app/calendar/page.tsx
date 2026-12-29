@@ -7,6 +7,8 @@ import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { CalendarClient } from "@/components/CalendarClient";
 import { buildPageMetadata } from "@/lib/seo";
+import { getRomanCatholicSaintFeasts } from "@/lib/roman-catholic-feasts";
+import { currentYearIST } from "@/lib/timezone";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +29,7 @@ export default async function CalendarPage() {
     ? await db.select().from(events).orderBy(asc(events.startAt))
     : await db.select().from(events).where(eq(events.isPublic, true)).orderBy(asc(events.startAt));
 
-  const serialized = rows.map((r) => ({
+  const dbEvents = rows.map((r) => ({
     id: r.id,
     title: r.title,
     eventType: r.eventType,
@@ -38,6 +40,12 @@ export default async function CalendarPage() {
     isPublic: r.isPublic,
     isCancelled: r.isCancelled,
   }));
+
+  const year = currentYearIST();
+  const saintFeasts = getRomanCatholicSaintFeasts([year, year + 1]);
+  const serialized = [...dbEvents, ...saintFeasts].sort((a, b) =>
+    a.startAt.localeCompare(b.startAt)
+  );
 
   return (
     <div className="min-h-screen flex flex-col">

@@ -4,6 +4,8 @@ import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import { events } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { getRomanCatholicSaintFeasts } from "@/lib/roman-catholic-feasts";
+import { currentYearIST } from "@/lib/timezone";
 
 function toIcsDate(d: Date): string {
   return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
@@ -32,7 +34,30 @@ export async function GET() {
     "X-WR-TIMEZONE:Asia/Kolkata",
   ];
 
-  for (const ev of rows) {
+  const year = currentYearIST();
+  const saintFeasts = getRomanCatholicSaintFeasts([year, year + 1]);
+  const allEvents = [
+    ...rows.map((ev) => ({
+      id: ev.id,
+      title: ev.title,
+      venue: ev.venue,
+      description: ev.description,
+      startAt: ev.startAt,
+      endAt: ev.endAt,
+      isCancelled: ev.isCancelled,
+    })),
+    ...saintFeasts.map((sf) => ({
+      id: sf.id,
+      title: sf.title,
+      venue: sf.venue,
+      description: sf.description,
+      startAt: new Date(sf.startAt),
+      endAt: null,
+      isCancelled: false,
+    })),
+  ];
+
+  for (const ev of allEvents) {
     if (ev.isCancelled) continue;
     const start = new Date(ev.startAt);
     const end = ev.endAt ? new Date(ev.endAt) : new Date(start.getTime() + 60 * 60 * 1000);
