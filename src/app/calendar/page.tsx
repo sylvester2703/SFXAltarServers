@@ -67,9 +67,6 @@ export default async function CalendarPage() {
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-burgundy">
             Liturgical &amp; Parish Calendar
           </h1>
-          <p className="text-sm text-warmgrey mt-1">
-            Dates in DD/MM/YYYY format (Indian Standard Time), including CCBI 2027 Ordo vestment colors &amp; daily readings.
-          </p>
         </header>
 
         <CalendarClient initialEvents={serialized} />
