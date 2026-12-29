@@ -67,14 +67,14 @@ export default function LoginPage() {
           <p className="text-xs uppercase tracking-widest text-gold-dark font-semibold mb-1">
             St. Francis Xavier Church, Chinchwad
           </p>
-          <h1 className="font-serif text-3xl font-semibold text-burgundy mb-2">
+          <h1 className={`font-serif text-3xl font-semibold text-burgundy ${resetMode ? "mb-2" : "mb-6"}`}>
             {resetMode ? "Reset Password" : "SFX Altar Servers Portal Sign In"}
           </h1>
-          <p className="text-sm text-warmgrey mb-6">
-            {resetMode
-              ? "Enter your registered email address to request a password reset."
-              : "Authorized access for Animators, Parish Clergy, Altar Servers, and Parents."}
-          </p>
+          {resetMode && (
+            <p className="text-sm text-warmgrey mb-6">
+              Enter your registered email address to request a password reset.
+            </p>
+          )}
 
           {!resetMode ? (
             <form onSubmit={handleLogin} className="space-y-4">
