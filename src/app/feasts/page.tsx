@@ -4,8 +4,19 @@ import { getDb } from "@/db";
 import { feasts, massServices, websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
-import { formatDateIST, formatTime12h, todayISODateIST } from "@/lib/timezone";
+import { formatDateIST, formatTime12h } from "@/lib/timezone";
 import { buildPageMetadata } from "@/lib/seo";
+
+function cleanReferenceLabel(label: string | null | undefined): string {
+  if (!label) return "";
+  return label
+    .replace(/\(Parish schedule editable annually\)/gi, "")
+    .replace(/Configurable annually by SFX Altar Servers Animators/gi, "")
+    .replace(/Configurable annually/gi, "")
+    .replace(/\s*·\s*$/g, "")
+    .replace(/^\s*·\s*/g, "")
+    .trim();
+}
 
 export const dynamic = "force-dynamic";
 
@@ -87,23 +98,19 @@ export default async function FeastsPage({
         <div className="space-y-8">
           {visible.map((feast) => {
             const linkedServices = publishedServices.filter((s) => s.feastId === feast.id);
+            const cleanedRef = cleanReferenceLabel(feast.referenceDateLabel);
+            const parishDate = feast.celebrationDate
+              ? `Parish Date: ${formatDateIST(feast.celebrationDate)}`
+              : "";
+            const subtitle = [cleanedRef, parishDate].filter(Boolean).join(" · ");
             return (
               <article key={feast.id} className="bg-white border border-warmgrey-border p-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="font-serif text-2xl font-semibold text-burgundy">{feast.title}</h2>
-                  <span className="text-xs uppercase tracking-wider text-warmgrey">
-                    {feast.celebrationDate && feast.celebrationDate < todayISODateIST()
-                      ? "Past Celebration · "
-                      : ""}
-                    {feast.feastType} · {feast.year}
-                  </span>
                 </div>
-                <p className="text-xs text-gold-dark font-semibold mt-1">
-                  {feast.referenceDateLabel}
-                  {feast.celebrationDate
-                    ? ` · Parish Date: ${formatDateIST(feast.celebrationDate)}`
-                    : ""}
-                </p>
+                {subtitle && (
+                  <p className="text-xs text-gold-dark font-semibold mt-1">{subtitle}</p>
+                )}
                 {feast.description && (
                   <p className="text-sm text-charcoal/85 mt-3">{feast.description}</p>
                 )}

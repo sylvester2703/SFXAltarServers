@@ -351,7 +351,7 @@ export async function seedDatabase(): Promise<void> {
         slug: "velankanni",
         title: "Novena to Our Lady of Good Health (Velankanni)",
         patronName: "Our Lady of Good Health, Velankanni",
-        traditionalDateLabel: "Traditional Feast: September 8 (Parish schedule editable annually)",
+        traditionalDateLabel: "Traditional Feast: September 8",
         introduction:
           "The annual nine-day Novena in honour of Our Lady of Good Health, Velankanni, is a cherished time of prayer, Marian devotion, and dedicated service at the altar.",
         spiritualSignificance:
@@ -370,7 +370,7 @@ export async function seedDatabase(): Promise<void> {
         slug: "st-francis-xavier",
         title: "Novena to St. Francis Xavier",
         patronName: "St. Francis Xavier — Patron of Our Parish",
-        traditionalDateLabel: "Traditional Feast: December 3 (Parish schedule editable annually)",
+        traditionalDateLabel: "Traditional Feast: December 3",
         introduction:
           "Our parish celebrates the Novena and Feast of our patron, St. Francis Xavier, with nine days of liturgical preparation and community worship.",
         spiritualSignificance:
