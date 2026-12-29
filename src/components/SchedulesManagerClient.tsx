@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AlertTriangle, Check, Sparkles, Trash2 } from "lucide-react";
 import { WhatsAppGroupShareButton } from "@/components/WhatsAppGroupShareButton";
+import { formatTime12h } from "@/lib/timezone";
 
 interface ServiceItem {
   id: string;
@@ -310,7 +311,7 @@ export function SchedulesManagerClient({
                 >
                   <div className="font-medium text-charcoal">{s.title}</div>
                   <div className="text-xs text-warmgrey mt-0.5">
-                    {formatDMY(s.serviceDate)} · {s.massTime} · {s.status.toUpperCase()}
+                    {formatDMY(s.serviceDate)} · {formatTime12h(s.massTime)} · {s.status.toUpperCase()}
                   </div>
                 </button>
               </li>
@@ -331,8 +332,8 @@ export function SchedulesManagerClient({
                     {activeService.title}
                   </h2>
                   <p className="text-xs text-warmgrey mt-0.5">
-                    {formatDMY(activeService.serviceDate)} · Mass {activeService.massTime} · Report{" "}
-                    {activeService.reportingTime}
+                    {formatDMY(activeService.serviceDate)} · Mass {formatTime12h(activeService.massTime)} · Report{" "}
+                    {formatTime12h(activeService.reportingTime)}
                   </p>
                 </div>
                 {canManage && (
@@ -341,7 +342,7 @@ export function SchedulesManagerClient({
                       whatsappGroupUrl={whatsappGroupUrl}
                       parishName={parishName}
                       title={`${activeService.title} (${formatDMY(activeService.serviceDate)})`}
-                      messageBody={`Mass: ${activeService.massTime} | Report: ${activeService.reportingTime}\nAltar Servers Serving:\n${Array.from(
+                      messageBody={`Mass: ${formatTime12h(activeService.massTime)} | Report: ${formatTime12h(activeService.reportingTime)}\nAltar Servers Serving:\n${Array.from(
                         new Set(assignments.map((a) => a.serverName))
                       )
                         .map((name) => `• ${name}`)

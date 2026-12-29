@@ -25,6 +25,7 @@ import {
 import { massServiceSchema } from "@/lib/validations";
 import { logAuditEvent } from "@/lib/audit";
 import { dispatchNotification, sendDirectNoReplyEmail } from "@/lib/notifications";
+import { formatTime12h } from "@/lib/timezone";
 
 export async function GET(req: Request) {
   try {
@@ -297,7 +298,7 @@ export async function PATCH(req: Request) {
         ? `Mass Serving Schedule — ${svc.title} (${formattedDate})`
         : "New Mass Serving Schedule";
       const msgBody = svc
-        ? `${srv?.fullName ?? "Your child"} has been assigned to serve at ${svc.title} on ${formattedDate} at ${svc.massTime} (Reporting time: ${svc.reportingTime}). Please sign in to the SFX ALTAR SERVERS portal to view details.`
+        ? `${srv?.fullName ?? "Your child"} has been assigned to serve at ${svc.title} on ${formattedDate} at ${formatTime12h(svc.massTime)} (Reporting time: ${formatTime12h(svc.reportingTime)}). Please sign in to the SFX ALTAR SERVERS portal to view details.`
         : "You have been assigned to a Mass service. Please review and acknowledge in the portal.";
 
       if (srv?.userId) {
@@ -380,7 +381,7 @@ export async function PATCH(req: Request) {
 
       for (const [serverId, srv] of uniqueServers.entries()) {
         const title = `Mass Serving Schedule — ${svc.title} (${formattedDate})`;
-        const msgBody = `${srv.fullName} is assigned to serve at ${svc.title} on ${formattedDate} at ${svc.massTime} (Reporting time: ${svc.reportingTime}). Please sign in to the SFX ALTAR SERVERS portal to acknowledge.`;
+        const msgBody = `${srv.fullName} is assigned to serve at ${svc.title} on ${formattedDate} at ${formatTime12h(svc.massTime)} (Reporting time: ${formatTime12h(svc.reportingTime)}). Please sign in to the SFX ALTAR SERVERS portal to acknowledge.`;
 
         if (srv.userId) {
           await dispatchNotification({

@@ -1,3 +1,5 @@
+import { formatTime12h } from "./timezone";
+
 export type SeniorityLevel = "probation" | "junior" | "senior" | "master_of_ceremonies";
 
 const SENIORITY_RANK: Record<SeniorityLevel, number> = {
@@ -122,7 +124,7 @@ export function detectScheduleConflicts(params: {
             severity: "warning",
             code: "OVERLAPPING_MASS",
             altarServerId: a.altarServerId,
-            message: `${a.serverName} is also scheduled for "${other.serviceTitle}" at ${other.massTime}.`,
+            message: `${a.serverName} is also scheduled for "${other.serviceTitle}" at ${formatTime12h(other.massTime)}.`,
           });
         }
       }
