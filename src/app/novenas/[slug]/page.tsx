@@ -93,7 +93,7 @@ export default async function NovenaPage({
 
         <header className="border-b border-charcoal pb-4 mb-8">
           <p className="text-xs uppercase tracking-widest text-gold-dark font-semibold mb-1">
-            {novena.traditionalDateLabel}
+            {novena.traditionalDateLabel.replace(/\s*\(Parish schedule editable annually\)/gi, "")}
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-burgundy">
             {novena.title}

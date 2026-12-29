@@ -17,6 +17,7 @@ import {
 } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
+import { HomeServingSchedule } from "@/components/HomeServingSchedule";
 import { formatDateIST, formatDateTimeIST, formatTime12h, todayISODateIST } from "@/lib/timezone";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -148,7 +149,11 @@ export default async function HomePage() {
                 St. Francis Xavier&apos;s Church, Chinchwad (SFX Church Chinchwad) is a Roman Catholic
                 parish under the Diocese of Poona, located on Service Road in Kalbhor Nagar, MIDC,
                 Chinchwad, Pune.
-                {priest ? ` Parish Priest: ${priest.fullName}.` : ""}
+                {priest && (
+                  <span className="block mt-1 font-medium text-charcoal">
+                    Parish Priest: {priest.fullName}.
+                  </span>
+                )}
               </p>
               <div className="flex flex-wrap gap-4 mt-5">
                 <Link
@@ -170,14 +175,21 @@ export default async function HomePage() {
               <figure className="border border-warmgrey-border bg-ivory">
                 <img
                   src="/images/church.jpg"
-                  alt="St. Francis Xavier's Church, Kalbhor Nagar, MIDC, Chinchwad, Pune"
+                  alt="St. Francis Xavier Church Chinchwad"
                   width={1200}
                   height={900}
                   fetchPriority="high"
                   className="w-full aspect-[4/3] object-cover"
                 />
-                <figcaption className="px-4 py-2.5 text-xs text-warmgrey border-t border-warmgrey-border">
-                  St. Francis Xavier&apos;s Church, Kalbhor Nagar, MIDC, Chinchwad
+                <figcaption className="px-4 py-2.5 text-xs border-t border-warmgrey-border">
+                  <a
+                    href="https://maps.app.goo.gl/8imm1z5ZvYDC4LP99"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-burgundy font-medium hover:underline"
+                  >
+                    St. Francis Xavier Church Chinchwad
+                  </a>
                 </figcaption>
               </figure>
             </div>
@@ -218,7 +230,8 @@ export default async function HomePage() {
                   <span className="font-semibold text-charcoal">Parish Office Hours:</span> Mon 7:00–8:00 AM · Tue–Sat 9:00 AM–6:00 PM
                 </div>
                 <div className="mt-1">
-                  Holiday and feast Mass timings may vary; call the parish office ({settingsRow?.parishPhone}) to confirm.
+                  Holiday and feast Mass timings may vary; call the parish office{" "}
+                  <span className="whitespace-nowrap">({settingsRow?.parishPhone})</span> to confirm.
                 </div>
               </div>
             </dl>
@@ -238,38 +251,15 @@ export default async function HomePage() {
                 Upcoming Mass serving schedules will appear here once published by the Animators.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="editorial-table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Mass</th>
-                      <th>Altar Servers Serving</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {upcomingServices.map((svc) => {
-                      const names = serversByServiceId.get(svc.id) ?? [];
-                      return (
-                        <tr key={svc.id}>
-                          <td className="whitespace-nowrap text-sm">
-                            {formatDateIST(svc.serviceDate)}
-                          </td>
-                          <td className="text-sm">
-                            <span className="font-medium">{svc.title}</span>{" "}
-                            <span className="text-xs text-warmgrey">
-                              ({formatTime12h(svc.massTime)})
-                            </span>
-                          </td>
-                          <td className="text-sm text-charcoal">
-                            {names.length > 0 ? names.join(", ") : "To be assigned"}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <HomeServingSchedule
+                services={upcomingServices.map((svc) => ({
+                  id: svc.id,
+                  title: svc.title,
+                  dateLabel: formatDateIST(svc.serviceDate),
+                  timeLabel: formatTime12h(svc.massTime),
+                  servers: serversByServiceId.get(svc.id) ?? [],
+                }))}
+              />
             )}
           </div>
         </section>

@@ -43,15 +43,15 @@ export default async function AnimatorsPage() {
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-burgundy">
             Meet Our Animators
           </h1>
-          <p className="text-sm text-warmgrey mt-2 max-w-2xl">
-            Our animators guide, train, and accompany SFX ALTAR SERVERS at{" "}
-            {settings?.parishName ?? "St. Francis Xavier's Church, Chinchwad"}.
-          </p>
           <div className="mt-4 bg-white border border-warmgrey-border p-4 text-sm">
-            <span className="font-semibold text-burgundy">
+            <p className="font-semibold text-burgundy mb-2">
               For any discrepancies or enquiries, please contact our Animators:
-            </span>{" "}
-            Sylvester (9527561595) · Eshita (9518386013) · Ashton (9119461367)
+            </p>
+            <ul className="list-disc pl-5 space-y-1 text-charcoal">
+              <li>Sylvester: 9527561595</li>
+              <li>Eshita: 9518386013</li>
+              <li>Ashton: 9119461367</li>
+            </ul>
           </div>
         </header>
 

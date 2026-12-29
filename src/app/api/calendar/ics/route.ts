@@ -42,15 +42,21 @@ export async function GET() {
     (sf) => !ordoDateSet.has(sf.startAt.slice(0, 10))
   );
   const allEvents = [
-    ...rows.map((ev) => ({
-      id: ev.id,
-      title: ev.title,
-      venue: ev.venue,
-      description: ev.description,
-      startAt: ev.startAt,
-      endAt: ev.endAt,
-      isCancelled: ev.isCancelled,
-    })),
+    ...rows
+      .filter(
+        (ev) =>
+          ev.title !== "Sunday Holy Mass — Morning Service" &&
+          !(ev.description ?? "").includes("sample schedule — edit via portal")
+      )
+      .map((ev) => ({
+        id: ev.id,
+        title: ev.title,
+        venue: ev.venue,
+        description: ev.description,
+        startAt: ev.startAt,
+        endAt: ev.endAt,
+        isCancelled: ev.isCancelled,
+      })),
     ...ordoEvents.map((oe) => ({
       id: oe.id,
       title: oe.title,

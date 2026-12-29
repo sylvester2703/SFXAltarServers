@@ -30,17 +30,23 @@ export default async function CalendarPage() {
     ? await db.select().from(events).orderBy(asc(events.startAt))
     : await db.select().from(events).where(eq(events.isPublic, true)).orderBy(asc(events.startAt));
 
-  const dbEvents = rows.map((r) => ({
-    id: r.id,
-    title: r.title,
-    eventType: r.eventType,
-    startAt: r.startAt.toISOString(),
-    endAt: r.endAt ? r.endAt.toISOString() : null,
-    venue: r.venue,
-    description: r.description,
-    isPublic: r.isPublic,
-    isCancelled: r.isCancelled,
-  }));
+  const dbEvents = rows
+    .filter(
+      (r) =>
+        r.title !== "Sunday Holy Mass — Morning Service" &&
+        !(r.description ?? "").includes("sample schedule — edit via portal")
+    )
+    .map((r) => ({
+      id: r.id,
+      title: r.title,
+      eventType: r.eventType,
+      startAt: r.startAt.toISOString(),
+      endAt: r.endAt ? r.endAt.toISOString() : null,
+      venue: r.venue,
+      description: r.description,
+      isPublic: r.isPublic,
+      isCancelled: r.isCancelled,
+    }));
 
   const year = currentYearIST();
   const ordoEvents = getCcbiOrdoCalendarEvents();
