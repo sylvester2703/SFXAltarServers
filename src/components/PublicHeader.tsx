@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { href: "/announcements", label: "Notices" },
   { href: "/gallery", label: "Gallery" },
   { href: "/register", label: "Join SFX ALTAR SERVERS" },
+  { href: "/contact", label: "Parish Contact" },
 ];
 
 export function PublicHeader({
@@ -30,57 +31,50 @@ export function PublicHeader({
   return (
     <header className="bg-white border-b border-warmgrey-border no-print">
       {/* Main editorial navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-6">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3.5 group shrink-0">
           <img
             src="/images/logo.png"
             alt="St. Francis Xavier Church Altar Servers Logo"
-            className="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0"
+            className="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0"
           />
           <div>
-            <div className="font-serif text-2xl sm:text-3xl font-semibold text-burgundy leading-tight">
+            <div className="font-serif text-2xl sm:text-3xl xl:text-4xl font-semibold text-burgundy leading-none">
               {ministryName}
             </div>
-            <div className="text-xs sm:text-sm font-medium text-warmgrey tracking-wider uppercase">
+            <div className="text-xs sm:text-sm xl:text-base font-medium text-warmgrey tracking-wider uppercase mt-1">
               {parishName}
             </div>
           </div>
         </Link>
 
-        <div className="hidden lg:flex flex-col items-end gap-2">
-          <div className="flex items-center gap-4 text-xs">
-            <Link href="/contact" className="text-warmgrey hover:text-burgundy hover:underline">
-              Parish Contact
-            </Link>
-            <Link
-              href="/login"
-              className="bg-burgundy text-white px-3 py-1 font-semibold hover:bg-burgundy-light"
-            >
-              Member Portal
-            </Link>
-          </div>
-          <nav aria-label="Primary navigation" className="flex items-center gap-5">
-            {NAV_LINKS.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href.split("/").slice(0, 2).join("/"));
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`text-sm font-medium pb-1 transition-colors border-b-2 whitespace-nowrap ${
-                    active
-                      ? "text-burgundy border-burgundy"
-                      : "text-charcoal border-transparent hover:text-burgundy hover:border-gold"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-3 xl:gap-4 flex-wrap justify-end">
+          {NAV_LINKS.map((item) => {
+            const active =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href.split("/").slice(0, 2).join("/"));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`text-[13px] xl:text-sm font-medium pb-1 transition-colors border-b-2 whitespace-nowrap ${
+                  active
+                    ? "text-burgundy border-burgundy"
+                    : "text-charcoal border-transparent hover:text-burgundy hover:border-gold"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+          <Link
+            href="/login"
+            className="bg-burgundy text-white px-3.5 py-1.5 text-[13px] xl:text-sm font-semibold hover:bg-burgundy-light whitespace-nowrap"
+          >
+            Member Portal
+          </Link>
+        </nav>
 
         <button
           type="button"
