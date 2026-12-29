@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Calendar as CalendarIcon, Download } from "lucide-react";
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Download, FileText } from "lucide-react";
 
 export interface CalendarEventItem {
   id: string;
@@ -28,15 +28,34 @@ function getVestmentDotClass(color?: string): string {
   return "bg-warmgrey-light";
 }
 
-type ViewMode = "list" | "monthly" | "weekly" | "annual";
+function getVestmentBorderClass(color?: string): string {
+  if (!color) return "border-l-burgundy";
+  const c = color.toLowerCase();
+  if (c.includes("green")) return "border-l-emerald-700";
+  if (c.includes("red")) return "border-l-red-800";
+  if (c.includes("rose")) return "border-l-pink-700";
+  if (c.includes("purple")) return "border-l-purple-800";
+  if (c.includes("white")) return "border-l-charcoal-light";
+  return "border-l-burgundy";
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+type ViewMode = "monthly" | "list" | "weekly" | "annual";
 
 export function CalendarClient({ initialEvents }: { initialEvents: CalendarEventItem[] }) {
-  const [view, setView] = useState<ViewMode>("list");
+  const [view, setView] = useState<ViewMode>("monthly");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   });
+
+  function shiftMonth(delta: number) {
+    const [yStr, mStr] = selectedMonth.split("-");
+    const d = new Date(Number(yStr) || 2026, (Number(mStr) || 1) - 1 + delta, 1);
+    setSelectedMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
 
   const types = useMemo(
     () => Array.from(new Set(initialEvents.map((e) => e.eventType))),
@@ -83,7 +102,7 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-warmgrey-border mb-6">
         <div className="flex flex-wrap items-center gap-2">
-          {(["list", "monthly", "weekly", "annual"] as ViewMode[]).map((mode) => (
+          {(["monthly", "list", "weekly", "annual"] as ViewMode[]).map((mode) => (
             <button
               key={mode}
               type="button"
@@ -101,13 +120,33 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
 
         <div className="flex flex-wrap items-center gap-3">
           {view === "monthly" && (
-            <input
-              type="month"
-              value={selectedMonth}
-              onChange={(e) => setSelectedMonth(e.target.value)}
-              aria-label="Select month"
-              className="border border-warmgrey-border bg-white px-3 py-1.5 text-sm"
-            />
+            <div className="inline-flex items-center border border-warmgrey-border bg-white">
+              <button
+                type="button"
+                onClick={() => shiftMonth(-1)}
+                aria-label="Previous month"
+                title="Previous month"
+                className="p-1.5 hover:bg-ivory border-r border-warmgrey-border text-charcoal"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <input
+                type="month"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                aria-label="Select month"
+                className="px-2.5 py-1 text-sm bg-transparent focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => shiftMonth(1)}
+                aria-label="Next month"
+                title="Next month"
+                className="p-1.5 hover:bg-ivory border-l border-warmgrey-border text-charcoal"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           )}
 
           <select
@@ -123,6 +162,15 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
               </option>
             ))}
           </select>
+
+          <a
+            href="/docs/CCBI_Ordo_2027.pdf"
+            download="CCBI_Ordo_2027.pdf"
+            className="inline-flex items-center gap-1.5 bg-burgundy text-white px-3 py-1.5 text-xs font-semibold hover:bg-burgundy-light"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            Download Ordo 2027 (PDF)
+          </a>
 
           <a
             href="/api/calendar/ics"
@@ -161,11 +209,11 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
       </div>
 
       {view === "monthly" ? (
-        <div className="grid grid-cols-7 border-t border-l border-warmgrey-border bg-white">
-          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+        <div className="grid grid-cols-1 md:grid-cols-7 border-t border-l border-warmgrey-border bg-white">
+          {WEEKDAYS.map((d) => (
             <div
               key={d}
-              className="p-2 text-xs font-semibold uppercase tracking-wider text-warmgrey bg-ivory border-r border-b border-warmgrey-border"
+              className="hidden md:block p-2 text-xs font-semibold uppercase tracking-wider text-warmgrey bg-ivory border-r border-b border-warmgrey-border"
             >
               {d}
             </div>
@@ -174,35 +222,58 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
             const dayEvents = cell.dateStr
               ? filtered.filter((e) => e.startAt.slice(0, 10) === cell.dateStr)
               : [];
+            const weekdayName = WEEKDAYS[idx % 7];
             return (
               <div
                 key={idx}
-                className="min-h-24 p-2 border-r border-b border-warmgrey-border text-xs"
+                className={`${
+                  cell.day ? "min-h-28 p-2.5" : "hidden md:block min-h-28 p-2 bg-ivory/40"
+                } border-r border-b border-warmgrey-border text-xs`}
               >
                 {cell.day && (
                   <>
-                    <div className="font-semibold text-charcoal mb-1">{cell.day}</div>
-                    <div className="space-y-1">
+                    <div className="flex items-center justify-between font-semibold text-charcoal mb-1.5 pb-1 border-b border-warmgrey-border/60">
+                      <span>{cell.day}</span>
+                      <span className="md:hidden text-[11px] font-normal uppercase tracking-wider text-warmgrey">
+                        {weekdayName}
+                      </span>
+                    </div>
+                    <div className="space-y-2">
                       {dayEvents.map((ev) => (
                         <div
                           key={ev.id}
-                          className="bg-burgundy-muted border-l-2 border-burgundy px-1.5 py-0.5 text-[11px] text-burgundy font-medium truncate flex items-center gap-1"
-                          title={[
-                            ev.title,
-                            ev.vestmentColor ? `Vestment: ${ev.vestmentColor}` : null,
-                            ev.readings ? `Readings: ${ev.readings}` : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" | ")}
+                          className={`bg-ivory/70 border-l-2 ${getVestmentBorderClass(
+                            ev.vestmentColor
+                          )} px-2 py-1.5 space-y-1`}
                         >
+                          <div className="font-semibold text-charcoal text-[11px] leading-snug">
+                            {ev.title}
+                            {ev.isCancelled && (
+                              <span className="ml-1 text-[10px] text-burgundy">[Cancelled]</span>
+                            )}
+                          </div>
                           {ev.vestmentColor && (
-                            <span
-                              className={`w-2 h-2 rounded-full shrink-0 inline-block ${getVestmentDotClass(
-                                ev.vestmentColor
-                              )}`}
-                            />
+                            <div className="inline-flex items-center gap-1 text-[10px] font-medium text-charcoal-light">
+                              <span
+                                className={`w-2 h-2 rounded-full shrink-0 inline-block ${getVestmentDotClass(
+                                  ev.vestmentColor
+                                )}`}
+                              />
+                              <span>Vestment: {ev.vestmentColor}</span>
+                            </div>
                           )}
-                          <span className="truncate">{ev.title}</span>
+                          {ev.readings ? (
+                            <div className="text-[10px] leading-snug text-warmgrey">
+                              <span className="font-semibold text-charcoal-light">Readings:</span>{" "}
+                              {ev.readings}
+                            </div>
+                          ) : (
+                            ev.description && (
+                              <div className="text-[10px] leading-snug text-warmgrey">
+                                {ev.description}
+                              </div>
+                            )
+                          )}
                         </div>
                       ))}
                     </div>
