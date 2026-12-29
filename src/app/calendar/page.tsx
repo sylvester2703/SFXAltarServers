@@ -8,6 +8,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { CalendarClient } from "@/components/CalendarClient";
 import { buildPageMetadata } from "@/lib/seo";
 import { getRomanCatholicSaintFeasts } from "@/lib/roman-catholic-feasts";
+import { getCcbiOrdoCalendarEvents } from "@/lib/ccbi-ordo-2027";
 import { currentYearIST } from "@/lib/timezone";
 
 export const dynamic = "force-dynamic";
@@ -42,8 +43,12 @@ export default async function CalendarPage() {
   }));
 
   const year = currentYearIST();
-  const saintFeasts = getRomanCatholicSaintFeasts([year, year + 1]);
-  const serialized = [...dbEvents, ...saintFeasts].sort((a, b) =>
+  const ordoEvents = getCcbiOrdoCalendarEvents();
+  const ordoDateSet = new Set(ordoEvents.map((e) => e.startAt.slice(0, 10)));
+  const saintFeasts = getRomanCatholicSaintFeasts([year, year + 1]).filter(
+    (sf) => !ordoDateSet.has(sf.startAt.slice(0, 10))
+  );
+  const serialized = [...dbEvents, ...ordoEvents, ...saintFeasts].sort((a, b) =>
     a.startAt.localeCompare(b.startAt)
   );
 
@@ -63,7 +68,7 @@ export default async function CalendarPage() {
             Liturgical &amp; Parish Calendar
           </h1>
           <p className="text-sm text-warmgrey mt-1">
-            All times shown in Indian Standard Time (Asia/Kolkata).
+            Dates in DD/MM/YYYY format (Indian Standard Time), including CCBI 2027 Ordo vestment colors &amp; daily readings.
           </p>
         </header>
 

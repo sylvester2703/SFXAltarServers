@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { events } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getRomanCatholicSaintFeasts } from "@/lib/roman-catholic-feasts";
+import { getCcbiOrdoCalendarEvents } from "@/lib/ccbi-ordo-2027";
 import { currentYearIST } from "@/lib/timezone";
 
 function toIcsDate(d: Date): string {
@@ -35,7 +36,11 @@ export async function GET() {
   ];
 
   const year = currentYearIST();
-  const saintFeasts = getRomanCatholicSaintFeasts([year, year + 1]);
+  const ordoEvents = getCcbiOrdoCalendarEvents();
+  const ordoDateSet = new Set(ordoEvents.map((e) => e.startAt.slice(0, 10)));
+  const saintFeasts = getRomanCatholicSaintFeasts([year, year + 1]).filter(
+    (sf) => !ordoDateSet.has(sf.startAt.slice(0, 10))
+  );
   const allEvents = [
     ...rows.map((ev) => ({
       id: ev.id,
@@ -45,6 +50,15 @@ export async function GET() {
       startAt: ev.startAt,
       endAt: ev.endAt,
       isCancelled: ev.isCancelled,
+    })),
+    ...ordoEvents.map((oe) => ({
+      id: oe.id,
+      title: oe.title,
+      venue: oe.venue,
+      description: oe.description,
+      startAt: new Date(oe.startAt),
+      endAt: null,
+      isCancelled: false,
     })),
     ...saintFeasts.map((sf) => ({
       id: sf.id,

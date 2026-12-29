@@ -13,6 +13,19 @@ export interface CalendarEventItem {
   description: string | null;
   isPublic: boolean;
   isCancelled: boolean;
+  vestmentColor?: string;
+  readings?: string;
+}
+
+function getVestmentDotClass(color?: string): string {
+  if (!color) return "bg-warmgrey-light";
+  const c = color.toLowerCase();
+  if (c.includes("green")) return "bg-emerald-700";
+  if (c.includes("red")) return "bg-red-800";
+  if (c.includes("rose")) return "bg-pink-700";
+  if (c.includes("purple")) return "bg-purple-800";
+  if (c.includes("white")) return "bg-white border border-charcoal-light";
+  return "bg-warmgrey-light";
 }
 
 type ViewMode = "list" | "monthly" | "weekly" | "annual";
@@ -121,6 +134,32 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-warmgrey mb-6 pb-3 border-b border-warmgrey-border">
+        <span className="font-semibold uppercase tracking-wider text-charcoal">
+          Vestment Key:
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-700 inline-block" />
+          Green (Ordinary Time)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-white border border-charcoal-light inline-block" />
+          White (Feasts &amp; Solemnities)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-red-800 inline-block" />
+          Red (Martyrs &amp; Holy Spirit)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-purple-800 inline-block" />
+          Purple (Advent &amp; Lent)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-pink-700 inline-block" />
+          Rose (Gaudete / Laetare)
+        </span>
+      </div>
+
       {view === "monthly" ? (
         <div className="grid grid-cols-7 border-t border-l border-warmgrey-border bg-white">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
@@ -147,10 +186,23 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
                       {dayEvents.map((ev) => (
                         <div
                           key={ev.id}
-                          className="bg-burgundy-muted border-l-2 border-burgundy px-1.5 py-0.5 text-[11px] text-burgundy font-medium truncate"
-                          title={ev.title}
+                          className="bg-burgundy-muted border-l-2 border-burgundy px-1.5 py-0.5 text-[11px] text-burgundy font-medium truncate flex items-center gap-1"
+                          title={[
+                            ev.title,
+                            ev.vestmentColor ? `Vestment: ${ev.vestmentColor}` : null,
+                            ev.readings ? `Readings: ${ev.readings}` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" | ")}
                         >
-                          {ev.title}
+                          {ev.vestmentColor && (
+                            <span
+                              className={`w-2 h-2 rounded-full shrink-0 inline-block ${getVestmentDotClass(
+                                ev.vestmentColor
+                              )}`}
+                            />
+                          )}
+                          <span className="truncate">{ev.title}</span>
                         </div>
                       ))}
                     </div>
@@ -169,8 +221,9 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
         <table className="editorial-table bg-white border border-warmgrey-border">
           <thead>
             <tr>
-              <th>Date & Time (IST)</th>
-              <th>Event</th>
+              <th>Date (IST)</th>
+              <th>Event &amp; Readings</th>
+              <th>Vestment</th>
               <th>Type</th>
               <th>Venue</th>
             </tr>
@@ -193,8 +246,29 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
                       <span className="ml-2 text-xs text-burgundy font-semibold">[Cancelled]</span>
                     )}
                   </div>
-                  {ev.description && (
-                    <div className="text-xs text-warmgrey mt-0.5">{ev.description}</div>
+                  {ev.readings ? (
+                    <div className="text-xs text-warmgrey mt-0.5">
+                      <span className="font-semibold text-charcoal-light">Readings:</span>{" "}
+                      {ev.readings}
+                    </div>
+                  ) : (
+                    ev.description && (
+                      <div className="text-xs text-warmgrey mt-0.5">{ev.description}</div>
+                    )
+                  )}
+                </td>
+                <td className="whitespace-nowrap text-xs text-charcoal">
+                  {ev.vestmentColor ? (
+                    <span className="inline-flex items-center gap-1.5 font-medium">
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full inline-block ${getVestmentDotClass(
+                          ev.vestmentColor
+                        )}`}
+                      />
+                      {ev.vestmentColor}
+                    </span>
+                  ) : (
+                    <span className="text-warmgrey-light">—</span>
                   )}
                 </td>
                 <td className="capitalize text-sm">{ev.eventType}</td>
