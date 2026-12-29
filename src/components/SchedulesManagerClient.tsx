@@ -199,6 +199,35 @@ export function SchedulesManagerClient({
     }
   }
 
+  async function handleDeleteService() {
+    if (!activeService) return;
+    const confirmed = window.confirm(
+      `Delete Mass roster "${activeService.title}" (${formatDMY(activeService.serviceDate)}) and all its duty assignments?`
+    );
+    if (!confirmed) return;
+    setMessage(null);
+    const deletingId = activeService.id;
+    const deletingTitle = activeService.title;
+    const res = await fetch(`/api/schedules?id=${encodeURIComponent(deletingId)}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setMessage(data.error ?? "Failed to delete Mass roster.");
+      return;
+    }
+    const remaining = services.filter((s) => s.id !== deletingId);
+    setServices(remaining);
+    setActiveService(null);
+    setAssignments([]);
+    setConflicts([]);
+    setRecommendations([]);
+    if (remaining[0]) {
+      await openService(remaining[0].id);
+    }
+    setMessage(`Deleted Mass roster "${deletingTitle}".`);
+  }
+
   return (
     <div className="space-y-6">
       {message && (
@@ -339,6 +368,14 @@ export function SchedulesManagerClient({
                       className="bg-burgundy text-white px-3 py-1 text-xs font-semibold"
                     >
                       Publish Roster
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDeleteService}
+                      className="inline-flex items-center gap-1 border border-warmgrey-border text-warmgrey hover:text-burgundy hover:border-burgundy px-3 py-1 text-xs font-semibold"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete Roster
                     </button>
                   </div>
                 )}

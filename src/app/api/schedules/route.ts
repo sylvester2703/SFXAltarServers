@@ -465,3 +465,49 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: (err as Error).message }, { status });
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const actor = await requirePermission("schedules:manage");
+    const url = new URL(req.url);
+    let id = url.searchParams.get("id");
+    if (!id) {
+      try {
+        const body = await req.json();
+        id = body?.id;
+      } catch {
+        // Ignore empty body
+      }
+    }
+    if (!id) {
+      return NextResponse.json({ error: "Mass service ID is required." }, { status: 400 });
+    }
+
+    const db = await getDb();
+    const [existing] = await db
+      .select()
+      .from(massServices)
+      .where(eq(massServices.id, id))
+      .limit(1);
+    if (!existing) {
+      return NextResponse.json({ error: "Mass schedule not found." }, { status: 404 });
+    }
+
+    await db.delete(massServices).where(eq(massServices.id, id));
+
+    await logAuditEvent({
+      actorUserId: actor.id,
+      actorEmail: actor.email,
+      action: "schedule.service_deleted",
+      entityType: "mass_service",
+      entityId: id,
+      beforeJson: { title: existing.title, serviceDate: existing.serviceDate, massTime: existing.massTime },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    const status = (err as { status?: number }).status ?? 500;
+    return NextResponse.json({ error: (err as Error).message }, { status });
+  }
+}
