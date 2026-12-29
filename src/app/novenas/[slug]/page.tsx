@@ -7,8 +7,30 @@ import { novenaDays, novenas, websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { formatDateIST, formatTime12h } from "@/lib/timezone";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const isVelankanni = slug.includes("velankanni");
+  const title = isVelankanni
+    ? "Our Lady of Good Health (Velankanni) Novena — St. Francis Xavier Church, Chinchwad"
+    : "St. Francis Xavier Novena — St. Francis Xavier Church, Chinchwad";
+  const description = isVelankanni
+    ? "Nine-day Novena schedule, Mass timings, and prayers for Our Lady of Good Health (Velankanni) at St. Francis Xavier's Church, Chinchwad, Pune."
+    : "Nine-day Novena schedule, Mass timings, and prayers for St. Francis Xavier Feast at St. Francis Xavier's Church, Chinchwad, Pune.";
+
+  return buildPageMetadata({
+    title,
+    description,
+    path: `/novenas/${slug}`,
+  });
+}
 
 export default async function NovenaPage({
   params,

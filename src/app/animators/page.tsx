@@ -4,12 +4,16 @@ import { getDb } from "@/db";
 import { animatorProfiles, websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Meet Our Animators",
-};
+export const metadata = buildPageMetadata({
+  title: "Meet Our Animators — SFX Chinchwad Altar Servers",
+  description:
+    "Meet the Altar Servers Animators at St. Francis Xavier's Church, Chinchwad, Pune — Sylvester Gard, Eshita Mascarenhas, and Ashton John.",
+  path: "/animators",
+});
 
 export default async function AnimatorsPage() {
   await ensureDatabaseReady();

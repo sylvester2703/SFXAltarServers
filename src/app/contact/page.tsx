@@ -5,12 +5,16 @@ import { getDb } from "@/db";
 import { websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Parish Contact & Safeguarding",
-};
+export const metadata = buildPageMetadata({
+  title: "Parish Contact & Address — St. Francis Xavier Church, Chinchwad",
+  description:
+    "Address, phone number (020 2747 2862), Google Maps location, and child safeguarding policy for St. Francis Xavier's Church, Kalbhor Nagar, MIDC, Chinchwad, Pune.",
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   await ensureDatabaseReady();

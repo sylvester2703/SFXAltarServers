@@ -5,12 +5,16 @@ import { feasts, massServices, websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { formatDateIST, formatTime12h, todayISODateIST } from "@/lib/timezone";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Feasts & Solemnities",
-};
+export const metadata = buildPageMetadata({
+  title: "Feasts & Solemnities — St. Francis Xavier Church, Chinchwad",
+  description:
+    "Feast day Mass timings and liturgical celebrations at St. Francis Xavier's Church, Chinchwad, Pune — St. Francis Xavier Feast, Velankanni Feast, Christmas, and Holy Week.",
+  path: "/feasts",
+});
 
 export default async function FeastsPage({
   searchParams,

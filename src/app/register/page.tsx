@@ -5,12 +5,16 @@ import { websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { RegistrationForm } from "@/components/RegistrationForm";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "New Altar Server Registration",
-};
+export const metadata = buildPageMetadata({
+  title: "Join Altar Servers Registration — St. Francis Xavier Church, Chinchwad",
+  description:
+    "Online Altar Server registration form for St. Francis Xavier's Church, Chinchwad, Pune. Submit applications with parent/guardian consent and track approval status.",
+  path: "/register",
+});
 
 export default async function RegisterPage() {
   await ensureDatabaseReady();

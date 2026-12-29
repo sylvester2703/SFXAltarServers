@@ -4,12 +4,16 @@ import { getDb } from "@/db";
 import { contentPages, priestProfiles, websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "About SFX Altar Servers",
-};
+export const metadata = buildPageMetadata({
+  title: "About Altar Servers — St. Francis Xavier Church, Chinchwad",
+  description:
+    "Learn about the Altar Servers at St. Francis Xavier's Church, Chinchwad, Pune — mission, spiritual formation, liturgical responsibilities, and parish history.",
+  path: "/about",
+});
 
 export default async function AboutPage() {
   await ensureDatabaseReady();

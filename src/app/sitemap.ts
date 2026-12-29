@@ -1,23 +1,31 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  const routes = [
-    "",
-    "/about",
-    "/animators",
-    "/priest",
-    "/gallery",
-    "/announcements",
-    "/calendar",
-    "/novenas/velankanni",
-    "/novenas/st-francis-xavier",
-    "/feasts",
-    "/register",
-    "/contact",
+  const routes: Array<{
+    path: string;
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+    priority: number;
+  }> = [
+    { path: "", changeFrequency: "daily", priority: 1.0 },
+    { path: "/about", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/animators", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/priest", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/calendar", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/feasts", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/novenas/velankanni", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/novenas/st-francis-xavier", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/announcements", changeFrequency: "daily", priority: 0.8 },
+    { path: "/gallery", changeFrequency: "weekly", priority: 0.8 },
+    { path: "/register", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
   ];
-  return routes.map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
+
+  const now = new Date();
+  return routes.map((r) => ({
+    url: `${SITE_URL}${r.path}`,
+    lastModified: now,
+    changeFrequency: r.changeFrequency,
+    priority: r.priority,
   }));
 }

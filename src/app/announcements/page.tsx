@@ -5,12 +5,16 @@ import { announcements, websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { formatDateIST } from "@/lib/timezone";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Announcements & Notices",
-};
+export const metadata = buildPageMetadata({
+  title: "Announcements & Notices — St. Francis Xavier Church, Chinchwad",
+  description:
+    "Official Altar Servers notices, practice schedules, novena updates, and parish announcements for St. Francis Xavier's Church, Chinchwad, Pune.",
+  path: "/announcements",
+});
 
 export default async function AnnouncementsPage({
   searchParams,

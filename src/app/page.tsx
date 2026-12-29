@@ -18,6 +18,14 @@ import {
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { formatDateIST, formatDateTimeIST, formatTime12h, todayISODateIST } from "@/lib/timezone";
+import { buildPageMetadata } from "@/lib/seo";
+
+export const metadata = buildPageMetadata({
+  title: "St. Francis Xavier Church, Chinchwad — Altar Servers (SFX Chinchwad)",
+  description:
+    "Official Altar Servers platform of St. Francis Xavier's Church, Chinchwad, Pune (Diocese of Poona). View Sunday & weekday Mass timings, serving rosters, Velankanni & St. Francis Xavier novenas, feasts, and online registration.",
+  path: "/",
+});
 
 export const dynamic = "force-dynamic";
 
@@ -130,12 +138,16 @@ export default async function HomePage() {
               <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark mb-2">
                 Diocese of Poona · {parishName}
               </p>
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-burgundy leading-tight mb-4">
-                Serving at the Altar with Reverence and Humility
+              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-burgundy leading-tight mb-3">
+                St. Francis Xavier&apos;s Church, Chinchwad — Altar Servers
               </h1>
+              <p className="font-serif text-lg sm:text-xl text-charcoal/90 italic mb-3">
+                Serving at the Altar with Reverence and Humility
+              </p>
               <p className="text-base text-charcoal/85 leading-relaxed mb-4 max-w-2xl">
-                St. Francis Xavier&apos;s Church, Chinchwad is a Roman Catholic parish under the
-                Diocese of Poona, located on Service Road in Kalbhor Nagar, MIDC, Chinchwad.
+                St. Francis Xavier&apos;s Church, Chinchwad (SFX Church Chinchwad) is a Roman Catholic
+                parish under the Diocese of Poona, located on Service Road in Kalbhor Nagar, MIDC,
+                Chinchwad, Pune.
                 {priest ? ` Parish Priest: ${priest.fullName}.` : ""}
               </p>
               <div className="flex flex-wrap gap-4 mt-5">
@@ -158,7 +170,10 @@ export default async function HomePage() {
               <figure className="border border-warmgrey-border bg-ivory">
                 <img
                   src="/images/church.jpg"
-                  alt="St. Francis Xavier's Church, Chinchwad"
+                  alt="St. Francis Xavier's Church, Kalbhor Nagar, MIDC, Chinchwad, Pune"
+                  width={1200}
+                  height={900}
+                  fetchPriority="high"
                   className="w-full aspect-[4/3] object-cover"
                 />
                 <figcaption className="px-4 py-2.5 text-xs text-warmgrey border-t border-warmgrey-border">

@@ -5,12 +5,16 @@ import { galleryAlbums, galleryMedia, websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { GalleryClient } from "@/components/GalleryClient";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Photo & Video Gallery",
-};
+export const metadata = buildPageMetadata({
+  title: "Photo & Video Gallery — St. Francis Xavier Church, Chinchwad",
+  description:
+    "Parish-approved photographs of Altar Servers, feast celebrations, Velankanni & St. Francis Xavier novenas, Christmas, and Easter at St. Francis Xavier's Church, Chinchwad.",
+  path: "/gallery",
+});
 
 export default async function GalleryPage({
   searchParams,

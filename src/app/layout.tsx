@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Source_Sans_3 } from "next/font/google";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -17,22 +18,90 @@ const sourceSans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "SFX ALTAR SERVERS — St. Francis Xavier Church, Chinchwad",
+    default: "St. Francis Xavier Church, Chinchwad — Altar Servers (SFX Chinchwad)",
     template: "%s | St. Francis Xavier Church, Chinchwad",
   },
   description:
-    "Official SFX ALTAR SERVERS platform of St. Francis Xavier Church, Chinchwad. Liturgical schedules, novenas, formation, announcements, and administration.",
+    "Official Altar Servers website of St. Francis Xavier's Church, Chinchwad, Pune (Diocese of Poona). Mass timings, serving schedules, Velankanni & St. Francis Xavier novenas, feasts, and parish notices.",
+  alternates: {
+    canonical: "/",
+  },
   manifest: "/manifest.webmanifest",
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
-    title: "SFX ALTAR SERVERS — St. Francis Xavier Church, Chinchwad",
+    title: "St. Francis Xavier Church, Chinchwad — Altar Servers (SFX Chinchwad)",
     description:
-      "Serving at the altar with reverence, discipline, and faith at St. Francis Xavier Church, Chinchwad.",
+      "Official Altar Servers platform of St. Francis Xavier's Church, Chinchwad, Pune. View Mass timings, feast & novena schedules, gallery, notices, and registration.",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    locale: "en_IN",
     type: "website",
+    images: [
+      {
+        url: "/images/church.jpg",
+        width: 1200,
+        height: 900,
+        alt: "St. Francis Xavier's Church, Chinchwad, Pune",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "St. Francis Xavier Church, Chinchwad — Altar Servers",
+    description:
+      "Official Altar Servers platform of St. Francis Xavier's Church, Chinchwad, Pune.",
+    images: ["/images/church.jpg"],
   },
   verification: {
     google: "v1RdaVmUCqL55RcgsRML007XAfRYoZ1zgcooBgx29Pk",
   },
+};
+
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "St. Francis Xavier Church, Chinchwad — Altar Servers",
+      alternateName: [
+        "SFX Altar Servers",
+        "SFX Church Chinchwad",
+        "St Francis Xavier Church Chinchwad Pune",
+        "St. Francis Xavier's Church Chinchwad",
+      ],
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": ["Organization", "CatholicChurch"],
+      "@id": `${SITE_URL}/#organization`,
+      name: "St. Francis Xavier's Church, Chinchwad — Altar Servers",
+      alternateName: ["SFX Church Chinchwad", "SFX Altar Servers Chinchwad"],
+      url: SITE_URL,
+      logo: `${SITE_URL}/images/logo.png`,
+      image: `${SITE_URL}/images/church.jpg`,
+      telephone: "020 2747 2862",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Service Rd, Kalbhor Nagar, MIDC, Chinchwad",
+        addressLocality: "Pimpri-Chinchwad",
+        addressRegion: "Maharashtra",
+        postalCode: "411019",
+        addressCountry: "IN",
+      },
+      parentOrganization: {
+        "@type": "Organization",
+        name: "Diocese of Poona",
+      },
+      sameAs: ["https://maps.app.goo.gl/8imm1z5ZvYDC4LP99"],
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -42,6 +111,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${cormorant.variable} ${sourceSans.variable}`}>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-ivory text-charcoal">
         <a
           href="#main-content"

@@ -6,12 +6,16 @@ import { getCurrentUser } from "@/lib/auth";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { CalendarClient } from "@/components/CalendarClient";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Liturgical & Parish Calendar",
-};
+export const metadata = buildPageMetadata({
+  title: "Liturgical & Parish Calendar — St. Francis Xavier Church, Chinchwad",
+  description:
+    "Monthly and annual liturgical calendar for St. Francis Xavier's Church, Chinchwad — feast days, novenas, practices, and Altar Servers events.",
+  path: "/calendar",
+});
 
 export default async function CalendarPage() {
   await ensureDatabaseReady();
