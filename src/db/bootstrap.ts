@@ -14,62 +14,64 @@ export async function ensureDatabaseReady(): Promise<void> {
 
       if (pool) {
         try {
-          const check = await pool.query(
-            "SELECT 1 FROM website_settings ws JOIN animator_profiles ap ON ap.full_name = 'Sylvester Gard' WHERE ws.id = 1 AND ws.ministry_name = 'SFX ALTAR SERVERS' AND ap.photo_url = '/images/animators/sylvester-gard.jpg' LIMIT 1"
-          );
-          const roleCheck = await pool.query(
-            "SELECT 1 FROM duty_roles WHERE slug = 'sprinkler-bearer' AND is_active = true LIMIT 1"
-          );
-          const colCheck = await pool.query(
-            "SELECT 1 FROM information_schema.columns WHERE table_name = 'registration_applications' AND column_name = 'father_email' LIMIT 1"
-          );
-          const priestUserCheck = await pool.query(
-            "SELECT 1 FROM users WHERE email = 'priest@sfxchinchwad.org' AND full_name = 'Rev. Fr. Julian Misquitta' LIMIT 1"
-          );
-          const unsubTableCheck = await pool.query(
-            "SELECT 1 FROM information_schema.tables WHERE table_name = 'email_unsubscribe_requests' LIMIT 1"
-          );
-          const storedFilesCheck = await pool.query(
-            "SELECT 1 FROM information_schema.tables WHERE table_name = 'stored_files' LIMIT 1"
-          );
-          const encPassColCheck = await pool.query(
-            "SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'encrypted_password' LIMIT 1"
-          );
-          const sylvesterActiveCheck = await pool.query(
-            "SELECT 1 FROM users u JOIN user_roles ur ON ur.user_id = u.id JOIN roles r ON r.id = ur.role_id WHERE u.email = 'sylvester.gard@sfxchinchwad.org' AND u.is_active = true AND u.is_suspended = false AND r.name = 'animator' LIMIT 1"
-          );
+          const fastCheck = await pool.query(`
+            SELECT
+              EXISTS(
+                SELECT 1 FROM website_settings ws
+                JOIN animator_profiles ap ON ap.full_name = 'Sylvester Gard'
+                WHERE ws.id = 1 AND ws.ministry_name = 'SFX ALTAR SERVERS'
+                  AND ap.photo_url = '/images/animators/sylvester-gard.jpg'
+              ) AS base_ok,
+              EXISTS(SELECT 1 FROM duty_roles WHERE slug = 'sprinkler-bearer' AND is_active = true) AS role_ok,
+              EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'registration_applications' AND column_name = 'father_email') AS col_ok,
+              EXISTS(SELECT 1 FROM users WHERE email = 'priest@sfxchinchwad.org' AND full_name = 'Rev. Fr. Julian Misquitta') AS priest_ok,
+              EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'email_unsubscribe_requests') AS unsub_ok,
+              EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'stored_files') AS files_ok,
+              EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'encrypted_password') AS enc_ok,
+              EXISTS(
+                SELECT 1 FROM users u
+                JOIN user_roles ur ON ur.user_id = u.id
+                JOIN roles r ON r.id = ur.role_id
+                WHERE u.email = 'sylvester.gard@sfxchinchwad.org'
+                  AND u.is_active = true AND u.is_suspended = false AND r.name = 'animator'
+              ) AS sylvester_ok,
+              (SELECT password_hash FROM users WHERE email = 'admin@sfxchinchwad.org' LIMIT 1) AS admin_hash,
+              (SELECT encrypted_password FROM users WHERE email = 'admin@sfxchinchwad.org' LIMIT 1) AS admin_enc
+          `);
+
+          const row = fastCheck.rows[0] as
+            | {
+                base_ok: boolean;
+                role_ok: boolean;
+                col_ok: boolean;
+                priest_ok: boolean;
+                unsub_ok: boolean;
+                files_ok: boolean;
+                enc_ok: boolean;
+                sylvester_ok: boolean;
+                admin_hash?: string;
+                admin_enc?: string | null;
+              }
+            | undefined;
+
           if (
-            check.rowCount &&
-            check.rowCount > 0 &&
-            roleCheck.rowCount &&
-            roleCheck.rowCount > 0 &&
-            colCheck.rowCount &&
-            colCheck.rowCount > 0 &&
-            priestUserCheck.rowCount &&
-            priestUserCheck.rowCount > 0 &&
-            unsubTableCheck.rowCount &&
-            unsubTableCheck.rowCount > 0 &&
-            storedFilesCheck.rowCount &&
-            storedFilesCheck.rowCount > 0 &&
-            encPassColCheck.rowCount &&
-            encPassColCheck.rowCount > 0 &&
-            sylvesterActiveCheck.rowCount &&
-            sylvesterActiveCheck.rowCount > 0
+            row?.base_ok &&
+            row.role_ok &&
+            row.col_ok &&
+            row.priest_ok &&
+            row.unsub_ok &&
+            row.files_ok &&
+            row.enc_ok &&
+            row.sylvester_ok
           ) {
-            // One-time check: if admin still has old default password or missing encrypted_password, run seedDatabase() once to update
-            const adminCheck = await pool.query(
-              "SELECT password_hash, encrypted_password FROM users WHERE email = 'admin@sfxchinchwad.org' LIMIT 1"
-            );
-            const adminHash = adminCheck.rows[0]?.password_hash as string | undefined;
-            const adminEnc = adminCheck.rows[0]?.encrypted_password as string | null | undefined;
-            if (!adminHash || !adminHash.startsWith("scrypt$")) {
+            if (!row.admin_hash || !row.admin_hash.startsWith("scrypt$")) {
               return;
             }
             const { verifyPassword } = await import("@/lib/security");
             if (
-              adminEnc &&
-              !verifyPassword("ParishDev@2026!", adminHash) &&
-              !verifyPassword("SFXAltarServers@2027", adminHash)
+              row.admin_enc &&
+              !verifyPassword("ParishDev@2026!", row.admin_hash) &&
+              !verifyPassword("SFXAltarServers@2027", row.admin_hash)
             ) {
               return;
             }

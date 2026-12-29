@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import { galleryAlbums, galleryMedia, websiteSettings } from "@/db/schema";
@@ -21,18 +21,35 @@ export default async function GalleryPage({
   const db = await getDb();
   const { album } = await searchParams;
 
-  const [settings] = await db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1);
-  const albums = await db
-    .select()
-    .from(galleryAlbums)
-    .where(and(eq(galleryAlbums.isPublic, true), eq(galleryAlbums.isApproved, true)))
-    .orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt));
-
-  const mediaRows = await db
-    .select()
-    .from(galleryMedia)
-    .where(eq(galleryMedia.isApproved, true))
-    .orderBy(asc(galleryMedia.displayOrder), desc(galleryMedia.createdAt));
+  const [[settings], albums, mediaRows] = await Promise.all([
+    db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1),
+    db
+      .select({
+        id: galleryAlbums.id,
+        title: galleryAlbums.title,
+        slug: galleryAlbums.slug,
+        category: galleryAlbums.category,
+        description: galleryAlbums.description,
+        eventDate: galleryAlbums.eventDate,
+        eventYear: galleryAlbums.eventYear,
+        coverImageUrl: sql<string | null>`CASE WHEN ${galleryAlbums.coverImageUrl} LIKE 'data:%' THEN '/api/media/album-cover/' || ${galleryAlbums.id}::text ELSE ${galleryAlbums.coverImageUrl} END`,
+      })
+      .from(galleryAlbums)
+      .where(and(eq(galleryAlbums.isPublic, true), eq(galleryAlbums.isApproved, true)))
+      .orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt)),
+    db
+      .select({
+        id: galleryMedia.id,
+        albumId: galleryMedia.albumId,
+        mediaType: galleryMedia.mediaType,
+        fileUrl: sql<string>`CASE WHEN ${galleryMedia.fileUrl} LIKE 'data:%' THEN '/api/media/gallery/' || ${galleryMedia.id}::text ELSE ${galleryMedia.fileUrl} END`,
+        caption: galleryMedia.caption,
+        altText: galleryMedia.altText,
+      })
+      .from(galleryMedia)
+      .where(eq(galleryMedia.isApproved, true))
+      .orderBy(asc(galleryMedia.displayOrder), desc(galleryMedia.createdAt)),
+  ]);
 
   const serialized = albums.map((a) => ({
     id: a.id,

@@ -1,11 +1,10 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import { galleryAlbums, galleryMedia } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
 import { MAX_IMAGE_SIZE_BYTES, ALLOWED_IMAGE_MIMES, savePublicImage } from "@/lib/storage";
-import { stripImageMetadata } from "@/lib/security";
 import { logAuditEvent } from "@/lib/audit";
 
 export async function GET() {
@@ -14,8 +13,30 @@ export async function GET() {
     await requirePermission("gallery:manage");
     const db = await getDb();
     const [albums, media] = await Promise.all([
-      db.select().from(galleryAlbums).orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt)),
-      db.select().from(galleryMedia).orderBy(desc(galleryMedia.createdAt)),
+      db
+        .select({
+          id: galleryAlbums.id,
+          title: galleryAlbums.title,
+          slug: galleryAlbums.slug,
+          category: galleryAlbums.category,
+          description: galleryAlbums.description,
+          eventDate: galleryAlbums.eventDate,
+          eventYear: galleryAlbums.eventYear,
+          coverImageUrl: sql<string | null>`CASE WHEN ${galleryAlbums.coverImageUrl} LIKE 'data:%' THEN '/api/media/album-cover/' || ${galleryAlbums.id}::text ELSE ${galleryAlbums.coverImageUrl} END`,
+          isPublic: galleryAlbums.isPublic,
+          isApproved: galleryAlbums.isApproved,
+        })
+        .from(galleryAlbums)
+        .orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt)),
+      db
+        .select({
+          id: galleryMedia.id,
+          albumId: galleryMedia.albumId,
+          fileUrl: sql<string>`CASE WHEN ${galleryMedia.fileUrl} LIKE 'data:%' THEN '/api/media/gallery/' || ${galleryMedia.id}::text ELSE ${galleryMedia.fileUrl} END`,
+          caption: galleryMedia.caption,
+        })
+        .from(galleryMedia)
+        .orderBy(desc(galleryMedia.createdAt)),
     ]);
     return NextResponse.json({ albums, media });
   } catch (err) {
@@ -87,24 +108,14 @@ export async function POST(req: Request) {
       }
 
       const buf = Buffer.from(await file.arrayBuffer());
-      let fileUrl: string;
-      let exifStripped: boolean;
-
-      if (process.env.VERCEL && process.env.STORAGE_PROVIDER !== "supabase") {
-        // Persist stripped image directly in PostgreSQL so it works across all serverless Lambdas
-        const stripped = stripImageMetadata(buf, file.type);
-        exifStripped = stripped.stripped;
-        fileUrl = `data:${file.type};base64,${stripped.cleaned.toString("base64")}`;
-      } else {
-        const saved = await savePublicImage({
-          buffer: buf,
-          mimeType: file.type,
-          originalName: file.name,
-          folder: "gallery",
-        });
-        fileUrl = saved.publicUrl;
-        exifStripped = saved.exifStripped;
-      }
+      const saved = await savePublicImage({
+        buffer: buf,
+        mimeType: file.type,
+        originalName: file.name,
+        folder: "gallery",
+      });
+      const fileUrl = saved.publicUrl;
+      const exifStripped = saved.exifStripped;
 
       const [media] = await db
         .insert(galleryMedia)

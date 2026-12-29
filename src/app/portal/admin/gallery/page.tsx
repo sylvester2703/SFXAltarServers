@@ -1,4 +1,4 @@
-import { desc } from "drizzle-orm";
+import { desc, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { galleryAlbums, galleryMedia } from "@/db/schema";
 import { requirePagePermission } from "@/lib/auth";
@@ -10,8 +10,28 @@ export default async function GalleryAdminPage() {
   await requirePagePermission("gallery:manage");
   const db = await getDb();
   const [albums, media] = await Promise.all([
-    db.select().from(galleryAlbums).orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt)),
-    db.select().from(galleryMedia).orderBy(desc(galleryMedia.createdAt)),
+    db
+      .select({
+        id: galleryAlbums.id,
+        title: galleryAlbums.title,
+        category: galleryAlbums.category,
+        description: galleryAlbums.description,
+        eventDate: galleryAlbums.eventDate,
+        eventYear: galleryAlbums.eventYear,
+        isPublic: galleryAlbums.isPublic,
+        isApproved: galleryAlbums.isApproved,
+      })
+      .from(galleryAlbums)
+      .orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt)),
+    db
+      .select({
+        id: galleryMedia.id,
+        albumId: galleryMedia.albumId,
+        fileUrl: sql<string>`CASE WHEN ${galleryMedia.fileUrl} LIKE 'data:%' THEN '/api/media/gallery/' || ${galleryMedia.id}::text ELSE ${galleryMedia.fileUrl} END`,
+        caption: galleryMedia.caption,
+      })
+      .from(galleryMedia)
+      .orderBy(desc(galleryMedia.createdAt)),
   ]);
 
   return (

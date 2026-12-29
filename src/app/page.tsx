@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { getDb } from "@/db";
 import {
@@ -25,26 +25,71 @@ export default async function HomePage() {
   await ensureDatabaseReady();
   const db = await getDb();
 
-  const [settingsRow] = await db
-    .select()
-    .from(websiteSettings)
-    .where(eq(websiteSettings.id, 1))
-    .limit(1);
+  const today = todayISODateIST();
+  const startOfTodayIST = new Date(`${today}T00:00:00+05:30`);
+
+  const [
+    [settingsRow],
+    [priest],
+    publishedServices,
+    upcomingEvents,
+    publicNotices,
+    publicAnimators,
+    recentAlbums,
+    [nextFeast],
+    activeNovenas,
+  ] = await Promise.all([
+    db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1),
+    db.select().from(priestProfiles).where(eq(priestProfiles.isCurrent, true)).limit(1),
+    db
+      .select()
+      .from(massServices)
+      .where(eq(massServices.status, "published"))
+      .orderBy(asc(massServices.serviceDate), asc(massServices.massTime)),
+    db
+      .select()
+      .from(events)
+      .where(and(eq(events.isPublic, true), gte(events.startAt, startOfTodayIST)))
+      .orderBy(events.startAt)
+      .limit(5),
+    db
+      .select()
+      .from(announcements)
+      .where(eq(announcements.status, "published"))
+      .orderBy(desc(announcements.isPinned), desc(announcements.publishAt))
+      .limit(4),
+    db
+      .select()
+      .from(animatorProfiles)
+      .where(eq(animatorProfiles.isActive, true))
+      .orderBy(animatorProfiles.displayOrder)
+      .limit(3),
+    db
+      .select({
+        id: galleryAlbums.id,
+        title: galleryAlbums.title,
+        slug: galleryAlbums.slug,
+        category: galleryAlbums.category,
+        description: galleryAlbums.description,
+        eventDate: galleryAlbums.eventDate,
+        eventYear: galleryAlbums.eventYear,
+        coverImageUrl: sql<string | null>`CASE WHEN ${galleryAlbums.coverImageUrl} LIKE 'data:%' THEN '/api/media/album-cover/' || ${galleryAlbums.id}::text ELSE ${galleryAlbums.coverImageUrl} END`,
+      })
+      .from(galleryAlbums)
+      .where(eq(galleryAlbums.isPublic, true))
+      .orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt))
+      .limit(3),
+    db
+      .select()
+      .from(feasts)
+      .where(and(eq(feasts.isPublished, true), gte(feasts.celebrationDate, today)))
+      .orderBy(asc(feasts.celebrationDate))
+      .limit(1),
+    db.select().from(novenas).where(eq(novenas.isPublished, true)).limit(2),
+  ]);
+
   const parishName = settingsRow?.parishName ?? "St. Francis Xavier's Church, Chinchwad";
   const ministryName = settingsRow?.ministryName ?? "SFX ALTAR SERVERS";
-
-  const [priest] = await db
-    .select()
-    .from(priestProfiles)
-    .where(eq(priestProfiles.isCurrent, true))
-    .limit(1);
-
-  const today = todayISODateIST();
-  const publishedServices = await db
-    .select()
-    .from(massServices)
-    .where(eq(massServices.status, "published"))
-    .orderBy(asc(massServices.serviceDate), asc(massServices.massTime));
 
   const upcomingServices = publishedServices
     .filter((s) => s.serviceDate >= today)
@@ -72,48 +117,6 @@ export default async function HomePage() {
     }
     serversByServiceId.set(row.massServiceId, list);
   }
-
-  const startOfTodayIST = new Date(`${today}T00:00:00+05:30`);
-  const upcomingEvents = await db
-    .select()
-    .from(events)
-    .where(and(eq(events.isPublic, true), gte(events.startAt, startOfTodayIST)))
-    .orderBy(events.startAt)
-    .limit(5);
-
-  const publicNotices = await db
-    .select()
-    .from(announcements)
-    .where(eq(announcements.status, "published"))
-    .orderBy(desc(announcements.isPinned), desc(announcements.publishAt))
-    .limit(4);
-
-  const publicAnimators = await db
-    .select()
-    .from(animatorProfiles)
-    .where(eq(animatorProfiles.isActive, true))
-    .orderBy(animatorProfiles.displayOrder)
-    .limit(3);
-
-  const recentAlbums = await db
-    .select()
-    .from(galleryAlbums)
-    .where(eq(galleryAlbums.isPublic, true))
-    .orderBy(desc(galleryAlbums.eventYear), desc(galleryAlbums.createdAt))
-    .limit(3);
-
-  const [nextFeast] = await db
-    .select()
-    .from(feasts)
-    .where(and(eq(feasts.isPublished, true), gte(feasts.celebrationDate, today)))
-    .orderBy(asc(feasts.celebrationDate))
-    .limit(1);
-
-  const activeNovenas = await db
-    .select()
-    .from(novenas)
-    .where(eq(novenas.isPublished, true))
-    .limit(2);
 
   return (
     <div className="min-h-screen flex flex-col">
