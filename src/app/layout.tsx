@@ -30,6 +30,9 @@ export const metadata: Metadata = {
       "Serving at the altar with reverence, discipline, and faith at St. Francis Xavier Church, Chinchwad.",
     type: "website",
   },
+  verification: {
+    google: "v1RdaVmUCqL55RcgsRML007XAfRYoZ1zgcooBgx29Pk",
+  },
 };
 
 export default function RootLayout({
