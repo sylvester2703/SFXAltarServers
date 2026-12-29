@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface ApplicationDraft {
   firstName: string;
@@ -39,6 +40,7 @@ const emptyApplication = (): ApplicationDraft => ({
 });
 
 export function RegistrationForm() {
+  const router = useRouter();
   const [applications, setApplications] = useState<ApplicationDraft[]>([emptyApplication()]);
   const [honeypot, setHoneypot] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -100,7 +102,7 @@ export function RegistrationForm() {
       if (!res.ok) {
         setError(data.error ?? "Submission failed.");
       } else {
-        setSubmittedApps(
+        const apps: SubmittedAppSummary[] =
           Array.isArray(data.applications) && data.applications.length > 0
             ? data.applications
             : [
@@ -109,8 +111,14 @@ export function RegistrationForm() {
                   childFullName: `${applications[0]?.firstName ?? ""} ${applications[0]?.surname ?? ""}`.trim(),
                   serverEmail: data.serverEmail ?? "",
                 },
-              ]
-        );
+              ];
+        try {
+          sessionStorage.setItem("sfx_submitted_apps", JSON.stringify(apps));
+        } catch {
+          // Ignore storage errors
+        }
+        setSubmittedApps(apps);
+        router.push("/register/thank-you");
       }
     } catch {
       setError("Network error while submitting application.");
