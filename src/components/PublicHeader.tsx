@@ -31,10 +31,19 @@ export function PublicHeader({
   const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
+    if (pathname === "/login") {
+      setIsLoggedIn(false);
+      return;
+    }
     let cancelled = false;
     fetch("/api/auth/me", { cache: "no-store" })
-      .then((res) => {
-        if (!cancelled) setIsLoggedIn(res.ok);
+      .then(async (res) => {
+        if (!res.ok) return false;
+        const data = await res.json().catch(() => null);
+        return Boolean(data?.user?.id);
+      })
+      .then((loggedIn) => {
+        if (!cancelled) setIsLoggedIn(loggedIn);
       })
       .catch(() => {
         if (!cancelled) setIsLoggedIn(false);
