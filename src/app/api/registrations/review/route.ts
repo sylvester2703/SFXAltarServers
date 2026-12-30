@@ -303,3 +303,49 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: formatted.message }, { status: formatted.status });
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const actor = await requirePermission("registrations:review");
+    const url = new URL(req.url);
+    const id = url.searchParams.get("id")?.trim();
+    if (!id) {
+      return NextResponse.json({ error: "Application ID is required." }, { status: 400 });
+    }
+
+    const db = await getDb();
+    const [existing] = await db
+      .select({
+        id: registrationApplications.id,
+        referenceCode: registrationApplications.referenceCode,
+        childFullName: registrationApplications.childFullName,
+      })
+      .from(registrationApplications)
+      .where(eq(registrationApplications.id, id))
+      .limit(1);
+
+    if (!existing) {
+      return NextResponse.json({ error: "Application not found." }, { status: 404 });
+    }
+
+    await db.delete(registrationApplications).where(eq(registrationApplications.id, id));
+
+    await logAuditEvent({
+      actorUserId: actor.id,
+      actorEmail: actor.email,
+      action: "registration.deleted",
+      entityType: "registration_application",
+      entityId: id,
+      afterJson: {
+        referenceCode: existing.referenceCode,
+        childFullName: existing.childFullName,
+      },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    const formatted = formatApiError(err, "Unable to delete registration application.");
+    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
+  }
+}

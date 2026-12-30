@@ -80,6 +80,25 @@ export function RegistrationsReviewClient({
     }
   }
 
+  async function handleDelete(app: AppRow) {
+    if (!window.confirm(`Delete registration entry for ${app.childFullName} (${app.referenceCode})?`)) {
+      return;
+    }
+    setMessage(null);
+    setProcessingId(app.id);
+    const res = await fetch(`/api/registrations/review?id=${encodeURIComponent(app.id)}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    setProcessingId(null);
+    if (!res.ok) {
+      setMessage(data.error ?? "Failed to delete registration.");
+      return;
+    }
+    setApps((prev) => prev.filter((a) => a.id !== app.id));
+    setMessage(`Deleted registration ${app.referenceCode} (${app.childFullName}).`);
+  }
+
   return (
     <div className="space-y-6">
       {message && (
@@ -142,7 +161,7 @@ export function RegistrationsReviewClient({
                 <td className="text-xs uppercase font-semibold">{a.status}</td>
                 <td>
                   {a.status === "pending" || a.status === "under_review" ? (
-                    <div className="flex gap-3 text-xs font-semibold">
+                    <div className="flex flex-wrap gap-3 text-xs font-semibold">
                       <button
                         type="button"
                         disabled={processingId === a.id}
@@ -159,9 +178,27 @@ export function RegistrationsReviewClient({
                       >
                         Reject
                       </button>
+                      <button
+                        type="button"
+                        disabled={processingId === a.id}
+                        onClick={() => handleDelete(a)}
+                        className="text-red-800 hover:underline disabled:opacity-50"
+                      >
+                        Delete
+                      </button>
                     </div>
                   ) : (
-                    <span className="text-xs text-warmgrey">{a.reviewNotes ?? "Processed"}</span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-xs text-warmgrey">{a.reviewNotes ?? "Processed"}</span>
+                      <button
+                        type="button"
+                        disabled={processingId === a.id}
+                        onClick={() => handleDelete(a)}
+                        className="text-xs font-semibold text-red-800 hover:underline disabled:opacity-50"
+                      >
+                        {processingId === a.id ? "Deleting..." : "Delete"}
+                      </button>
+                    </div>
                   )}
                 </td>
               </tr>
