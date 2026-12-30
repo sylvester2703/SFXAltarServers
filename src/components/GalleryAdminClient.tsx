@@ -90,6 +90,42 @@ export function GalleryAdminClient({
     }
   }
 
+  async function convertToWebP(sourceFile: File): Promise<File> {
+    if (sourceFile.type === "image/webp" || !sourceFile.type.startsWith("image/")) {
+      return sourceFile;
+    }
+    try {
+      const bitmapUrl = URL.createObjectURL(sourceFile);
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = bitmapUrl;
+      });
+      URL.revokeObjectURL(bitmapUrl);
+
+      const maxDim = 1600;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const width = Math.max(1, Math.round(img.width * scale));
+      const height = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return sourceFile;
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), "image/webp", 0.84)
+      );
+      if (!blob || blob.size >= sourceFile.size) return sourceFile;
+      const baseName = sourceFile.name.replace(/\.[^.]+$/, "") || "photo";
+      return new File([blob], `${baseName}.webp`, { type: "image/webp" });
+    } catch {
+      return sourceFile;
+    }
+  }
+
   async function uploadPhoto(e: React.FormEvent) {
     e.preventDefault();
     if (!file || !uploadAlbumId) return;
@@ -99,8 +135,9 @@ export function GalleryAdminClient({
     }
     setMsg(null);
     setUploading(true);
+    const optimizedFile = await convertToWebP(file);
     const fd = new FormData();
-    fd.append("file", file);
+    fd.append("file", optimizedFile);
     fd.append("albumId", uploadAlbumId);
     if (uploadAlbumId === "__custom__") {
       fd.append("customAlbumTitle", customEventTitle.trim());
@@ -401,6 +438,8 @@ export function GalleryAdminClient({
                         <img
                           src={m.fileUrl}
                           alt={m.caption ?? alb.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full aspect-square object-cover"
                         />
                         <button

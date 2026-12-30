@@ -1,4 +1,4 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { ensureDatabaseReady } from "@/db/bootstrap";
 import { formatZodError } from "@/lib/errors";
@@ -375,6 +375,27 @@ export async function PATCH(req: Request) {
         }
       }
 
+      const serverIds = Array.from(uniqueServers.keys());
+      const allParentLinks =
+        serverIds.length > 0
+          ? await db
+              .select({
+                altarServerId: guardianLinks.altarServerId,
+                parentUserId: parentProfiles.userId,
+              })
+              .from(guardianLinks)
+              .innerJoin(parentProfiles, eq(guardianLinks.parentProfileId, parentProfiles.id))
+              .where(inArray(guardianLinks.altarServerId, serverIds))
+          : [];
+
+      const parentUserIdsByServer = new Map<string, string[]>();
+      for (const link of allParentLinks) {
+        if (!link.parentUserId) continue;
+        const list = parentUserIdsByServer.get(link.altarServerId) ?? [];
+        list.push(link.parentUserId);
+        parentUserIdsByServer.set(link.altarServerId, list);
+      }
+
       const [y, m, d] = svc.serviceDate.split("-");
       const formattedDate = d && m && y ? `${d}/${m}/${y}` : svc.serviceDate;
       let notifiedCount = 0;
@@ -409,16 +430,11 @@ export async function PATCH(req: Request) {
           notifiedCount++;
         }
 
-        const parentLinks = await db
-          .select({ parentUserId: parentProfiles.userId })
-          .from(guardianLinks)
-          .innerJoin(parentProfiles, eq(guardianLinks.parentProfileId, parentProfiles.id))
-          .where(eq(guardianLinks.altarServerId, serverId));
-
-        for (const link of parentLinks) {
-          if (link.parentUserId && link.parentUserId !== srv.userId) {
+        const linkedParentUserIds = parentUserIdsByServer.get(serverId) ?? [];
+        for (const parentUserId of linkedParentUserIds) {
+          if (parentUserId !== srv.userId) {
             await dispatchNotification({
-              userId: link.parentUserId,
+              userId: parentUserId,
               title,
               message: msgBody,
               linkUrl: "/portal/schedules",

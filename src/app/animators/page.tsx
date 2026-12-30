@@ -66,6 +66,8 @@ export default async function AnimatorsPage() {
                   <img
                     src={anim.photoUrl}
                     alt={`Portrait of ${anim.fullName}`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full aspect-[4/5] object-cover border border-warmgrey-border"
                   />
                 ) : (

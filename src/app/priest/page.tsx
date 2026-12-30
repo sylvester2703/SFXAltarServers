@@ -51,6 +51,8 @@ export default async function PriestPage() {
                   <img
                     src={priest.photoUrl}
                     alt={priest.fullName}
+                    loading="lazy"
+                    decoding="async"
                     className="w-36 aspect-[4/5] object-cover border border-warmgrey-border shrink-0"
                   />
                 ) : null}

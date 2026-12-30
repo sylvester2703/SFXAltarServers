@@ -108,6 +108,7 @@ export function GalleryClient({
                           src={m.fileUrl}
                           alt={m.altText ?? m.caption ?? activeAlbum.title}
                           loading="lazy"
+                          decoding="async"
                           className="w-full aspect-[4/3] object-cover"
                         />
                       </button>
@@ -226,6 +227,7 @@ export function GalleryClient({
                     src={alb.coverImageUrl}
                     alt={alb.title}
                     loading="lazy"
+                    decoding="async"
                     className="w-full aspect-[4/3] object-cover border-b border-warmgrey-border"
                   />
                 ) : (
