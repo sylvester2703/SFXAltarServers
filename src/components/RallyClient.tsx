@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Trash2 } from "lucide-react";
 
 interface RallyItem {
   altarServerId: string;
@@ -24,6 +24,7 @@ export function RallyClient({ initialYear }: { initialYear: number }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "coming" | "not_coming" | "pending">("all");
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Local draft state for each server form
   const [drafts, setDrafts] = useState<
@@ -101,6 +102,30 @@ export function RallyClient({ initialYear }: { initialYear: number }) {
       setError("Network error while saving rally response.");
     } finally {
       setSavingId(null);
+    }
+  }
+
+  async function handleDelete(item: RallyItem) {
+    if (!window.confirm(`Delete ${year} Rally response for ${item.fullName}?`)) return;
+    setError(null);
+    setNotice(null);
+    setDeletingId(item.altarServerId);
+    try {
+      const res = await fetch(
+        `/api/rally?altarServerId=${encodeURIComponent(item.altarServerId)}&year=${year}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to delete rally entry.");
+      } else {
+        setNotice(`Deleted ${year} Rally entry for ${item.fullName}.`);
+        await loadData(year);
+      }
+    } catch {
+      setError("Network error while deleting rally entry.");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -237,12 +262,13 @@ export function RallyClient({ initialYear }: { initialYear: number }) {
                   <th>Rally Status</th>
                   <th>Standard / Class</th>
                   <th>Notes</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredItems.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="text-center text-sm text-warmgrey py-6">
+                    <td colSpan={6} className="text-center text-sm text-warmgrey py-6">
                       No records in this filter.
                     </td>
                   </tr>
@@ -267,6 +293,21 @@ export function RallyClient({ initialYear }: { initialYear: number }) {
                       </td>
                       <td className="text-sm text-charcoal">{item.standard || "—"}</td>
                       <td className="text-xs text-warmgrey">{item.notes || "—"}</td>
+                      <td className="text-xs whitespace-nowrap">
+                        {item.attending !== null ? (
+                          <button
+                            type="button"
+                            disabled={deletingId === item.altarServerId}
+                            onClick={() => handleDelete(item)}
+                            className="inline-flex items-center gap-1 text-burgundy hover:underline font-semibold disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            {deletingId === item.altarServerId ? "Deleting..." : "Delete"}
+                          </button>
+                        ) : (
+                          <span className="text-warmgrey-light">—</span>
+                        )}
+                      </td>
                     </tr>
                   ))
                 )}

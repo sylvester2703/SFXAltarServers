@@ -195,3 +195,46 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: formatApiError(err, "Failed to save rally response.") }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    await ensureDatabaseReady();
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    if (!hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"])) {
+      return NextResponse.json(
+        { error: "Only Animators, Admin, or Parish Priest can delete rally entries." },
+        { status: 403 }
+      );
+    }
+
+    const url = new URL(req.url);
+    const altarServerId = url.searchParams.get("altarServerId")?.trim();
+    const rallyYear = Number(url.searchParams.get("year"));
+
+    if (!altarServerId || !Number.isInteger(rallyYear)) {
+      return NextResponse.json(
+        { error: "Valid altarServerId and year are required." },
+        { status: 400 }
+      );
+    }
+
+    const db = await getDb();
+    await db
+      .delete(rallyResponses)
+      .where(
+        and(
+          eq(rallyResponses.altarServerId, altarServerId),
+          eq(rallyResponses.rallyYear, rallyYear)
+        )
+      );
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    return NextResponse.json(
+      { error: formatApiError(err, "Failed to delete rally entry.") },
+      { status: 500 }
+    );
+  }
+}
