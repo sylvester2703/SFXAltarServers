@@ -155,11 +155,11 @@ export async function seedDatabase(): Promise<void> {
   const oldDevPass = "ParishDev@2026!";
   const oldAdminPass = "SFXAltarServers@2027";
 
-  const adminPass = "SfxAdmin#2026!";
-  const sylvesterPass = "Sylvester#2026!";
-  const eshitaPass = "Eshita#2026!";
-  const ashtonPass = "Ashton#2026!";
-  const priestPass = "SfxPriest#2026!";
+  const adminPass = process.env.SEED_ADMIN_PASSWORD?.trim() || "ParishDev@2026!";
+  const sylvesterPass = process.env.SEED_SYLVESTER_PASSWORD?.trim() || "ParishDev@2026!";
+  const eshitaPass = process.env.SEED_ESHITA_PASSWORD?.trim() || "ParishDev@2026!";
+  const ashtonPass = process.env.SEED_ASHTON_PASSWORD?.trim() || "ParishDev@2026!";
+  const priestPass = process.env.SEED_PRIEST_PASSWORD?.trim() || "ParishDev@2026!";
 
   const adminUserId = await ensureUser({
     email: "admin@sfxchinchwad.org",

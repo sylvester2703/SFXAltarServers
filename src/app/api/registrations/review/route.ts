@@ -85,7 +85,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, status: "rejected" });
     }
 
-    const INITIAL_DEFAULT_PASSWORD = "SFX@1234";
+    const INITIAL_DEFAULT_PASSWORD =
+      process.env.INITIAL_SERVER_PASSWORD?.trim() || "SFX@1234";
 
     // Approval workflow:
     // 1. Create Altar Server User account (with LIMITED altar_server role; common starting password SFX@1234 for both parent & child)
