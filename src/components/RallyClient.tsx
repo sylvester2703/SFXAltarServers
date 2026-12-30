@@ -34,7 +34,7 @@ export function RallyClient({ initialYear }: { initialYear: number }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/rally?year=${targetYear}`);
+      const res = await fetch(`/api/rally?year=${targetYear}`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Failed to load rally responses.");

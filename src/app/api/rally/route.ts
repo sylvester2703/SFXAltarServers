@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, notInArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ensureDatabaseReady } from "@/db/bootstrap";
@@ -13,6 +13,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasAnyRole } from "@/lib/rbac";
 import { currentYearIST } from "@/lib/timezone";
 import { formatApiError, formatZodError } from "@/lib/errors";
+
+export const dynamic = "force-dynamic";
 
 const rallySchema = z.object({
   altarServerId: z.string().uuid("Valid Altar Server ID is required."),
@@ -78,7 +80,7 @@ export async function GET(req: Request) {
         seniorityLevel: altarServerProfiles.seniorityLevel,
       })
       .from(altarServerProfiles)
-      .where(eq(altarServerProfiles.status, "active"))
+      .where(notInArray(altarServerProfiles.status, ["archived", "former"]))
       .orderBy(asc(altarServerProfiles.fullName));
   } else {
     const allowedIds = await getAllowedServerIdsForUser(user.id);
