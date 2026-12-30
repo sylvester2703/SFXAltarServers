@@ -78,12 +78,45 @@ export function RegistrationForm() {
     setError(null);
     for (let i = 0; i < applications.length; i++) {
       const app = applications[i]!;
+      const prefix = applications.length > 1 ? `Altar Server #${i + 1}: ` : "";
+      if (!app.firstName.trim()) {
+        setError(`${prefix}Please enter the Altar Server's first name.`);
+        return;
+      }
+      if (!app.surname.trim()) {
+        setError(`${prefix}Please enter the Altar Server's surname.`);
+        return;
+      }
+      if (!app.dateOfBirth.trim()) {
+        setError(`${prefix}Please enter the Date of Birth.`);
+        return;
+      }
+      if (!app.parentFullName.trim()) {
+        setError(`${prefix}Please enter the Parent / Guardian Full Name.`);
+        return;
+      }
+      if (!app.parentPhone.trim()) {
+        setError(`${prefix}Please enter the Parent Phone Number.`);
+        return;
+      }
       if (!app.fatherEmail.trim() && !app.motherEmail.trim()) {
-        setError(
-          applications.length > 1
-            ? `Altar Server #${i + 1}: Please enter at least one email address (Father's or Mother's).`
-            : "Please enter at least one email address (Father's or Mother's)."
-        );
+        setError(`${prefix}Please enter at least one email address (Father's or Mother's).`);
+        return;
+      }
+      if (!app.sacramentStatus.trim()) {
+        setError(`${prefix}Please enter Sacramental Preparation status.`);
+        return;
+      }
+      if (!app.address.trim()) {
+        setError(`${prefix}Please enter the Residential Address.`);
+        return;
+      }
+      if (!app.guardianConsentGiven) {
+        setError(`${prefix}Please confirm Parent / Guardian consent.`);
+        return;
+      }
+      if (!app.consentSignedBy.trim()) {
+        setError(`${prefix}Please enter the Parent / Guardian Digital Signature.`);
         return;
       }
     }
@@ -381,10 +414,11 @@ export function RegistrationForm() {
                         htmlFor={`sacramentStatus-${idx}`}
                         className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
                       >
-                        Sacramental Preparation
+                        Sacramental Preparation *
                       </label>
                       <input
                         id={`sacramentStatus-${idx}`}
+                        required
                         value={app.sacramentStatus}
                         onChange={(e) => updateApp(idx, { sacramentStatus: e.target.value })}
                         className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"
@@ -397,10 +431,11 @@ export function RegistrationForm() {
                       htmlFor={`address-${idx}`}
                       className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1"
                     >
-                      Residential Address (Chinchwad / Parish Zone)
+                      Residential Address (Chinchwad / Parish Zone) *
                     </label>
                     <input
                       id={`address-${idx}`}
+                      required
                       value={app.address}
                       onChange={(e) => updateApp(idx, { address: e.target.value })}
                       className="w-full border border-warmgrey-border px-3 py-2 text-sm bg-white"

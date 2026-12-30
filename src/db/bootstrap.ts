@@ -1,4 +1,4 @@
-import { getDb, getPgPool } from "./index";
+import { getDb, getPgPool, getPgliteClient } from "./index";
 import { runMigrations } from "./migrate";
 import { seedDatabase } from "./seed";
 
@@ -27,6 +27,7 @@ export async function ensureDatabaseReady(): Promise<void> {
               EXISTS(SELECT 1 FROM users WHERE email = 'priest@sfxchinchwad.org' AND full_name = 'Rev. Fr. Julian Misquitta') AS priest_ok,
               EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'email_unsubscribe_requests') AS unsub_ok,
               EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'stored_files') AS files_ok,
+              EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'rally_responses') AS rally_ok,
               EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'encrypted_password') AS enc_ok,
               EXISTS(
                 SELECT 1 FROM users u
@@ -47,6 +48,7 @@ export async function ensureDatabaseReady(): Promise<void> {
                 priest_ok: boolean;
                 unsub_ok: boolean;
                 files_ok: boolean;
+                rally_ok: boolean;
                 enc_ok: boolean;
                 sylvester_ok: boolean;
                 admin_hash?: string;
@@ -61,6 +63,7 @@ export async function ensureDatabaseReady(): Promise<void> {
             row.priest_ok &&
             row.unsub_ok &&
             row.files_ok &&
+            row.rally_ok &&
             row.enc_ok &&
             row.sylvester_ok
           ) {
@@ -112,9 +115,37 @@ export async function ensureDatabaseReady(): Promise<void> {
             "byte_length" integer NOT NULL,
             "created_at" timestamp with time zone DEFAULT now() NOT NULL
           )`,
+          `CREATE TABLE IF NOT EXISTS "rally_responses" (
+            "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+            "altar_server_id" uuid NOT NULL REFERENCES "altar_server_profiles"("id") ON DELETE CASCADE,
+            "rally_year" integer NOT NULL,
+            "attending" boolean NOT NULL,
+            "standard" text NOT NULL,
+            "notes" text,
+            "updated_by" uuid REFERENCES "users"("id") ON DELETE SET NULL,
+            "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+          )`,
+          `CREATE UNIQUE INDEX IF NOT EXISTS "rally_server_year_unique" ON "rally_responses" ("altar_server_id", "rally_year")`,
         ];
         for (const stmt of statements) {
           await pool.query(stmt);
+        }
+      } else {
+        const pglite = getPgliteClient();
+        if (pglite) {
+          await pglite.exec(`
+            CREATE TABLE IF NOT EXISTS "rally_responses" (
+              "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+              "altar_server_id" uuid NOT NULL REFERENCES "altar_server_profiles"("id") ON DELETE CASCADE,
+              "rally_year" integer NOT NULL,
+              "attending" boolean NOT NULL,
+              "standard" text NOT NULL,
+              "notes" text,
+              "updated_by" uuid REFERENCES "users"("id") ON DELETE SET NULL,
+              "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS "rally_server_year_unique" ON "rally_responses" ("altar_server_id", "rally_year");
+          `);
         }
       }
       await seedDatabase();

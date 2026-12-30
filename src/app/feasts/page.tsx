@@ -37,11 +37,208 @@ export default async function FeastsPage({
   const { year } = await searchParams;
 
   const [settings] = await db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1);
-  const allFeasts = await db
+  const dbFeasts = await db
     .select()
     .from(feasts)
     .where(eq(feasts.isPublished, true))
     .orderBy(desc(feasts.year), feasts.celebrationDate);
+
+  const curated2027Feasts = [
+    {
+      id: "curated-2027-mary-mother-of-god",
+      slug: "mary-mother-of-god-2027",
+      title: "Solemnity of Mary, the Holy Mother of God",
+      referenceDateLabel: "1 January",
+      celebrationDate: "2027-01-01",
+      year: 2027,
+      description:
+        "Solemnity honouring the Blessed Virgin Mary as Mother of God and welcoming the New Year in prayer.",
+    },
+    {
+      id: "curated-2027-epiphany",
+      slug: "epiphany-2027",
+      title: "The Epiphany of the Lord",
+      referenceDateLabel: "3 January",
+      celebrationDate: "2027-01-03",
+      year: 2027,
+      description: "Celebration of the manifestation of Christ to the nations through the Magi.",
+    },
+    {
+      id: "curated-2027-st-joseph",
+      slug: "st-joseph-2027",
+      title: "Solemnity of St. Joseph, Spouse of the Blessed Virgin Mary",
+      referenceDateLabel: "19 March",
+      celebrationDate: "2027-03-19",
+      year: 2027,
+      description: "Patronal feast honouring St. Joseph, protector of the Holy Family and the Church.",
+    },
+    {
+      id: "curated-2027-annunciation",
+      slug: "annunciation-2027",
+      title: "Solemnity of the Annunciation of the Lord",
+      referenceDateLabel: "25 March",
+      celebrationDate: "2027-03-25",
+      year: 2027,
+      description: "Marian solemnity commemorating the Angel Gabriel's message to the Blessed Virgin Mary.",
+    },
+    {
+      id: "curated-2027-our-lady-of-fatima",
+      slug: "our-lady-of-fatima-2027",
+      title: "Our Lady of Fatima",
+      referenceDateLabel: "13 May",
+      celebrationDate: "2027-05-13",
+      year: 2027,
+      description: "Marian feast commemorating the apparitions of Our Lady at Fatima and prayer for peace.",
+    },
+    {
+      id: "curated-2027-pentecost",
+      slug: "pentecost-2027",
+      title: "Pentecost Sunday",
+      referenceDateLabel: "16 May",
+      celebrationDate: "2027-05-16",
+      year: 2027,
+      description: "Solemnity celebrating the descent of the Holy Spirit upon the Apostles.",
+    },
+    {
+      id: "curated-2027-st-anthony",
+      slug: "st-anthony-of-padua-2027",
+      title: "Feast of St. Anthony of Padua",
+      referenceDateLabel: "13 June",
+      celebrationDate: "2027-06-13",
+      year: 2027,
+      description: "Feast of St. Anthony of Padua, Priest and Doctor of the Church, beloved by parishioners.",
+    },
+    {
+      id: "curated-2027-john-the-baptist",
+      slug: "nativity-john-the-baptist-2027",
+      title: "Nativity of St. John the Baptist",
+      referenceDateLabel: "24 June",
+      celebrationDate: "2027-06-24",
+      year: 2027,
+      description: "Solemnity celebrating the birth of St. John the Baptist, precursor of Christ.",
+    },
+    {
+      id: "curated-2027-peter-and-paul",
+      slug: "ss-peter-and-paul-2027",
+      title: "Solemnity of Ss. Peter and Paul, Apostles",
+      referenceDateLabel: "29 June",
+      celebrationDate: "2027-06-29",
+      year: 2027,
+      description: "Solemnity honouring the two great pillars of the Church, St. Peter and St. Paul.",
+    },
+    {
+      id: "curated-2027-st-thomas",
+      slug: "st-thomas-apostle-of-india-2027",
+      title: "Feast of St. Thomas, Apostle of India",
+      referenceDateLabel: "3 July",
+      celebrationDate: "2027-07-03",
+      year: 2027,
+      description: "Solemnity in India honouring St. Thomas the Apostle, who brought the Gospel to India.",
+    },
+    {
+      id: "curated-2027-assumption",
+      slug: "assumption-of-mary-2027",
+      title: "Solemnity of the Assumption of the Blessed Virgin Mary",
+      referenceDateLabel: "15 August",
+      celebrationDate: "2027-08-15",
+      year: 2027,
+      description: "Marian solemnity celebrating the Assumption of Mother Mary into heaven, coinciding with India's Independence Day.",
+    },
+    {
+      id: "curated-2027-queenship-of-mary",
+      slug: "queenship-of-mary-2027",
+      title: "Queenship of the Blessed Virgin Mary",
+      referenceDateLabel: "22 August",
+      celebrationDate: "2027-08-22",
+      year: 2027,
+      description: "Marian memorial honouring Mother Mary as Queen of Heaven and Earth.",
+    },
+    {
+      id: "curated-2027-nativity-of-mary-velankanni",
+      slug: "nativity-of-mary-velankanni-2027",
+      title: "Nativity of the Blessed Virgin Mary (Our Lady of Good Health, Velankanni)",
+      referenceDateLabel: "8 September",
+      celebrationDate: "2027-09-08",
+      year: 2027,
+      description: "Birthday of Mother Mary and Feast of Our Lady of Good Health, Velankanni, celebrated with a nine-day parish novena.",
+    },
+    {
+      id: "curated-2027-our-lady-of-rosary",
+      slug: "our-lady-of-the-rosary-2027",
+      title: "Our Lady of the Rosary",
+      referenceDateLabel: "7 October",
+      celebrationDate: "2027-10-07",
+      year: 2027,
+      description: "Marian feast celebrating the Holy Rosary and devotion to Mother Mary.",
+    },
+    {
+      id: "curated-2027-all-saints",
+      slug: "all-saints-2027",
+      title: "Solemnity of All Saints",
+      referenceDateLabel: "1 November",
+      celebrationDate: "2027-11-01",
+      year: 2027,
+      description: "Solemnity honouring all the saints of the Church in heaven.",
+    },
+    {
+      id: "curated-2027-all-souls",
+      slug: "all-souls-2027",
+      title: "Commemoration of All the Faithful Departed (All Souls' Day)",
+      referenceDateLabel: "2 November",
+      celebrationDate: "2027-11-02",
+      year: 2027,
+      description: "Day of prayer and Holy Masses offered for all departed souls.",
+    },
+    {
+      id: "curated-2027-christ-the-king",
+      slug: "christ-the-king-2027",
+      title: "Solemnity of Our Lord Jesus Christ, King of the Universe",
+      referenceDateLabel: "21 November",
+      celebrationDate: "2027-11-21",
+      year: 2027,
+      description: "Concluding Sunday of the liturgical year celebrating Christ the King.",
+    },
+    {
+      id: "curated-2027-st-francis-xavier",
+      slug: "st-francis-xavier-2027",
+      title: "Solemnity of St. Francis Xavier (Parish Patron Feast)",
+      referenceDateLabel: "3 December",
+      celebrationDate: "2027-12-03",
+      year: 2027,
+      description: "Annual Parish Feast of St. Francis Xavier, Patron of our Church and Co-Patron of the Missions.",
+    },
+    {
+      id: "curated-2027-immaculate-conception",
+      slug: "immaculate-conception-2027",
+      title: "Solemnity of the Immaculate Conception of the Blessed Virgin Mary",
+      referenceDateLabel: "8 December",
+      celebrationDate: "2027-12-08",
+      year: 2027,
+      description: "Marian solemnity celebrating Mother Mary preserved free from original sin.",
+    },
+    {
+      id: "curated-2027-christmas",
+      slug: "christmas-2027",
+      title: "The Nativity of the Lord (Christmas)",
+      referenceDateLabel: "25 December",
+      celebrationDate: "2027-12-25",
+      year: 2027,
+      description: "Solemnity of the Birth of Jesus Christ with Midnight Mass and Christmas Day Masses.",
+    },
+  ];
+
+  const existingKeys = new Set(
+    dbFeasts.map((f) => `${f.year}:${f.celebrationDate ?? f.title.toLowerCase()}`)
+  );
+  const allFeasts = [
+    ...dbFeasts,
+    ...curated2027Feasts.filter(
+      (cf) => !existingKeys.has(`${cf.year}:${cf.celebrationDate}`)
+    ),
+  ].sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year;
+    return (a.celebrationDate ?? "").localeCompare(b.celebrationDate ?? "");
+  });
 
   const years = Array.from(new Set(allFeasts.map((f) => f.year))).sort((a, b) => b - a);
   const selectedYear = year ? Number(year) : undefined;

@@ -60,6 +60,12 @@ const PORTAL_NAV: NavItem[] = [
     roles: ["super_admin", "animator", "parish_priest", "team_leader", "altar_server", "parent"],
   },
   {
+    href: "/portal/rally",
+    label: "Annual Rally",
+    icon: <Users className="w-4 h-4" />,
+    roles: ["super_admin", "animator", "parish_priest", "team_leader", "altar_server", "parent"],
+  },
+  {
     href: "/portal/formation",
     label: "Training & Meetings",
     icon: <BookOpen className="w-4 h-4" />,

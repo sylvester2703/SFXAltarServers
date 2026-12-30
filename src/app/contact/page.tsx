@@ -38,79 +38,124 @@ export default async function ContactPage() {
           </h1>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <section className="bg-white border border-warmgrey-border p-6">
-            <h2 className="font-serif text-2xl font-semibold text-charcoal mb-3">
-              Parish Office & Location
-            </h2>
-            <dl className="space-y-3 text-sm">
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-warmgrey font-semibold">
-                  Address
-                </dt>
-                <dd className="text-charcoal mt-0.5">{settings?.parishAddress}</dd>
+        <div className="space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <section className="bg-white border border-warmgrey-border p-6">
+              <h2 className="font-serif text-2xl font-semibold text-burgundy border-b border-warmgrey-border pb-2 mb-4">
+                Parish Office &amp; Location
+              </h2>
+              <dl className="space-y-4 text-sm">
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
+                    Church Address
+                  </dt>
+                  <dd className="text-charcoal mt-0.5 leading-relaxed">{settings?.parishAddress}</dd>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <dt className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
+                      Parish Office Phone
+                    </dt>
+                    <dd className="text-charcoal mt-0.5 whitespace-nowrap font-medium">
+                      {settings?.parishPhone}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
+                      Email
+                    </dt>
+                    <dd className="text-charcoal mt-0.5 break-all">{settings?.parishEmail}</dd>
+                  </div>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
+                    Parish Office Hours
+                  </dt>
+                  <dd className="text-charcoal mt-1 space-y-0.5">
+                    <div>Monday: 7:00 AM – 8:00 AM</div>
+                    <div>Tuesday – Saturday: 9:00 AM – 6:00 PM</div>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
+                    Amenities
+                  </dt>
+                  <dd className="text-charcoal mt-0.5">
+                    Free parking lot, wheelchair-accessible entrance and parking, and restrooms.
+                  </dd>
+                </div>
+                <div className="pt-2 flex flex-wrap gap-3">
+                  <a
+                    href="https://maps.app.goo.gl/8imm1z5ZvYDC4LP99"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-burgundy text-white px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-burgundy-light"
+                  >
+                    Open Church Location in Google Maps &rarr;
+                  </a>
+                  <a
+                    href="https://www.poonadiocese.org/parish/pune/SaintFrancisXavier.aspx"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border border-burgundy text-burgundy px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-burgundy-muted"
+                  >
+                    Diocese of Poona &rarr;
+                  </a>
+                </div>
+              </dl>
+            </section>
+
+            <section className="bg-white border border-warmgrey-border p-6">
+              <h2 className="font-serif text-2xl font-semibold text-burgundy border-b border-warmgrey-border pb-2 mb-4">
+                Mass Timings &amp; Animator Contacts
+              </h2>
+              <div className="space-y-5 text-sm">
+                <div>
+                  <h3 className="text-xs uppercase tracking-wider text-gold-dark font-semibold mb-2">
+                    Holy Mass Timings
+                  </h3>
+                  <div className="divide-y divide-warmgrey-border border border-warmgrey-border bg-ivory/50">
+                    <div className="p-2.5 flex justify-between gap-4">
+                      <span className="font-semibold text-charcoal">Sunday</span>
+                      <span className="text-charcoal text-right">
+                        7:00 AM · 8:15 AM · 9:30 AM · 6:30 PM
+                      </span>
+                    </div>
+                    <div className="p-2.5 flex justify-between gap-4">
+                      <span className="font-semibold text-charcoal">Weekdays (Mon – Fri)</span>
+                      <span className="text-charcoal text-right">7:00 AM · 6:30 PM</span>
+                    </div>
+                    <div className="p-2.5 flex justify-between gap-4">
+                      <span className="font-semibold text-charcoal">Saturday</span>
+                      <span className="text-charcoal text-right">
+                        7:00 AM · 6:30 PM (Anticipated Mass)
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-xs uppercase tracking-wider text-gold-dark font-semibold mb-2">
+                    Animator Contacts (For Discrepancies &amp; Enquiries)
+                  </h3>
+                  <ul className="divide-y divide-warmgrey-border border border-warmgrey-border bg-ivory/50">
+                    <li className="p-2.5 flex justify-between">
+                      <span className="font-medium text-charcoal">Sylvester</span>
+                      <span className="font-mono text-charcoal">9527561595</span>
+                    </li>
+                    <li className="p-2.5 flex justify-between">
+                      <span className="font-medium text-charcoal">Eshita</span>
+                      <span className="font-mono text-charcoal">9518386013</span>
+                    </li>
+                    <li className="p-2.5 flex justify-between">
+                      <span className="font-medium text-charcoal">Ashton</span>
+                      <span className="font-mono text-charcoal">9119461367</span>
+                    </li>
+                  </ul>
+                </div>
               </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-warmgrey font-semibold">
-                  Phone
-                </dt>
-                <dd className="text-charcoal mt-0.5">{settings?.parishPhone}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-warmgrey font-semibold">
-                  Email
-                </dt>
-                <dd className="text-charcoal mt-0.5">{settings?.parishEmail}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-warmgrey font-semibold">
-                  Mass Timings
-                </dt>
-                <dd className="text-charcoal mt-0.5 space-y-1">
-                  <div>Sunday: 7:00 AM, 8:15 AM, 9:30 AM, 6:30 PM</div>
-                  <div>Weekdays (Mon–Fri): 7:00 AM, 6:30 PM</div>
-                  <div>Saturday: 7:00 AM, 6:30 PM (Anticipated Mass)</div>
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-warmgrey font-semibold">
-                  Office Hours & Amenities
-                </dt>
-                <dd className="text-charcoal mt-0.5">
-                  Mon 7:00–8:00 AM; Tue–Sat 9:00 AM–6:00 PM. Free parking lot, wheelchair-accessible
-                  entrance and parking, and restrooms.
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-warmgrey font-semibold">
-                  Animator Contacts (For Discrepancies &amp; Enquiries)
-                </dt>
-                <dd className="text-charcoal mt-1 space-y-1">
-                  <div>Sylvester: 9527561595</div>
-                  <div>Eshita: 9518386013</div>
-                  <div>Ashton: 9119461367</div>
-                </dd>
-              </div>
-              <div className="pt-2 flex flex-wrap gap-4">
-                <a
-                  href="https://maps.app.goo.gl/8imm1z5ZvYDC4LP99"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-burgundy font-semibold hover:underline"
-                >
-                  Open in Google Maps &rarr;
-                </a>
-                <a
-                  href="https://www.poonadiocese.org/parish/pune/SaintFrancisXavier.aspx"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-burgundy font-semibold hover:underline"
-                >
-                  Diocese of Poona Parish Page &rarr;
-                </a>
-              </div>
-            </dl>
-          </section>
+            </section>
+          </div>
 
           <section className="bg-parchment border border-warmgrey-border p-6">
             <h2 className="font-serif text-2xl font-semibold text-burgundy mb-3">
@@ -121,7 +166,7 @@ export default async function ContactPage() {
               all minors in SFX ALTAR SERVERS. Personal records, birth dates, attendance,
               and contact details of altar servers are never published publicly.
             </p>
-            <p className="text-sm text-charcoal/85 leading-relaxed mb-4">
+            <p className="text-sm text-charcoal/85 leading-relaxed">
               Parents and guardians retain full visibility over their linked children&apos;s schedules
               and attendance and may grant or withdraw photo consent at any time via the{" "}
               <Link href="/login" className="text-burgundy font-semibold hover:underline">

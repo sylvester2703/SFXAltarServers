@@ -69,7 +69,7 @@ async function sendViaResend(params: {
     "For any queries or discrepancies, please contact our Animators:\n" +
     "Sylvester: 9527561595 | Eshita: 9518386013 | Ashton: 9119461367";
 
-  const fullText = `${params.text}\n\n${queryFooterText}\n\n—\nThis is an automated no-reply message from St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS.\nTo request unsubscribing from emails (requires Animator/Admin approval): ${unsubUrl}`;
+  const fullText = `${params.text}\n\n${queryFooterText}\n\n—\nOfficial parish notice from St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS.\nTo request unsubscribing from emails (requires Animator/Admin approval): ${unsubUrl}`;
 
   const html = `
     <div style="font-family: Georgia, serif; color: #252525; max-width: 600px; margin: 0 auto; border: 1px solid #E2DDD2; padding: 24px; background: #FAF8F2;">
@@ -90,7 +90,7 @@ async function sendViaResend(params: {
         Sylvester: 9527561595 &middot; Eshita: 9518386013 &middot; Ashton: 9119461367
       </div>
       <div style="margin-top: 20px; padding-top: 12px; border-top: 1px solid #E2DDD2; font-family: Arial, sans-serif; font-size: 11px; color: #76736E;">
-        <p style="margin: 0 0 10px 0;">This is an automated no-reply message from St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS.</p>
+        <p style="margin: 0 0 10px 0;">Official parish notice from St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS.</p>
         <a href="${unsubUrl}" style="display: inline-block; padding: 7px 14px; border: 1px solid #641E29; color: #641E29; text-decoration: none; font-weight: bold; font-size: 11px; text-transform: uppercase;">Unsubscribe from Emails</a>
       </div>
     </div>
@@ -98,8 +98,11 @@ async function sendViaResend(params: {
 
   if (smtpHost && smtpUser && smtpPass) {
     const smtpPort = Number(process.env.SMTP_PORT || "587");
-    const smtpFrom =
-      process.env.SMTP_FROM?.trim() || `St. Francis Xavier Altar Servers <${smtpUser}>`;
+    const isGmail = smtpHost.toLowerCase().includes("gmail");
+    const smtpFrom = isGmail
+      ? `St. Francis Xavier Altar Servers <${smtpUser}>`
+      : process.env.SMTP_FROM?.trim() || `St. Francis Xavier Altar Servers <${smtpUser}>`;
+    const replyTo = process.env.PARISH_REPLY_EMAIL?.trim() || smtpUser;
     try {
       const transporter = nodemailer.createTransport({
         host: smtpHost,
@@ -109,10 +112,16 @@ async function sendViaResend(params: {
       });
       await transporter.sendMail({
         from: smtpFrom,
+        replyTo,
         to: normalizedEmail,
         subject: params.subject,
         text: fullText,
         html,
+        headers: {
+          "List-Unsubscribe": `<${unsubUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          "X-Auto-Response-Suppress": "OOF, AutoReply",
+        },
         attachments: useCidLogo
           ? [
               {

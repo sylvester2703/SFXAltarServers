@@ -812,3 +812,20 @@ export const storedFiles = pgTable("stored_files", {
   byteLength: integer("byte_length").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const rallyResponses = pgTable(
+  "rally_responses",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    altarServerId: uuid("altar_server_id")
+      .notNull()
+      .references(() => altarServerProfiles.id, { onDelete: "cascade" }),
+    rallyYear: integer("rally_year").notNull(),
+    attending: boolean("attending").notNull(),
+    standard: text("standard").notNull(),
+    notes: text("notes"),
+    updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("rally_server_year_unique").on(t.altarServerId, t.rallyYear)]
+);

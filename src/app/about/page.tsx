@@ -64,7 +64,9 @@ export default async function AboutPage() {
                   {sec.title}
                 </h2>
                 <p className="text-charcoal/85 whitespace-pre-line leading-relaxed">
-                  {sections[sec.key]}
+                  {(sections[sec.key] ?? "")
+                    .replace(/\s*\(Parish-specific historical milestones can be added by Animators in the CMS\.\)/gi, "")
+                    .trim()}
                 </p>
               </section>
             ) : null

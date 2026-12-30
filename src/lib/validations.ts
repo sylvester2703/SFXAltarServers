@@ -25,8 +25,8 @@ export const singleRegistrationSchema = z
       .email("Please enter a valid Mother's email address.")
       .optional()
       .or(z.literal("")),
-    address: z.string().trim().max(300).optional(),
-    sacramentStatus: z.string().trim().max(120).optional(),
+    address: z.string().trim().min(3, "Residential address is required.").max(300),
+    sacramentStatus: z.string().trim().min(2, "Sacramental preparation status is required.").max(120),
     guardianConsentGiven: z.literal(true, {
       errorMap: () => ({ message: "Parent/Guardian consent is mandatory." }),
     }),
