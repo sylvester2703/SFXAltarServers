@@ -146,8 +146,7 @@ export function PortalShell({
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
+    window.location.assign("/login");
   }
 
   return (
@@ -186,7 +185,7 @@ export function PortalShell({
               className="inline-flex items-center gap-1 border border-white/30 px-2.5 py-1 hover:bg-white/10"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
+              <span>Logout</span>
             </button>
           </div>
         </div>

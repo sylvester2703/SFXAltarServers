@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { LogOut, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -27,6 +27,33 @@ export function PublicHeader({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => {
+        if (!cancelled) setIsLoggedIn(res.ok);
+      })
+      .catch(() => {
+        if (!cancelled) setIsLoggedIn(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setIsLoggedIn(false);
+      window.location.assign("/login");
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   return (
     <header className="bg-white border-b border-warmgrey-border no-print">
@@ -68,12 +95,32 @@ export function PublicHeader({
               </Link>
             );
           })}
-          <Link
-            href="/login"
-            className="bg-burgundy text-white px-3.5 py-1.5 text-[13px] xl:text-sm font-semibold hover:bg-burgundy-light whitespace-nowrap"
-          >
-            Member Portal
-          </Link>
+          {isLoggedIn ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/portal"
+                className="border border-burgundy text-burgundy px-3 py-1.5 text-[13px] xl:text-sm font-semibold hover:bg-burgundy-muted whitespace-nowrap"
+              >
+                Member Portal
+              </Link>
+              <button
+                type="button"
+                disabled={loggingOut}
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 bg-burgundy text-white px-3.5 py-1.5 text-[13px] xl:text-sm font-semibold hover:bg-burgundy-light whitespace-nowrap disabled:opacity-60"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                {loggingOut ? "Logging out..." : "Logout"}
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="bg-burgundy text-white px-3.5 py-1.5 text-[13px] xl:text-sm font-semibold hover:bg-burgundy-light whitespace-nowrap"
+            >
+              Login
+            </Link>
+          )}
         </nav>
 
         <button
@@ -102,13 +149,37 @@ export function PublicHeader({
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/login"
-            onClick={() => setOpen(false)}
-            className="block py-2.5 mt-2 text-sm font-semibold text-burgundy"
-          >
-            Sign in to Member Portal
-          </Link>
+          {isLoggedIn ? (
+            <div className="pt-2 space-y-1">
+              <Link
+                href="/portal"
+                onClick={() => setOpen(false)}
+                className="block py-2 text-sm font-semibold text-burgundy"
+              >
+                Member Portal
+              </Link>
+              <button
+                type="button"
+                disabled={loggingOut}
+                onClick={() => {
+                  setOpen(false);
+                  void handleLogout();
+                }}
+                className="w-full text-left py-2 text-sm font-semibold text-burgundy inline-flex items-center gap-1.5"
+              >
+                <LogOut className="w-4 h-4" />
+                {loggingOut ? "Logging out..." : "Logout"}
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              onClick={() => setOpen(false)}
+              className="block py-2.5 mt-2 text-sm font-semibold text-burgundy"
+            >
+              Login to Member Portal
+            </Link>
+          )}
         </nav>
       )}
     </header>
