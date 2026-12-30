@@ -39,7 +39,7 @@ const PORTAL_NAV: NavItem[] = [
     href: "/portal/attendance",
     label: "Attendance",
     icon: <CheckSquare className="w-4 h-4" />,
-    roles: ["super_admin", "animator", "team_leader", "altar_server", "parent"],
+    roles: ["super_admin", "animator", "parish_priest", "team_leader", "altar_server", "parent"],
   },
   {
     href: "/portal/schedules",
@@ -75,7 +75,7 @@ const PORTAL_NAV: NavItem[] = [
     href: "/portal/registrations",
     label: "Registrations",
     icon: <Users className="w-4 h-4" />,
-    roles: ["super_admin", "animator"],
+    roles: ["super_admin", "animator", "parish_priest"],
   },
   {
     href: "/portal/reports",

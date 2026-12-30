@@ -13,7 +13,7 @@ import {
   registrationApplications,
 } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import { hasAnyRole } from "@/lib/rbac";
+import { hasAnyRole, hasPermission } from "@/lib/rbac";
 import { calculateAttendanceSummary } from "@/lib/attendance";
 import { formatDateIST, formatTime12h, todayISODateIST } from "@/lib/timezone";
 
@@ -105,25 +105,35 @@ export default async function PortalDashboardPage() {
             href="/portal/attendance"
             className="bg-burgundy text-white px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-burgundy-dark"
           >
-            Mark Attendance
+            {hasPermission(user.roles, "attendance:mark") ? "Mark Attendance" : "View Attendance"}
           </Link>
           <Link
             href="/portal/schedules"
             className="border border-burgundy text-burgundy px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-burgundy-muted"
           >
-            Manage Mass Roster
+            {hasPermission(user.roles, "schedules:manage") ? "Manage Mass Roster" : "View Mass Roster"}
           </Link>
+          {hasPermission(user.roles, "registrations:review") && (
+            <Link
+              href="/portal/registrations"
+              className="border border-warmgrey-border bg-white text-charcoal px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:border-burgundy"
+            >
+              Review Registrations ({pendingRegs.length})
+            </Link>
+          )}
+          {hasPermission(user.roles, "reports:generate") && (
+            <Link
+              href="/portal/reports"
+              className="border border-warmgrey-border bg-white text-charcoal px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:border-burgundy"
+            >
+              Generate Reports
+            </Link>
+          )}
           <Link
-            href="/portal/registrations"
+            href="/portal/rally"
             className="border border-warmgrey-border bg-white text-charcoal px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:border-burgundy"
           >
-            Review Registrations ({pendingRegs.length})
-          </Link>
-          <Link
-            href="/portal/reports"
-            className="border border-warmgrey-border bg-white text-charcoal px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:border-burgundy"
-          >
-            Generate Reports
+            Annual Rally
           </Link>
         </section>
 

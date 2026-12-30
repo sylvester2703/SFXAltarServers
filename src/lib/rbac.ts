@@ -107,6 +107,7 @@ const ROLE_PERMISSIONS: Record<RoleName, Permission[]> = {
     "attendance:view_all",
     "schedules:approve",
     "schedules:view_internal",
+    "registrations:review",
     "gallery:approve",
     "reports:generate",
     "documents:view_internal",
