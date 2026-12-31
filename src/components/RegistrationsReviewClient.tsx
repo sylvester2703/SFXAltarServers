@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { formatDateIST } from "@/lib/timezone";
 
 interface AppRow {
   id: string;
@@ -148,7 +149,9 @@ export function RegistrationsReviewClient({
                 <td className="font-mono text-xs font-semibold">{a.referenceCode}</td>
                 <td>
                   <div className="font-medium text-sm">{a.childFullName}</div>
-                  <div className="text-xs text-warmgrey">DOB: {a.dateOfBirth}</div>
+                  <div className="text-xs text-warmgrey">
+                    DOB: {a.dateOfBirth ? formatDateIST(a.dateOfBirth) : "—"}
+                  </div>
                 </td>
                 <td className="text-xs">
                   <div className="font-medium text-charcoal">{a.parentFullName}</div>
