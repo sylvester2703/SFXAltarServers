@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import nodemailer from "nodemailer";
 import { getDb } from "@/db";
@@ -56,12 +54,6 @@ async function sendViaResend(params: {
   }
 
   const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app").replace(/\/$/, "");
-  const logoDiskPath = path.resolve(process.cwd(), "public", "images", "logo.png");
-  const hasLocalLogo = fs.existsSync(logoDiskPath);
-  const useCidLogo = Boolean(smtpHost && smtpUser && smtpPass && hasLocalLogo);
-  const logoUrl = useCidLogo
-    ? "cid:sfx-altar-logo"
-    : `${baseUrl.startsWith("https://") ? baseUrl : "https://sfxaltarservers.vercel.app"}/images/logo.png`;
   const unsubToken = signPayload({ email: normalizedEmail, kind: "unsubscribe" }, 60 * 60 * 24 * 30);
   const unsubUrl = `${baseUrl}/unsubscribe?token=${encodeURIComponent(unsubToken)}`;
 
@@ -69,29 +61,22 @@ async function sendViaResend(params: {
     "For any queries or discrepancies, please contact our Animators:\n" +
     "Sylvester: 9527561595 | Eshita: 9518386013 | Ashton: 9119461367";
 
-  const fullText = `${params.text}\n\n${queryFooterText}\n\n—\nOfficial parish notice from St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS.\nTo request unsubscribing from emails (requires Animator/Admin approval): ${unsubUrl}`;
+  const fullText = `${params.text}\n\n${queryFooterText}\n\n—\nSt. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS\nTo stop receiving email updates: ${unsubUrl}`;
 
   const html = `
     <div style="font-family: Georgia, serif; color: #252525; max-width: 600px; margin: 0 auto; border: 1px solid #E2DDD2; padding: 24px; background: #FAF8F2;">
-      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-bottom: 2px solid #641E29; padding-bottom: 12px; margin-bottom: 16px;">
-        <tr>
-          <td width="64" valign="middle" style="padding-right: 12px;">
-            <img src="${logoUrl}" alt="SFX Altar Servers Logo" width="52" height="52" style="display: block; width: 52px; height: 52px; object-fit: contain;" />
-          </td>
-          <td valign="middle">
-            <div style="font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #8D7642; font-weight: bold;">St. Francis Xavier's Church, Chinchwad</div>
-            <div style="font-size: 20px; color: #641E29; font-weight: bold;">SFX ALTAR SERVERS</div>
-          </td>
-        </tr>
-      </table>
+      <div style="border-bottom: 2px solid #641E29; padding-bottom: 12px; margin-bottom: 16px;">
+        <div style="font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #8D7642; font-weight: bold;">St. Francis Xavier's Church, Chinchwad</div>
+        <div style="font-size: 20px; color: #641E29; font-weight: bold;">SFX ALTAR SERVERS</div>
+      </div>
       <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; white-space: pre-line;">${escapeHtml(params.text)}</div>
       <div style="margin-top: 20px; padding: 12px; background: #FFFFFF; border: 1px solid #E2DDD2; font-family: Arial, sans-serif; font-size: 12px;">
         <strong>For any queries or discrepancies, please contact our Animators:</strong><br/>
         Sylvester: 9527561595 &middot; Eshita: 9518386013 &middot; Ashton: 9119461367
       </div>
-      <div style="margin-top: 20px; padding-top: 12px; border-top: 1px solid #E2DDD2; font-family: Arial, sans-serif; font-size: 11px; color: #76736E;">
-        <p style="margin: 0 0 10px 0;">Official parish notice from St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS.</p>
-        <a href="${unsubUrl}" style="display: inline-block; padding: 7px 14px; border: 1px solid #641E29; color: #641E29; text-decoration: none; font-weight: bold; font-size: 11px; text-transform: uppercase;">Unsubscribe from Emails</a>
+      <div style="margin-top: 18px; padding-top: 10px; border-top: 1px solid #E2DDD2; font-family: Arial, sans-serif; font-size: 11px; color: #76736E;">
+        St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS &middot;
+        <a href="${unsubUrl}" style="color: #641E29; text-decoration: underline;">Request email opt-out</a>
       </div>
     </div>
   `;
@@ -117,22 +102,6 @@ async function sendViaResend(params: {
         subject: params.subject,
         text: fullText,
         html,
-        headers: {
-          "List-Unsubscribe": `<${unsubUrl}>`,
-          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-          "X-Auto-Response-Suppress": "OOF, AutoReply",
-        },
-        attachments: useCidLogo
-          ? [
-              {
-                filename: "sfx-logo.png",
-                content: fs.readFileSync(logoDiskPath),
-                contentType: "image/png",
-                contentDisposition: "inline",
-                cid: "sfx-altar-logo",
-              },
-            ]
-          : undefined,
       });
       return { ok: true };
     } catch (err) {

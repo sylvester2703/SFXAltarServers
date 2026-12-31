@@ -93,7 +93,7 @@ export async function POST(req: Request) {
         }
       }
 
-      const portalLoginUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app"}/login`;
+      const portalSite = (process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
       const parentRecipients = Array.from(
         new Set(
           [app.fatherEmail, app.motherEmail, app.parentEmail]
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
         const emailRes = await sendDirectNoReplyEmail({
           to: recipientEmail,
           subject: `Altar Server Registration Approved — ${app.childFullName} (${serverCode})`,
-          text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${serverLoginEmail ?? "Configured"}\nInitial Password (for Altar Server accounts): ${INITIAL_DEFAULT_PASSWORD}\nPortal Link: ${portalLoginUrl}\n\nPlease sign in using this initial password and change your password afterwards via "Change Password" inside the portal.`,
+          text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nPortal Website: ${portalSite}\nAltar Server Portal ID: ${serverLoginEmail ?? "Configured"}\nStarting Access Code: ${INITIAL_DEFAULT_PASSWORD}\n\nAfter signing in on the portal, please update your password under Change Password.`,
         });
         if (emailRes.ok) {
           emailSentTo.push(recipientEmail);
@@ -286,7 +286,7 @@ export async function POST(req: Request) {
     }
 
     // 4. Send no-reply approval email via Resend to Father's and/or Mother's email (whichever are provided)
-    const portalLoginUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app"}/login`;
+    const portalSite = (process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
     const parentRecipients = Array.from(
       new Set(
         [app.fatherEmail, app.motherEmail, app.parentEmail]
@@ -300,7 +300,7 @@ export async function POST(req: Request) {
       const emailRes = await sendDirectNoReplyEmail({
         to: recipientEmail,
         subject: `Altar Server Registration Approved — ${app.childFullName} (${serverCode})`,
-        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${assignedServerEmail ?? "Configured"}\nInitial Password (for Altar Server accounts): ${INITIAL_DEFAULT_PASSWORD}\nPortal Link: ${portalLoginUrl}\n\nPlease sign in using this initial password and change your password afterwards via "Change Password" inside the portal.`,
+        text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nPortal Website: ${portalSite}\nAltar Server Portal ID: ${assignedServerEmail ?? "Configured"}\nStarting Access Code: ${INITIAL_DEFAULT_PASSWORD}\n\nAfter signing in on the portal, please update your password under Change Password.`,
       });
       if (emailRes.ok) {
         emailSentTo.push(recipientEmail);
