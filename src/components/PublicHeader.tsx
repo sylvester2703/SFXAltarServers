@@ -84,7 +84,7 @@ export function PublicHeader({
           </div>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-3 xl:gap-4 flex-wrap justify-end">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-x-5 gap-y-2 flex-wrap justify-end">
           {NAV_LINKS.map((item) => {
             const active =
               item.href === "/"
@@ -94,7 +94,7 @@ export function PublicHeader({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-[13px] xl:text-sm font-medium pb-1 transition-colors border-b-2 whitespace-nowrap ${
+                className={`text-base xl:text-[17px] font-medium pb-1 transition-colors border-b-2 whitespace-nowrap ${
                   active
                     ? "text-burgundy border-burgundy"
                     : "text-charcoal border-transparent hover:text-burgundy hover:border-gold"
@@ -105,10 +105,10 @@ export function PublicHeader({
             );
           })}
           {isLoggedIn ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <Link
                 href="/portal"
-                className="border border-burgundy text-burgundy px-3 py-1.5 text-[13px] xl:text-sm font-semibold hover:bg-burgundy-muted whitespace-nowrap"
+                className="border border-burgundy text-burgundy px-3.5 py-2 text-base font-semibold hover:bg-burgundy-muted whitespace-nowrap"
               >
                 Member Portal
               </Link>
@@ -116,16 +116,16 @@ export function PublicHeader({
                 type="button"
                 disabled={loggingOut}
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 bg-burgundy text-white px-3.5 py-1.5 text-[13px] xl:text-sm font-semibold hover:bg-burgundy-light whitespace-nowrap disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 bg-burgundy text-white px-4 py-2 text-base font-semibold hover:bg-burgundy-light whitespace-nowrap disabled:opacity-60"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-4 h-4" />
                 {loggingOut ? "Logging out..." : "Logout"}
               </button>
             </div>
           ) : (
             <Link
               href="/login"
-              className="bg-burgundy text-white px-3.5 py-1.5 text-[13px] xl:text-sm font-semibold hover:bg-burgundy-light whitespace-nowrap"
+              className="bg-burgundy text-white px-4 py-2 text-base font-semibold hover:bg-burgundy-light whitespace-nowrap"
             >
               Login
             </Link>
