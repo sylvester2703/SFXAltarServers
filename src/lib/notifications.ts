@@ -175,6 +175,7 @@ export async function dispatchNotification(params: {
   title: string;
   message: string;
   linkUrl?: string;
+  skipEmailIfIn?: string[];
 }): Promise<void> {
   const db = await getDb();
   const [prefRows, userRows] = await Promise.all([
@@ -204,7 +205,13 @@ export async function dispatchNotification(params: {
     });
   }
 
-  if ((!prefs || prefs.emailEnabled) && userEmail) {
+  const normalizedUserEmail = userEmail?.trim().toLowerCase();
+  const alreadyEmailed = Boolean(
+    normalizedUserEmail &&
+      params.skipEmailIfIn?.some((e) => e.trim().toLowerCase() === normalizedUserEmail)
+  );
+
+  if ((!prefs || prefs.emailEnabled) && userEmail && !alreadyEmailed) {
     const result = await sendViaResend({
       to: userEmail,
       subject: params.title,

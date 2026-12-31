@@ -438,6 +438,7 @@ export async function PATCH(req: Request) {
               title,
               message: msgBody,
               linkUrl: "/portal/schedules",
+              skipEmailIfIn: directParentEmails,
             });
             notifiedCount++;
           }
