@@ -122,6 +122,9 @@ export function PublicFooter({
             Child safeguarding & data privacy enforced. Minor records are strictly private.
           </span>
         </div>
+        <div className="max-w-[1440px] mx-auto mt-1 text-[10px] text-ivory/45">
+          Made by Sylvester Gard
+        </div>
       </div>
     </footer>
   );
