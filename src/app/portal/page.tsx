@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, notInArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   altarServerProfiles,
@@ -52,7 +52,7 @@ export default async function PortalDashboardPage() {
         db
           .select({ id: altarServerProfiles.id })
           .from(altarServerProfiles)
-          .where(eq(altarServerProfiles.status, "active")),
+          .where(notInArray(altarServerProfiles.status, ["archived", "former"])),
       ]);
 
     const unconfirmed = await db

@@ -141,17 +141,26 @@ export function SchedulesManagerClient({
     });
     if (res.ok) {
       setAssignReason("");
+      setMessage("Duty assigned to Altar Server.");
       await openService(activeService.id);
+    } else {
+      const data = await res.json().catch(() => null);
+      setMessage(data?.error ?? "Failed to assign duty.");
     }
   }
 
   async function handleRemoveAssignment(assignmentId: string) {
     if (!activeService) return;
-    await fetch("/api/schedules", {
+    const res = await fetch("/api/schedules", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "remove_assignment", assignmentId }),
     });
+    if (res.ok) {
+      setMessage("Duty assignment removed.");
+    } else {
+      setMessage("Failed to remove duty assignment.");
+    }
     await openService(activeService.id);
   }
 
@@ -180,7 +189,14 @@ export function SchedulesManagerClient({
       body: JSON.stringify({ action, assignmentId }),
     });
     if (res.ok) {
+      setMessage(
+        action === "acknowledge"
+          ? "Mass duty acknowledged! Thank you."
+          : "Replacement request submitted to Animators."
+      );
       await openService(activeService.id);
+    } else {
+      setMessage("Failed to update duty status.");
     }
   }
 
@@ -194,7 +210,17 @@ export function SchedulesManagerClient({
     });
     const data = await res.json();
     if (res.ok) {
-      setMessage(`Sent no-reply email & portal notifications (${data.notifiedCount ?? 0} recipients).`);
+      const sentList =
+        Array.isArray(data.emailedTo) && data.emailedTo.length > 0
+          ? ` Emails sent to: ${data.emailedTo.join(", ")}.`
+          : "";
+      const errList =
+        Array.isArray(data.emailErrors) && data.emailErrors.length > 0
+          ? ` Email errors: ${data.emailErrors.join("; ")}`
+          : "";
+      setMessage(
+        `Portal notifications dispatched (${data.notifiedCount ?? 0} total).${sentList}${errList}`
+      );
     } else {
       setMessage(data.error ?? "Failed to send notifications.");
     }

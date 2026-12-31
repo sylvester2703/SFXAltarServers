@@ -399,6 +399,8 @@ export async function PATCH(req: Request) {
       const [y, m, d] = svc.serviceDate.split("-");
       const formattedDate = d && m && y ? `${d}/${m}/${y}` : svc.serviceDate;
       let notifiedCount = 0;
+      const emailedTo: string[] = [];
+      const emailErrors: string[] = [];
 
       for (const [serverId, srv] of uniqueServers.entries()) {
         const title = `Mass Serving Schedule — ${svc.title} (${formattedDate})`;
@@ -422,12 +424,17 @@ export async function PATCH(req: Request) {
           )
         );
         for (const pEmail of directParentEmails) {
-          await sendDirectNoReplyEmail({
+          const emailRes = await sendDirectNoReplyEmail({
             to: pEmail,
             subject: title,
             text: msgBody,
           });
-          notifiedCount++;
+          if (emailRes.ok) {
+            if (!emailedTo.includes(pEmail)) emailedTo.push(pEmail);
+            notifiedCount++;
+          } else {
+            emailErrors.push(`${pEmail}: ${emailRes.error ?? "Failed"}`);
+          }
         }
 
         const linkedParentUserIds = parentUserIdsByServer.get(serverId) ?? [];
@@ -445,7 +452,12 @@ export async function PATCH(req: Request) {
         }
       }
 
-      return NextResponse.json({ success: true, notifiedCount });
+      return NextResponse.json({
+        success: emailErrors.length === 0,
+        notifiedCount,
+        emailedTo,
+        emailErrors,
+      });
     }
 
     if (body.action === "remove_assignment") {

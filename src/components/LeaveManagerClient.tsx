@@ -116,13 +116,18 @@ export function LeaveManagerClient({
   }
 
   async function handleDecision(id: string, status: "approved" | "rejected" | "withdrawn") {
+    setMessage(null);
     const res = await fetch("/api/leave", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, status }),
     });
     if (res.ok) {
+      setMessage(`Leave request marked as ${status}.`);
       await refresh();
+    } else {
+      const data = await res.json().catch(() => null);
+      setMessage(data?.error ?? "Failed to update leave request.");
     }
   }
 

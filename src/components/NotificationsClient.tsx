@@ -57,18 +57,23 @@ export function NotificationsClient({
         prev.map((u) => (u.id === id ? { ...u, status: decision } : u))
       );
       setMsg(`Unsubscribe request ${decision}.`);
+    } else {
+      setMsg("Failed to update unsubscribe request.");
     }
   }
 
   async function markRead(id: string) {
-    await fetch("/api/notifications", {
+    const res = await fetch("/api/notifications", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "mark_read", id }),
     });
-    setItems((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, readAt: new Date().toISOString(), status: "read" } : i))
-    );
+    if (res.ok) {
+      setItems((prev) =>
+        prev.map((i) => (i.id === id ? { ...i, readAt: new Date().toISOString(), status: "read" } : i))
+      );
+      setMsg("Notification marked as read.");
+    }
   }
 
   async function savePrefs(e: React.FormEvent) {
@@ -78,7 +83,11 @@ export function NotificationsClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "update_preferences", ...prefs }),
     });
-    if (res.ok) setMsg("Notification preferences saved.");
+    if (res.ok) {
+      setMsg("Notification preferences saved.");
+    } else {
+      setMsg("Failed to save notification preferences.");
+    }
   }
 
   return (
