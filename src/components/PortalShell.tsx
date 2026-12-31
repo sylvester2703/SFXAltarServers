@@ -123,7 +123,7 @@ const PORTAL_NAV: NavItem[] = [
     href: "/portal/admin/settings",
     label: "Settings & Users",
     icon: <Settings className="w-4 h-4" />,
-    roles: ["super_admin", "animator"],
+    roles: ["super_admin", "animator", "parish_priest"],
   },
 ];
 

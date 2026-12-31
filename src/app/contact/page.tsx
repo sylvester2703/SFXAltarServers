@@ -6,6 +6,7 @@ import { websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { buildPageMetadata } from "@/lib/seo";
+import { parseParishSchedule, resolveParishPhone } from "@/lib/parish-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,12 @@ export default async function ContactPage() {
   await ensureDatabaseReady();
   const db = await getDb();
   const [settings] = await db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1);
+  const parishSchedule = parseParishSchedule(settings?.massTimingsSummary);
+  const parishPhone = resolveParishPhone(settings?.parishPhone);
+  const officeHourLines = parishSchedule.officeHours
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -56,12 +63,7 @@ export default async function ContactPage() {
                     <dt className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
                       Parish Phone
                     </dt>
-                    <dd className="text-charcoal mt-0.5 font-medium">
-                      <span className="whitespace-nowrap">9028094525</span>{" "}
-                      <span className="text-xs font-normal text-warmgrey">
-                        (Parish Priest&apos;s temporary number while serving at the parish)
-                      </span>
-                    </dd>
+                    <dd className="text-charcoal mt-0.5 font-medium">{parishPhone}</dd>
                   </div>
                   <div>
                     <dt className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
@@ -75,8 +77,9 @@ export default async function ContactPage() {
                     Parish Office Hours
                   </dt>
                   <dd className="text-charcoal mt-1 space-y-0.5">
-                    <div>Saturday: 8:00 AM – 12:00 PM</div>
-                    <div>Sunday: 8:00 AM – 12:00 PM</div>
+                    {officeHourLines.map((line, i) => (
+                      <div key={i}>{line}</div>
+                    ))}
                   </dd>
                 </div>
                 <div>
@@ -121,17 +124,19 @@ export default async function ContactPage() {
                     <div className="p-2.5 flex justify-between gap-4">
                       <span className="font-semibold text-charcoal">Sunday</span>
                       <span className="text-charcoal text-right">
-                        7:00 AM · 8:15 AM · 9:30 AM · 6:30 PM
+                        {parishSchedule.sundayMasses}
                       </span>
                     </div>
                     <div className="p-2.5 flex justify-between gap-4">
                       <span className="font-semibold text-charcoal">Weekdays (Mon – Fri)</span>
-                      <span className="text-charcoal text-right">7:00 AM · 6:30 PM</span>
+                      <span className="text-charcoal text-right">
+                        {parishSchedule.weekdayMasses}
+                      </span>
                     </div>
                     <div className="p-2.5 flex justify-between gap-4">
                       <span className="font-semibold text-charcoal">Saturday</span>
                       <span className="text-charcoal text-right">
-                        7:00 AM · 6:30 PM (Anticipated Mass)
+                        {parishSchedule.saturdayMasses}
                       </span>
                     </div>
                   </div>

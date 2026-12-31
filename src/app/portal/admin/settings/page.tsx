@@ -10,15 +10,20 @@ export const dynamic = "force-dynamic";
 
 export default async function SettingsAdminPage() {
   await ensureDatabaseReady();
-  const actor = await requirePageRoles(["super_admin", "animator"]);
+  const actor = await requirePageRoles(["super_admin", "animator", "parish_priest"]);
   const db = await getDb();
+
+  const isStaffManager =
+    actor.roles.includes("super_admin") || actor.roles.includes("animator");
+  const canEditParishSchedule =
+    actor.roles.includes("super_admin") || actor.roles.includes("parish_priest");
 
   const [[settings], allUsers, allUserRoles, allRoles, invList] = await Promise.all([
     db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1),
-    db.select().from(users).orderBy(asc(users.fullName)),
-    db.select().from(userRoles),
-    db.select().from(roles),
-    db.select().from(inventoryItems),
+    isStaffManager ? db.select().from(users).orderBy(asc(users.fullName)) : Promise.resolve([]),
+    isStaffManager ? db.select().from(userRoles) : Promise.resolve([]),
+    isStaffManager ? db.select().from(roles) : Promise.resolve([]),
+    isStaffManager ? db.select().from(inventoryItems) : Promise.resolve([]),
   ]);
 
   const isSuperAdmin = actor.roles.includes("super_admin");
@@ -68,6 +73,7 @@ export default async function SettingsAdminPage() {
         initialUsers={serializedUsers}
         initialInventory={invList}
         isSuperAdmin={actor.roles.includes("super_admin")}
+        canEditParishSchedule={canEditParishSchedule}
         currentUserId={actor.id}
       />
     </div>

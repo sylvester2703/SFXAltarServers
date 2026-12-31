@@ -12,12 +12,47 @@ export async function PATCH(req: Request) {
   try {
     await ensureDatabaseReady();
     const user = await getCurrentUser();
-    if (!user || !hasAnyRole(user.roles, ["super_admin", "animator"])) {
+    if (!user || !hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"])) {
       return NextResponse.json({ error: "Forbidden." }, { status: 403 });
     }
 
     const body = await req.json();
     const db = await getDb();
+
+    if (body.kind === "parish_schedule_and_contact") {
+      if (!hasAnyRole(user.roles, ["super_admin", "parish_priest"])) {
+        return NextResponse.json(
+          { error: "Only the Parish Priest or Admin can update Mass timings, office hours, and phone number." },
+          { status: 403 }
+        );
+      }
+      const { serializeParishSchedule } = await import("@/lib/parish-schedule");
+      const massTimingsSummary = serializeParishSchedule({
+        sundayMasses: String(body.sundayMasses ?? ""),
+        weekdayMasses: String(body.weekdayMasses ?? ""),
+        saturdayMasses: String(body.saturdayMasses ?? ""),
+        officeHours: String(body.officeHours ?? ""),
+      });
+      await db
+        .update(websiteSettings)
+        .set({
+          parishPhone: String(body.parishPhone ?? "").trim(),
+          massTimingsSummary,
+          updatedBy: user.id,
+          updatedAt: new Date(),
+        })
+        .where(eq(websiteSettings.id, 1));
+
+      await logAuditEvent({
+        actorUserId: user.id,
+        actorEmail: user.email,
+        action: "settings.parish_schedule_updated",
+        entityType: "website_settings",
+        entityId: "1",
+      });
+
+      return NextResponse.json({ success: true });
+    }
 
     if (body.kind === "website_settings") {
       await requirePermission("settings:manage");

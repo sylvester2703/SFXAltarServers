@@ -19,6 +19,7 @@ import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { HomeServingSchedule } from "@/components/HomeServingSchedule";
 import { formatDateIST, formatDateTimeIST, formatTime12h, todayISODateIST } from "@/lib/timezone";
+import { parseParishSchedule, resolveParishPhone } from "@/lib/parish-schedule";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -99,6 +100,12 @@ export default async function HomePage() {
 
   const parishName = settingsRow?.parishName ?? "St. Francis Xavier's Church, Chinchwad";
   const ministryName = settingsRow?.ministryName ?? "SFX ALTAR SERVERS";
+  const parishSchedule = parseParishSchedule(settingsRow?.massTimingsSummary);
+  const parishPhone = resolveParishPhone(settingsRow?.parishPhone);
+  const officeHourLines = parishSchedule.officeHours
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
 
   const upcomingServices = publishedServices
     .filter((s) => s.serviceDate >= today)
@@ -207,36 +214,32 @@ export default async function HomePage() {
                 <dt className="text-xs font-semibold uppercase tracking-wider text-gold-dark">
                   Sunday Masses
                 </dt>
-                <dd className="text-charcoal mt-0.5">
-                  7:00 AM · 8:15 AM · 9:30 AM · 6:30 PM
-                </dd>
+                <dd className="text-charcoal mt-0.5">{parishSchedule.sundayMasses}</dd>
               </div>
               <div>
                 <dt className="text-xs font-semibold uppercase tracking-wider text-gold-dark">
                   Weekdays (Monday – Friday)
                 </dt>
-                <dd className="text-charcoal mt-0.5">7:00 AM · 6:30 PM</dd>
+                <dd className="text-charcoal mt-0.5">{parishSchedule.weekdayMasses}</dd>
               </div>
               <div>
                 <dt className="text-xs font-semibold uppercase tracking-wider text-gold-dark">
                   Saturday
                 </dt>
-                <dd className="text-charcoal mt-0.5">
-                  7:00 AM · 6:30 PM (Anticipated Sunday Mass)
-                </dd>
+                <dd className="text-charcoal mt-0.5">{parishSchedule.saturdayMasses}</dd>
               </div>
               <div className="pt-3 border-t border-warmgrey-border text-xs text-warmgrey">
                 <div>
                   <span className="font-semibold text-charcoal">Parish Office Hours:</span>
-                  <div className="mt-0.5">Saturday: 8:00 AM – 12:00 PM</div>
-                  <div>Sunday: 8:00 AM – 12:00 PM</div>
+                  {officeHourLines.map((line, i) => (
+                    <div key={i} className={i === 0 ? "mt-0.5" : ""}>
+                      {line}
+                    </div>
+                  ))}
                 </div>
                 <div className="mt-2 space-y-1">
                   <div>Holiday and feast Mass timings may vary.</div>
-                  <div className="font-bold text-charcoal">
-                    Call <span className="whitespace-nowrap">9028094525</span> (Parish
-                    Priest&apos;s temporary number while serving at the parish)
-                  </div>
+                  <div className="font-bold text-charcoal">Call {parishPhone}</div>
                 </div>
               </div>
             </dl>
@@ -433,11 +436,8 @@ export default async function HomePage() {
               <span className="font-semibold">Address:</span> {settingsRow?.parishAddress}
             </p>
             <p className="text-sm text-charcoal/85">
-              <span className="font-semibold">Phone:</span>{" "}
-              {settingsRow?.parishPhone && settingsRow.parishPhone !== "020 2747 2862"
-                ? settingsRow.parishPhone
-                : "9028094525 (Parish Priest's temporary number while serving at the parish)"}{" "}
-              · <span className="font-semibold">Email:</span> {settingsRow?.parishEmail}
+              <span className="font-semibold">Phone:</span> {parishPhone} ·{" "}
+              <span className="font-semibold">Email:</span> {settingsRow?.parishEmail}
             </p>
             <p className="text-xs text-warmgrey mt-2">
               Amenities: Free parking lot, wheelchair-accessible entrance and parking, and restrooms.

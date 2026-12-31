@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { parseParishSchedule, resolveParishPhone } from "@/lib/parish-schedule";
 
 interface SettingsData {
   parishName: string;
@@ -43,15 +44,24 @@ export function SettingsAdminClient({
   initialUsers,
   initialInventory,
   isSuperAdmin,
+  canEditParishSchedule,
   currentUserId,
 }: {
   initialSettings: SettingsData;
   initialUsers: UserRow[];
   initialInventory: InventoryRow[];
   isSuperAdmin: boolean;
+  canEditParishSchedule: boolean;
   currentUserId: string;
 }) {
   const [settings, setSettings] = useState(initialSettings);
+  const [scheduleForm, setScheduleForm] = useState(() =>
+    parseParishSchedule(initialSettings.massTimingsSummary)
+  );
+  const [phoneInput, setPhoneInput] = useState(() =>
+    resolveParishPhone(initialSettings.parishPhone)
+  );
+  const [savingSchedule, setSavingSchedule] = useState(false);
   const [usersList, setUsersList] = useState(initialUsers);
   const [inventory, setInventory] = useState(initialInventory);
   const [invName, setInvName] = useState("");
@@ -70,6 +80,31 @@ export function SettingsAdminClient({
       body: JSON.stringify({ kind: "website_settings", ...settings }),
     });
     if (res.ok) setMsg("Website & attendance settings saved.");
+  }
+
+  async function saveParishSchedule(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg(null);
+    setSavingSchedule(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "parish_schedule_and_contact",
+          parishPhone: phoneInput,
+          ...scheduleForm,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMsg("Mass timings, Parish Office hours, and phone number updated.");
+      } else {
+        setMsg(data.error ?? "Failed to update parish timings.");
+      }
+    } finally {
+      setSavingSchedule(false);
+    }
   }
 
   async function toggleSuspend(userId: string, isSuspended: boolean) {
@@ -128,6 +163,100 @@ export function SettingsAdminClient({
         <div className="border-l-4 border-burgundy bg-white border border-warmgrey-border p-3 text-sm">
           {msg}
         </div>
+      )}
+
+      {canEditParishSchedule && (
+        <form
+          onSubmit={saveParishSchedule}
+          className="bg-white border border-warmgrey-border p-6 space-y-4"
+        >
+          <div>
+            <h2 className="font-serif text-2xl font-semibold text-burgundy">
+              Mass Timings, Parish Office Hours &amp; Phone Number
+            </h2>
+            <p className="text-xs text-warmgrey mt-0.5">
+              Restricted to Parish Priest and Super Admin only.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-warmgrey font-semibold mb-1">
+                Sunday Masses
+              </label>
+              <input
+                required
+                value={scheduleForm.sundayMasses}
+                onChange={(e) =>
+                  setScheduleForm({ ...scheduleForm, sundayMasses: e.target.value })
+                }
+                className="w-full border border-warmgrey-border px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-warmgrey font-semibold mb-1">
+                Weekdays (Mon – Fri) Masses
+              </label>
+              <input
+                required
+                value={scheduleForm.weekdayMasses}
+                onChange={(e) =>
+                  setScheduleForm({ ...scheduleForm, weekdayMasses: e.target.value })
+                }
+                className="w-full border border-warmgrey-border px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-warmgrey font-semibold mb-1">
+                Saturday Masses
+              </label>
+              <input
+                required
+                value={scheduleForm.saturdayMasses}
+                onChange={(e) =>
+                  setScheduleForm({ ...scheduleForm, saturdayMasses: e.target.value })
+                }
+                className="w-full border border-warmgrey-border px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-warmgrey font-semibold mb-1">
+                Parish Office Hours &amp; Days Open (one line per day)
+              </label>
+              <textarea
+                required
+                rows={3}
+                value={scheduleForm.officeHours}
+                onChange={(e) =>
+                  setScheduleForm({ ...scheduleForm, officeHours: e.target.value })
+                }
+                className="w-full border border-warmgrey-border px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-warmgrey font-semibold mb-1">
+                Parish Phone Number
+              </label>
+              <input
+                required
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+                className="w-full border border-warmgrey-border px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={savingSchedule}
+            className="bg-burgundy text-white px-5 py-2 text-xs font-semibold uppercase tracking-wider disabled:opacity-60"
+          >
+            {savingSchedule ? "Saving..." : "Save Mass Timings & Office Hours"}
+          </button>
+        </form>
       )}
 
       {isSuperAdmin && (
