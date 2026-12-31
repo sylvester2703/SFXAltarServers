@@ -160,14 +160,12 @@ export function ServersManagerClient({
   }
 
   function exportCsv() {
-    const header = ["Server Code", "Full Name", "Group", "Seniority", "Status", "Joining Date"];
+    const header = ["Server Code", "Full Name", "Group", "Joining Date"];
     const rows = filtered.map((s) => [
       s.serverCode,
       `"${s.fullName.replace(/"/g, '""')}"`,
       `"${groupMap.get(s.groupId ?? "") ?? ""}"`,
-      s.seniorityLevel,
-      s.status,
-      s.joiningDate ?? "",
+      s.joiningDate ? formatDateIST(s.joiningDate) : "",
     ]);
     const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -294,16 +292,6 @@ export function ServersManagerClient({
                 </option>
               ))}
             </select>
-            <select
-              value={newForm.seniorityLevel}
-              onChange={(e) => setNewForm({ ...newForm, seniorityLevel: e.target.value })}
-              className="border border-warmgrey-border px-3 py-2 text-sm"
-            >
-              <option value="probation">Probation</option>
-              <option value="junior">Junior</option>
-              <option value="senior">Senior</option>
-              <option value="master_of_ceremonies">Master of Ceremonies</option>
-            </select>
             <input
               placeholder="Emergency Contact Name"
               value={newForm.emergencyContactName}
@@ -425,18 +413,6 @@ export function ServersManagerClient({
               }
               className="border border-warmgrey-border px-3 py-2 text-sm"
             />
-            <select
-              value={editingServer.seniorityLevel}
-              onChange={(e) =>
-                setEditingServer({ ...editingServer, seniorityLevel: e.target.value })
-              }
-              className="border border-warmgrey-border px-3 py-2 text-sm bg-white"
-            >
-              <option value="probation">Probation</option>
-              <option value="junior">Junior</option>
-              <option value="senior">Senior</option>
-              <option value="master_of_ceremonies">Master of Ceremonies</option>
-            </select>
             <input
               type="email"
               placeholder="Father's Email"
@@ -473,7 +449,6 @@ export function ServersManagerClient({
               <th>ID</th>
               <th>Altar Server &amp; DOB</th>
               <th>Parent &amp; Contact Details</th>
-              <th>Seniority &amp; Status</th>
               {isAdmin && <th>Server &amp; Parent Login Credentials</th>}
               {canManage && <th className="no-print">Action</th>}
             </tr>
@@ -501,10 +476,6 @@ export function ServersManagerClient({
                     </div>
                     {s.fatherEmail && <div className="text-warmgrey">Father: {s.fatherEmail}</div>}
                     {s.motherEmail && <div className="text-warmgrey">Mother: {s.motherEmail}</div>}
-                  </td>
-                  <td className="text-xs uppercase">
-                    <div>{s.seniorityLevel.replace(/_/g, " ")}</div>
-                    <div className="text-warmgrey mt-0.5">{s.status.replace(/_/g, " ")}</div>
                   </td>
                   {isAdmin && (
                     <td className="text-xs font-mono space-y-1">

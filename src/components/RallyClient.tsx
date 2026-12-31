@@ -258,7 +258,6 @@ export function RallyClient({ initialYear }: { initialYear: number }) {
               <thead>
                 <tr>
                   <th>Altar Server</th>
-                  <th>Level</th>
                   <th>Rally Status</th>
                   <th>Standard / Class</th>
                   <th>Notes</th>
@@ -268,7 +267,7 @@ export function RallyClient({ initialYear }: { initialYear: number }) {
               <tbody>
                 {filteredItems.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="text-center text-sm text-warmgrey py-6">
+                    <td colSpan={5} className="text-center text-sm text-warmgrey py-6">
                       No records in this filter.
                     </td>
                   </tr>
@@ -278,9 +277,6 @@ export function RallyClient({ initialYear }: { initialYear: number }) {
                       <td className="text-sm font-medium text-charcoal">
                         {item.fullName}{" "}
                         <span className="text-xs font-mono text-warmgrey">({item.serverCode})</span>
-                      </td>
-                      <td className="text-sm text-warmgrey capitalize">
-                        {item.seniorityLevel.replace(/_/g, " ")}
                       </td>
                       <td className="text-sm font-semibold">
                         {item.attending === true ? (
