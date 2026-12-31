@@ -247,13 +247,21 @@ export default async function HomePage() {
           </div>
 
           <div className="lg:col-span-7 bg-white border border-warmgrey-border p-6">
-            <div className="flex items-baseline justify-between border-b border-warmgrey-border pb-2 mb-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-warmgrey-border pb-2 mb-4">
               <h2 className="font-serif text-2xl font-semibold text-charcoal">
                 Altar Servers Serving Schedule
               </h2>
-              <Link href="/login" className="text-xs font-semibold text-burgundy hover:underline">
-                Sign in for Duty Details
-              </Link>
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href="/api/schedules/public-pdf"
+                  className="bg-burgundy text-white px-3 py-1 text-xs font-semibold hover:bg-burgundy-light"
+                >
+                  Download Schedule (PDF)
+                </a>
+                <Link href="/login" className="text-xs font-semibold text-burgundy hover:underline">
+                  Sign in for Duty Details
+                </Link>
+              </div>
             </div>
             {upcomingServices.length === 0 ? (
               <p className="text-sm text-warmgrey py-4">

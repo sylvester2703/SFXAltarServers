@@ -51,6 +51,7 @@ export function SchedulesManagerClient({
   initialServices,
   dutyRoles,
   canManage,
+  canDownloadFullPdf = false,
   myServerId,
   whatsappGroupUrl,
   parishName,
@@ -58,6 +59,7 @@ export function SchedulesManagerClient({
   initialServices: ServiceItem[];
   dutyRoles: DutyRoleItem[];
   canManage: boolean;
+  canDownloadFullPdf?: boolean;
   myServerId: string | null;
   whatsappGroupUrl: string | null;
   parishName?: string;
@@ -362,8 +364,25 @@ export function SchedulesManagerClient({
                     {formatTime12h(activeService.reportingTime)}
                   </p>
                 </div>
-                {canManage && (
-                  <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {canDownloadFullPdf && (
+                    <>
+                      <a
+                        href={`/api/schedules/pdf?serviceId=${encodeURIComponent(activeService.id)}`}
+                        className="border border-burgundy text-burgundy px-3 py-1 text-xs font-semibold hover:bg-burgundy-muted"
+                      >
+                        Download Mass PDF (with Duties)
+                      </a>
+                      <a
+                        href="/api/schedules/pdf"
+                        className="border border-warmgrey-border text-charcoal px-3 py-1 text-xs font-semibold hover:border-burgundy"
+                      >
+                        Download All Rosters PDF
+                      </a>
+                    </>
+                  )}
+                  {canManage && (
+                    <>
                     <WhatsAppGroupShareButton
                       whatsappGroupUrl={whatsappGroupUrl}
                       parishName={parishName}
@@ -404,8 +423,9 @@ export function SchedulesManagerClient({
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete Roster
                     </button>
-                  </div>
+                  </>
                 )}
+                </div>
               </div>
 
               {conflicts.length > 0 && (

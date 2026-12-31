@@ -11,6 +11,7 @@ export default async function SchedulesPage() {
   const user = (await getCurrentUser())!;
   const db = await getDb();
   const canManage = hasAnyRole(user.roles, ["super_admin", "animator"]);
+  const canDownloadFullPdf = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"]);
 
   const [services, rolesList, [settings]] = await Promise.all([
     canManage
@@ -39,6 +40,7 @@ export default async function SchedulesPage() {
         initialServices={services}
         dutyRoles={rolesList}
         canManage={canManage}
+        canDownloadFullPdf={canDownloadFullPdf}
         myServerId={user.altarServerId}
         whatsappGroupUrl={settings?.whatsappGroupUrl ?? null}
         parishName={settings?.parishName}
