@@ -40,13 +40,13 @@ body {
 body {
   background-color: var(--bg-ivory);
   color: var(--charcoal);
-  font-family: var(--font-sans), "Source Sans 3", system-ui, sans-serif;
+  font-family: "Source Sans 3", system-ui, sans-serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, .font-editorial {
-  font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   letter-spacing: -0.01em;
 }
 
