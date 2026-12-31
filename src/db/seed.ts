@@ -55,7 +55,7 @@ export async function seedDatabase(): Promise<void> {
       parishName: "St. Francis Xavier's Church, Chinchwad",
       ministryName: "SFX ALTAR SERVERS",
       parishAddress: "Service Rd, Kalbhor Nagar, MIDC, Chinchwad, Pimpri-Chinchwad, Maharashtra 411019",
-      parishPhone: "020 2747 2862",
+      parishPhone: "9028094525 (Parish Priest's temporary number while serving at the parish)",
       parishEmail: "parish@sfxchinchwad.org",
       massTimingsSummary:
         "Sunday: 7:00 AM, 8:15 AM, 9:30 AM, 6:30 PM | Weekdays (Mon–Fri): 7:00 AM, 6:30 PM | Saturday: 7:00 AM, 6:30 PM (Anticipated Mass)",
@@ -77,7 +77,7 @@ export async function seedDatabase(): Promise<void> {
         ministryName: "SFX ALTAR SERVERS",
         parishAddress:
           "Service Rd, Kalbhor Nagar, MIDC, Chinchwad, Pimpri-Chinchwad, Maharashtra 411019",
-        parishPhone: "020 2747 2862",
+        parishPhone: "9028094525 (Parish Priest's temporary number while serving at the parish)",
         massTimingsSummary:
           "Sunday: 7:00 AM, 8:15 AM, 9:30 AM, 6:30 PM | Weekdays (Mon–Fri): 7:00 AM, 6:30 PM | Saturday: 7:00 AM, 6:30 PM (Anticipated Mass)",
         logoUrl: "/images/logo.png",

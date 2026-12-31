@@ -88,7 +88,7 @@ const STRUCTURED_DATA = {
       url: SITE_URL,
       logo: `${SITE_URL}/images/logo.png`,
       image: `${SITE_URL}/images/church.jpg`,
-      telephone: "020 2747 2862",
+      telephone: "9028094525",
       address: {
         "@type": "PostalAddress",
         streetAddress: "Service Rd, Kalbhor Nagar, MIDC, Chinchwad",

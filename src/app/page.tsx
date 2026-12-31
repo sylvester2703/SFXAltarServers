@@ -227,11 +227,16 @@ export default async function HomePage() {
               </div>
               <div className="pt-3 border-t border-warmgrey-border text-xs text-warmgrey">
                 <div>
-                  <span className="font-semibold text-charcoal">Parish Office Hours:</span> Mon 7:00–8:00 AM · Tue–Sat 9:00 AM–6:00 PM
+                  <span className="font-semibold text-charcoal">Parish Office Hours:</span>
+                  <div className="mt-0.5">Saturday: 8:00 AM – 12:00 PM</div>
+                  <div>Sunday: 8:00 AM – 12:00 PM</div>
                 </div>
-                <div className="mt-1">
-                  Holiday and feast Mass timings may vary; call the parish office{" "}
-                  <span className="whitespace-nowrap">({settingsRow?.parishPhone})</span> to confirm.
+                <div className="mt-2">
+                  Holiday and feast Mass timings may vary; call{" "}
+                  <span className="whitespace-nowrap font-medium text-charcoal">
+                    9028094525
+                  </span>{" "}
+                  (Parish Priest&apos;s temporary number while serving at the parish) to confirm.
                 </div>
               </div>
             </dl>
@@ -428,8 +433,11 @@ export default async function HomePage() {
               <span className="font-semibold">Address:</span> {settingsRow?.parishAddress}
             </p>
             <p className="text-sm text-charcoal/85">
-              <span className="font-semibold">Phone:</span> {settingsRow?.parishPhone} ·{" "}
-              <span className="font-semibold">Email:</span> {settingsRow?.parishEmail}
+              <span className="font-semibold">Phone:</span>{" "}
+              {settingsRow?.parishPhone && settingsRow.parishPhone !== "020 2747 2862"
+                ? settingsRow.parishPhone
+                : "9028094525 (Parish Priest's temporary number while serving at the parish)"}{" "}
+              · <span className="font-semibold">Email:</span> {settingsRow?.parishEmail}
             </p>
             <p className="text-xs text-warmgrey mt-2">
               Amenities: Free parking lot, wheelchair-accessible entrance and parking, and restrooms.

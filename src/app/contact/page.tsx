@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = buildPageMetadata({
   title: "Parish Contact & Address — St. Francis Xavier Church, Chinchwad",
   description:
-    "Address, phone number (020 2747 2862), Google Maps location, and child safeguarding policy for St. Francis Xavier's Church, Kalbhor Nagar, MIDC, Chinchwad, Pune.",
+    "Address, phone number (9028094525), Google Maps location, and child safeguarding policy for St. Francis Xavier's Church, Chinchwad, Pune.",
   path: "/contact",
 });
 
@@ -54,10 +54,13 @@ export default async function ContactPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <dt className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
-                      Parish Office Phone
+                      Parish Phone
                     </dt>
-                    <dd className="text-charcoal mt-0.5 whitespace-nowrap font-medium">
-                      {settings?.parishPhone}
+                    <dd className="text-charcoal mt-0.5 font-medium">
+                      <span className="whitespace-nowrap">9028094525</span>{" "}
+                      <span className="text-xs font-normal text-warmgrey">
+                        (Parish Priest&apos;s temporary number while serving at the parish)
+                      </span>
                     </dd>
                   </div>
                   <div>
@@ -72,8 +75,8 @@ export default async function ContactPage() {
                     Parish Office Hours
                   </dt>
                   <dd className="text-charcoal mt-1 space-y-0.5">
-                    <div>Monday: 7:00 AM – 8:00 AM</div>
-                    <div>Tuesday – Saturday: 9:00 AM – 6:00 PM</div>
+                    <div>Saturday: 8:00 AM – 12:00 PM</div>
+                    <div>Sunday: 8:00 AM – 12:00 PM</div>
                   </dd>
                 </div>
                 <div>

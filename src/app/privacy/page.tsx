@@ -91,7 +91,7 @@ export default async function PrivacyPage() {
             <p>
               Parents or guardians may request corrections or removal of records at any time by
               contacting the Animators (Sylvester: 9527561595, Eshita: 9518386013, Ashton:
-              9119461367) or the Parish Office (020 2747 2862).
+              9119461367) or the Parish Priest (9028094525 — temporary number while serving at the parish).
             </p>
           </div>
         </section>
