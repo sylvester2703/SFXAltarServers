@@ -42,8 +42,9 @@ export async function POST(req: Request) {
     await ensureDatabaseReady();
     const actor = await requirePermission("registrations:review");
     const body = await req.json();
-    const { id, decision, groupId, reviewNotes } = body as {
+    const { id, action, decision, groupId, reviewNotes } = body as {
       id: string;
+      action?: "resend_email";
       decision: "approved" | "rejected";
       groupId?: string;
       reviewNotes?: string;
@@ -59,6 +60,79 @@ export async function POST(req: Request) {
     if (!app) {
       return NextResponse.json({ error: "Application not found." }, { status: 404 });
     }
+
+    if (action === "resend_email") {
+      if (app.status !== "approved") {
+        return NextResponse.json(
+          { error: "Approval email can only be resent for approved applications." },
+          { status: 400 }
+        );
+      }
+
+      const INITIAL_DEFAULT_PASSWORD =
+        process.env.INITIAL_SERVER_PASSWORD?.trim() || "SFX@1234";
+      let serverCode = app.referenceCode;
+      let serverLoginEmail = app.serverEmail;
+      if (app.generatedServerId) {
+        const [srv] = await db
+          .select({
+            serverCode: altarServerProfiles.serverCode,
+            userId: altarServerProfiles.userId,
+          })
+          .from(altarServerProfiles)
+          .where(eq(altarServerProfiles.id, app.generatedServerId))
+          .limit(1);
+        if (srv?.serverCode) serverCode = srv.serverCode;
+        if (srv?.userId) {
+          const [srvUser] = await db
+            .select({ email: users.email })
+            .from(users)
+            .where(eq(users.id, srv.userId))
+            .limit(1);
+          if (srvUser?.email) serverLoginEmail = srvUser.email;
+        }
+      }
+
+      const portalLoginUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app"}/login`;
+      const parentRecipients = Array.from(
+        new Set(
+          [app.fatherEmail, app.motherEmail, app.parentEmail]
+            .map((e) => e?.trim().toLowerCase())
+            .filter((e): e is string => Boolean(e))
+        )
+      );
+
+      const emailSentTo: string[] = [];
+      const emailErrors: string[] = [];
+      for (const recipientEmail of parentRecipients) {
+        const emailRes = await sendDirectNoReplyEmail({
+          to: recipientEmail,
+          subject: `Altar Server Registration Approved — ${app.childFullName} (${serverCode})`,
+          text: `Dear ${app.parentFullName},\n\n${app.childFullName}'s application to St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS has been approved (ID: ${serverCode}).\n\nAltar Server Portal Login ID: ${serverLoginEmail ?? "Configured"}\nInitial Password (for Altar Server accounts): ${INITIAL_DEFAULT_PASSWORD}\nPortal Link: ${portalLoginUrl}\n\nPlease sign in using this initial password and change your password afterwards via "Change Password" inside the portal.`,
+        });
+        if (emailRes.ok) {
+          emailSentTo.push(recipientEmail);
+        } else {
+          emailErrors.push(`${recipientEmail}: ${emailRes.error ?? "Failed"}`);
+        }
+      }
+
+      await logAuditEvent({
+        actorUserId: actor.id,
+        actorEmail: actor.email,
+        action: "registration.email_resent",
+        entityType: "registration_application",
+        entityId: id,
+        afterJson: { emailSentTo, emailErrors },
+      });
+
+      return NextResponse.json({
+        success: emailErrors.length === 0,
+        emailSentTo,
+        emailErrors,
+      });
+    }
+
     if (app.status !== "pending" && app.status !== "under_review") {
       return NextResponse.json({ error: "Application has already been processed." }, { status: 400 });
     }
