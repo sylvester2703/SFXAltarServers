@@ -231,12 +231,12 @@ export default async function HomePage() {
                   <div className="mt-0.5">Saturday: 8:00 AM – 12:00 PM</div>
                   <div>Sunday: 8:00 AM – 12:00 PM</div>
                 </div>
-                <div className="mt-2">
-                  Holiday and feast Mass timings may vary; call{" "}
-                  <span className="whitespace-nowrap font-medium text-charcoal">
-                    9028094525
-                  </span>{" "}
-                  (Parish Priest&apos;s temporary number while serving at the parish) to confirm.
+                <div className="mt-2 space-y-1">
+                  <div>Holiday and feast Mass timings may vary.</div>
+                  <div className="font-bold text-charcoal">
+                    Call <span className="whitespace-nowrap">9028094525</span> (Parish
+                    Priest&apos;s temporary number while serving at the parish)
+                  </div>
                 </div>
               </div>
             </dl>
