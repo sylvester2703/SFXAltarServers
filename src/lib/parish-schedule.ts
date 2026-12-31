@@ -8,11 +8,13 @@ export interface ParishScheduleConfig {
 export const DEFAULT_PARISH_PHONE =
   "9028094525 (Parish Priest's temporary number while serving at the parish)";
 
+export const DEFAULT_PARISH_EMAIL = "sfxchinchwad1972@gmail.com";
+
 export const DEFAULT_PARISH_SCHEDULE: ParishScheduleConfig = {
   sundayMasses: "7:00 AM · 8:15 AM · 9:30 AM · 6:30 PM",
   weekdayMasses: "7:00 AM · 6:30 PM",
   saturdayMasses: "7:00 AM · 6:30 PM (Anticipated Sunday Mass)",
-  officeHours: "Saturday: 8:00 AM – 12:00 PM\nSunday: 8:00 AM – 12:00 PM",
+  officeHours: "Saturday: 9:30 AM – 12:00 PM\nSunday: 8:00 AM – 12:00 PM",
 };
 
 export function parseParishSchedule(raw: string | null | undefined): ParishScheduleConfig {
@@ -50,6 +52,14 @@ export function resolveParishPhone(raw: string | null | undefined): string {
   const val = raw?.trim();
   if (!val || val === "020 2747 2862" || val === "To be updated by Parish Office") {
     return DEFAULT_PARISH_PHONE;
+  }
+  return val;
+}
+
+export function resolveParishEmail(raw: string | null | undefined): string {
+  const val = raw?.trim();
+  if (!val || val === "parish@sfxchinchwad.org" || val === "parish@example.org") {
+    return DEFAULT_PARISH_EMAIL;
   }
   return val;
 }

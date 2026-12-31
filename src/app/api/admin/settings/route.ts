@@ -37,6 +37,8 @@ export async function PATCH(req: Request) {
         .update(websiteSettings)
         .set({
           parishPhone: String(body.parishPhone ?? "").trim(),
+          parishEmail: String(body.parishEmail ?? "").trim(),
+          parishAddress: String(body.parishAddress ?? "").trim(),
           massTimingsSummary,
           updatedBy: user.id,
           updatedAt: new Date(),

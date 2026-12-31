@@ -6,7 +6,7 @@ import { websiteSettings } from "@/db/schema";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { buildPageMetadata } from "@/lib/seo";
-import { parseParishSchedule, resolveParishPhone } from "@/lib/parish-schedule";
+import { parseParishSchedule, resolveParishEmail, resolveParishPhone } from "@/lib/parish-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +23,7 @@ export default async function ContactPage() {
   const [settings] = await db.select().from(websiteSettings).where(eq(websiteSettings.id, 1)).limit(1);
   const parishSchedule = parseParishSchedule(settings?.massTimingsSummary);
   const parishPhone = resolveParishPhone(settings?.parishPhone);
+  const parishEmail = resolveParishEmail(settings?.parishEmail);
   const officeHourLines = parishSchedule.officeHours
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -69,7 +70,7 @@ export default async function ContactPage() {
                     <dt className="text-xs uppercase tracking-wider text-gold-dark font-semibold">
                       Email
                     </dt>
-                    <dd className="text-charcoal mt-0.5 break-all">{settings?.parishEmail}</dd>
+                    <dd className="text-charcoal mt-0.5 break-all">{parishEmail}</dd>
                   </div>
                 </div>
                 <div>

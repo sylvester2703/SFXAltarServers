@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { parseParishSchedule, resolveParishPhone } from "@/lib/parish-schedule";
+import { parseParishSchedule, resolveParishEmail, resolveParishPhone } from "@/lib/parish-schedule";
 
 interface SettingsData {
   parishName: string;
@@ -61,6 +61,10 @@ export function SettingsAdminClient({
   const [phoneInput, setPhoneInput] = useState(() =>
     resolveParishPhone(initialSettings.parishPhone)
   );
+  const [emailInput, setEmailInput] = useState(() =>
+    resolveParishEmail(initialSettings.parishEmail)
+  );
+  const [addressInput, setAddressInput] = useState(() => initialSettings.parishAddress);
   const [savingSchedule, setSavingSchedule] = useState(false);
   const [usersList, setUsersList] = useState(initialUsers);
   const [inventory, setInventory] = useState(initialInventory);
@@ -93,6 +97,8 @@ export function SettingsAdminClient({
         body: JSON.stringify({
           kind: "parish_schedule_and_contact",
           parishPhone: phoneInput,
+          parishEmail: emailInput,
+          parishAddress: addressInput,
           ...scheduleForm,
         }),
       });
@@ -244,6 +250,29 @@ export function SettingsAdminClient({
                 required
                 value={phoneInput}
                 onChange={(e) => setPhoneInput(e.target.value)}
+                className="w-full border border-warmgrey-border px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-warmgrey font-semibold mb-1">
+                Parish Email
+              </label>
+              <input
+                type="email"
+                required
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                className="w-full border border-warmgrey-border px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-warmgrey font-semibold mb-1">
+                Church Address
+              </label>
+              <input
+                required
+                value={addressInput}
+                onChange={(e) => setAddressInput(e.target.value)}
                 className="w-full border border-warmgrey-border px-3 py-2 text-sm"
               />
             </div>

@@ -149,6 +149,15 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
             </div>
           )}
 
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="border border-warmgrey-border bg-ivory px-2.5 py-1 font-semibold text-burgundy">
+              Sundays: Cycle B
+            </span>
+            <span className="border border-warmgrey-border bg-ivory px-2.5 py-1 font-semibold text-charcoal">
+              Weekdays: Year I
+            </span>
+          </div>
+
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}

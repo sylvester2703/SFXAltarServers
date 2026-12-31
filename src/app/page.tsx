@@ -19,7 +19,7 @@ import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { HomeServingSchedule } from "@/components/HomeServingSchedule";
 import { formatDateIST, formatDateTimeIST, formatTime12h, todayISODateIST } from "@/lib/timezone";
-import { parseParishSchedule, resolveParishPhone } from "@/lib/parish-schedule";
+import { parseParishSchedule, resolveParishEmail, resolveParishPhone } from "@/lib/parish-schedule";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -102,6 +102,7 @@ export default async function HomePage() {
   const ministryName = settingsRow?.ministryName ?? "SFX ALTAR SERVERS";
   const parishSchedule = parseParishSchedule(settingsRow?.massTimingsSummary);
   const parishPhone = resolveParishPhone(settingsRow?.parishPhone);
+  const parishEmail = resolveParishEmail(settingsRow?.parishEmail);
   const officeHourLines = parishSchedule.officeHours
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -437,7 +438,7 @@ export default async function HomePage() {
             </p>
             <p className="text-sm text-charcoal/85">
               <span className="font-semibold">Phone:</span> {parishPhone} ·{" "}
-              <span className="font-semibold">Email:</span> {settingsRow?.parishEmail}
+              <span className="font-semibold">Email:</span> {parishEmail}
             </p>
             <p className="text-xs text-warmgrey mt-2">
               Amenities: Free parking lot, wheelchair-accessible entrance and parking, and restrooms.
@@ -470,7 +471,7 @@ export default async function HomePage() {
       <PublicFooter
         parishName={parishName}
         parishAddress={settingsRow?.parishAddress}
-        parishEmail={settingsRow?.parishEmail}
+        parishEmail={parishEmail}
       />
     </div>
   );
