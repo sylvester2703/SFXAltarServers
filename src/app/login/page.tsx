@@ -38,6 +38,11 @@ export default function LoginPage() {
       } else if (data.mfaRequired) {
         setMfaRequired(true);
       } else {
+        try {
+          sessionStorage.setItem("sfx_tab_active", "1");
+        } catch {
+          // Ignore storage errors
+        }
         window.location.assign(data.redirectTo ?? "/portal");
       }
     } catch {

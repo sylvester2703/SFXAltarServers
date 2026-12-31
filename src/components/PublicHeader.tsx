@@ -35,6 +35,17 @@ export function PublicHeader({
       setIsLoggedIn(false);
       return;
     }
+    let hasTabSession = false;
+    try {
+      hasTabSession = sessionStorage.getItem("sfx_tab_active") === "1";
+    } catch {
+      hasTabSession = false;
+    }
+    if (!hasTabSession) {
+      setIsLoggedIn(false);
+      void fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+      return;
+    }
     let cancelled = false;
     fetch("/api/auth/me", { cache: "no-store" })
       .then(async (res) => {
@@ -56,6 +67,11 @@ export function PublicHeader({
   async function handleLogout() {
     setLoggingOut(true);
     try {
+      try {
+        sessionStorage.removeItem("sfx_tab_active");
+      } catch {
+        // Ignore storage errors
+      }
       await fetch("/api/auth/logout", { method: "POST" });
       setIsLoggedIn(false);
       window.location.assign("/login");

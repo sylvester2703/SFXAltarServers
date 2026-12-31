@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   Bell,
   BookOpen,
@@ -137,14 +137,30 @@ export function PortalShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("sfx_tab_active") !== "1") {
+        void fetch("/api/auth/logout", { method: "POST" }).finally(() => {
+          window.location.assign("/login");
+        });
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const visibleNav = PORTAL_NAV.filter((item) =>
     item.roles.some((r) => user.roles.includes(r))
   );
 
   async function handleLogout() {
+    try {
+      sessionStorage.removeItem("sfx_tab_active");
+    } catch {
+      // Ignore storage errors
+    }
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.assign("/login");
   }

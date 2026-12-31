@@ -53,18 +53,18 @@ export async function createSessionForUser(params: {
   return { token, expiresAt };
 }
 
-export async function setSessionCookie(token: string, expiresAt: Date): Promise<void> {
+export async function setSessionCookie(token: string, _expiresAt: Date): Promise<void> {
   const cookieStore = await cookies();
   const isHttpsProd =
     process.env.NODE_ENV === "production" &&
     (Boolean(process.env.VERCEL) ||
       Boolean(process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://")));
+  // Omit expires/maxAge so the cookie is a session cookie cleared when the browser closes
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: isHttpsProd,
     path: "/",
-    expires: expiresAt,
   });
 }
 
