@@ -7,7 +7,6 @@ import {
   notifications,
   users,
 } from "@/db/schema";
-import { signPayload } from "./security";
 
 function escapeHtml(s: string): string {
   return s
@@ -53,15 +52,11 @@ async function sendViaResend(params: {
     };
   }
 
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://sfxaltarservers.vercel.app").replace(/\/$/, "");
-  const unsubToken = signPayload({ email: normalizedEmail, kind: "unsubscribe" }, 60 * 60 * 24 * 30);
-  const unsubUrl = `${baseUrl}/unsubscribe?token=${encodeURIComponent(unsubToken)}`;
-
   const queryFooterText =
     "For any queries or discrepancies, please contact our Animators:\n" +
     "Sylvester: 9527561595 | Eshita: 9518386013 | Ashton: 9119461367";
 
-  const fullText = `${params.text}\n\n${queryFooterText}\n\n—\nSt. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS\nTo stop receiving email updates: ${unsubUrl}`;
+  const fullText = `${params.text}\n\n${queryFooterText}\n\n—\nSt. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS\nTo stop receiving email updates, please reply to this email or contact our Animators.`;
 
   const html = `
     <div style="font-family: Georgia, serif; color: #252525; max-width: 600px; margin: 0 auto; border: 1px solid #E2DDD2; padding: 24px; background: #FAF8F2;">
@@ -75,8 +70,7 @@ async function sendViaResend(params: {
         Sylvester: 9527561595 &middot; Eshita: 9518386013 &middot; Ashton: 9119461367
       </div>
       <div style="margin-top: 18px; padding-top: 10px; border-top: 1px solid #E2DDD2; font-family: Arial, sans-serif; font-size: 11px; color: #76736E;">
-        St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS &middot;
-        <a href="${unsubUrl}" style="color: #641E29; text-decoration: underline;">Request email opt-out</a>
+        St. Francis Xavier's Church, Chinchwad — SFX ALTAR SERVERS. To stop receiving email updates, please reply to this email or contact our Animators.
       </div>
     </div>
   `;
