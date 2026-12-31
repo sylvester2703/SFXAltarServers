@@ -12,7 +12,7 @@ export function PublicFooter({
 }) {
   return (
     <footer className="bg-charcoal text-ivory/90 mt-auto border-t-4 border-gold no-print">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
         <div>
           <h2 className="font-serif text-xl font-semibold text-white mb-2">
             SFX ALTAR SERVERS
@@ -114,7 +114,7 @@ export function PublicFooter({
       </div>
 
       <div className="border-t border-white/10 py-4 px-4 sm:px-6 text-xs text-ivory/60">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-2">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row justify-between gap-2">
           <span>
             &copy; {currentYearIST()} {parishName} — SFX ALTAR SERVERS. All rights reserved.
           </span>

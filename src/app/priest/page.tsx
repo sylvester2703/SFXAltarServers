@@ -33,7 +33,7 @@ export default async function PriestPage() {
         ministryName={settings?.ministryName}
       />
 
-      <main id="main-content" className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-12">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-12">
         <header className="border-b border-charcoal pb-4 mb-10">
           <p className="text-xs uppercase tracking-widest text-gold-dark font-semibold mb-1">
             Pastoral Oversight

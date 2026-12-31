@@ -61,7 +61,7 @@ export default async function NovenaPage({
         ministryName={settings?.ministryName}
       />
 
-      <main id="main-content" className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-12">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-12">
         <div className="flex flex-wrap gap-3 mb-6 text-xs font-semibold uppercase tracking-wider">
           <Link
             href="/novenas/velankanni"

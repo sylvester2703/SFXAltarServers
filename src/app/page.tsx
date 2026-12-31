@@ -142,7 +142,7 @@ export default async function HomePage() {
       <main id="main-content" className="flex-1">
         {/* Authentic Church Photograph & Institutional Introduction */}
         <section className="bg-white border-b border-warmgrey-border">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7">
               <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark mb-2">
                 Diocese of Poona · {parishName}
@@ -205,7 +205,7 @@ export default async function HomePage() {
         </section>
 
         {/* Mass Timings & Public Serving Schedule (Names & Days only, no roles) */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-5 bg-white border border-warmgrey-border p-6">
             <h2 className="font-serif text-2xl font-semibold text-burgundy border-b border-warmgrey-border pb-2 mb-4">
               Parish Mass Timings
@@ -274,7 +274,7 @@ export default async function HomePage() {
         </section>
 
         {/* Events & Announcements */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12 grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 pb-12 grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div>
             <div className="flex items-baseline justify-between border-b border-charcoal pb-2 mb-5">
               <h2 className="font-serif text-2xl font-semibold text-charcoal">
@@ -369,7 +369,7 @@ export default async function HomePage() {
 
         {/* Animator Team Introduction */}
         <section className="bg-white border-y border-warmgrey-border py-12">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
             <div className="flex items-baseline justify-between border-b border-charcoal pb-2 mb-6">
               <h2 className="font-serif text-2xl font-semibold text-charcoal">
                 Altar Server Animators
@@ -397,7 +397,7 @@ export default async function HomePage() {
         </section>
 
         {/* Recent Gallery & Parish Location / Amenities */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-6">
             <div className="flex items-baseline justify-between border-b border-charcoal pb-2 mb-5">
               <h2 className="font-serif text-2xl font-semibold text-charcoal">

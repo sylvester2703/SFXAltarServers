@@ -255,16 +255,16 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
                             ev.vestmentColor
                           )} px-2 py-1.5 space-y-1`}
                         >
-                          <div className="font-semibold text-charcoal text-[11px] leading-snug">
+                          <div className="font-semibold text-charcoal text-xs leading-snug">
                             {ev.title}
                             {ev.isCancelled && (
-                              <span className="ml-1 text-[10px] text-burgundy">[Cancelled]</span>
+                              <span className="ml-1 text-[11px] text-burgundy">[Cancelled]</span>
                             )}
                           </div>
                           {ev.vestmentColor && (
-                            <div className="inline-flex items-center gap-1 text-[10px] font-medium text-charcoal-light">
+                            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-charcoal-light">
                               <span
-                                className={`w-2 h-2 rounded-full shrink-0 inline-block ${getVestmentDotClass(
+                                className={`w-2.5 h-2.5 rounded-full shrink-0 inline-block ${getVestmentDotClass(
                                   ev.vestmentColor
                                 )}`}
                               />
@@ -272,13 +272,13 @@ export function CalendarClient({ initialEvents }: { initialEvents: CalendarEvent
                             </div>
                           )}
                           {ev.readings ? (
-                            <div className="text-[10px] leading-snug text-warmgrey">
+                            <div className="text-xs leading-snug text-warmgrey">
                               <span className="font-semibold text-charcoal-light">Readings:</span>{" "}
                               {ev.readings}
                             </div>
                           ) : (
                             ev.description && (
-                              <div className="text-[10px] leading-snug text-warmgrey">
+                              <div className="text-xs leading-snug text-warmgrey">
                                 {ev.description}
                               </div>
                             )
