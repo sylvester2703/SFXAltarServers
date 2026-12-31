@@ -13,7 +13,7 @@ export const DEFAULT_PARISH_EMAIL = "sfxchinchwad1972@gmail.com";
 export const DEFAULT_PARISH_SCHEDULE: ParishScheduleConfig = {
   sundayMasses: "7:00 AM · 8:15 AM · 9:30 AM · 6:30 PM",
   weekdayMasses: "7:00 AM · 6:30 PM",
-  saturdayMasses: "7:00 AM · 6:30 PM (Anticipated Sunday Mass)",
+  saturdayMasses: "7:00 AM · 6:30 PM (Anticipated Sunday Mass — Marathi)",
   officeHours: "Saturday: 9:30 AM – 12:00 PM\nSunday: 8:00 AM – 12:00 PM",
 };
 

@@ -58,7 +58,7 @@ export async function seedDatabase(): Promise<void> {
       parishPhone: "9028094525 (Parish Priest's temporary number while serving at the parish)",
       parishEmail: "sfxchinchwad1972@gmail.com",
       massTimingsSummary:
-        "Sunday: 7:00 AM, 8:15 AM, 9:30 AM, 6:30 PM | Weekdays (Mon–Fri): 7:00 AM, 6:30 PM | Saturday: 7:00 AM, 6:30 PM (Anticipated Mass)",
+        "Sunday: 7:00 AM, 8:15 AM, 9:30 AM, 6:30 PM | Weekdays (Mon–Fri): 7:00 AM, 6:30 PM | Saturday: 7:00 AM, 6:30 PM (Anticipated Mass — Marathi)",
       logoUrl: "/images/logo.png",
       attendanceLateCountsPresent: true,
       attendanceExcludeLeave: true,
@@ -79,7 +79,7 @@ export async function seedDatabase(): Promise<void> {
           "Service Rd, Kalbhor Nagar, MIDC, Chinchwad, Pimpri-Chinchwad, Maharashtra 411019",
         parishPhone: "9028094525 (Parish Priest's temporary number while serving at the parish)",
         massTimingsSummary:
-          "Sunday: 7:00 AM, 8:15 AM, 9:30 AM, 6:30 PM | Weekdays (Mon–Fri): 7:00 AM, 6:30 PM | Saturday: 7:00 AM, 6:30 PM (Anticipated Mass)",
+          "Sunday: 7:00 AM, 8:15 AM, 9:30 AM, 6:30 PM | Weekdays (Mon–Fri): 7:00 AM, 6:30 PM | Saturday: 7:00 AM, 6:30 PM (Anticipated Mass — Marathi)",
         logoUrl: "/images/logo.png",
         updatedAt: new Date(),
       })
