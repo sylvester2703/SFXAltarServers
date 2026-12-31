@@ -104,6 +104,8 @@ const ROLE_PERMISSIONS: Record<RoleName, Permission[]> = {
   ],
   parish_priest: [
     "servers:view_all",
+    "attendance:mark",
+    "attendance:preliminary",
     "attendance:view_all",
     "schedules:approve",
     "schedules:view_internal",

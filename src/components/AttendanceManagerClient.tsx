@@ -204,7 +204,7 @@ export function AttendanceManagerClient({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <input
               required
-              placeholder="Session Title (e.g. Sunday 8 AM Mass)"
+              placeholder="Session Title (e.g. Monthly Meeting, Practice, Sunday Mass)"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               className="border border-warmgrey-border px-3 py-2 text-sm"

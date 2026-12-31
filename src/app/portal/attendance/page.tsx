@@ -16,8 +16,8 @@ export const dynamic = "force-dynamic";
 export default async function AttendancePage() {
   const user = (await getCurrentUser())!;
   const db = await getDb();
-  const isMarker = hasAnyRole(user.roles, ["super_admin", "animator", "team_leader"]);
-  const canApprove = hasAnyRole(user.roles, ["super_admin", "animator"]);
+  const isMarker = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest", "team_leader"]);
+  const canApprove = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"]);
 
   if (isMarker) {
     const sessions = await db
@@ -90,40 +90,82 @@ export default async function AttendancePage() {
         </h1>
       </header>
 
-      {histories.map(({ profile, summary, rows }) => (
-        <section key={profile.id} className="bg-white border border-warmgrey-border p-6 space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between border-b border-warmgrey-border pb-3">
-            <h2 className="font-serif text-2xl font-semibold text-burgundy">
-              {profile.fullName}
-            </h2>
-            <div className="text-sm font-semibold">
-              {summary.percentage !== null ? `${summary.percentage}%` : "N/A"} (
-              {summary.attendedCount}/{summary.eligibleSessions} eligible)
+      {histories.map(({ profile, summary, rows }) => {
+        const meetingPracticeRows = rows.filter(
+          (r) => r.sessionType === "meeting" || r.sessionType === "practice"
+        );
+        const meetingPracticeSummary = calculateAttendanceSummary(meetingPracticeRows);
+        return (
+          <section key={profile.id} className="bg-white border border-warmgrey-border p-6 space-y-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-warmgrey-border pb-3">
+              <h2 className="font-serif text-2xl font-semibold text-burgundy">
+                {profile.fullName}
+              </h2>
+              <div className="flex flex-wrap gap-4 text-sm font-semibold">
+                <span>
+                  Overall:{" "}
+                  {summary.percentage !== null ? `${summary.percentage}%` : "N/A"} (
+                  {summary.attendedCount}/{summary.eligibleSessions})
+                </span>
+                <span className="text-burgundy">
+                  Meetings &amp; Practices:{" "}
+                  {meetingPracticeSummary.attendedCount}/{meetingPracticeSummary.eligibleSessions}{" "}
+                  attended
+                </span>
+              </div>
             </div>
-          </div>
 
-          <table className="editorial-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Session</th>
-                <th>Type</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="text-sm">{formatDateIST(r.sessionDate)}</td>
-                  <td className="text-sm font-medium">{r.sessionTitle}</td>
-                  <td className="text-xs uppercase">{r.sessionType}</td>
-                  <td className="text-xs uppercase font-semibold">{r.status.replace(/_/g, " ")}</td>
+            <table className="editorial-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Session</th>
+                  <th>Type</th>
+                  <th>Attendance</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      ))}
+              </thead>
+              <tbody>
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="text-center text-sm text-warmgrey py-4">
+                      No attendance records recorded yet.
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((r) => {
+                    const attended =
+                      r.status === "present" || r.status === "late";
+                    const excused =
+                      r.status === "excused" || r.status === "leave_approved";
+                    return (
+                      <tr key={r.id}>
+                        <td className="text-sm whitespace-nowrap">{formatDateIST(r.sessionDate)}</td>
+                        <td className="text-sm font-medium">{r.sessionTitle}</td>
+                        <td className="text-xs uppercase">{r.sessionType}</td>
+                        <td className="text-xs uppercase font-semibold">
+                          {attended ? (
+                            <span className="text-emerald-800">
+                              Attended ({r.status.replace(/_/g, " ")})
+                            </span>
+                          ) : excused ? (
+                            <span className="text-warmgrey">
+                              {r.status.replace(/_/g, " ")}
+                            </span>
+                          ) : (
+                            <span className="text-burgundy">
+                              Did Not Attend ({r.status.replace(/_/g, " ")})
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </section>
+        );
+      })}
     </div>
   );
 }

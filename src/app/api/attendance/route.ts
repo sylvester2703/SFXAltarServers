@@ -49,7 +49,7 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const sessionId = url.searchParams.get("sessionId");
 
-    const isMarker = hasAnyRole(user.roles, ["super_admin", "animator", "team_leader"]);
+    const isMarker = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest", "team_leader"]);
     if (!isMarker) {
       return NextResponse.json({ error: "Access restricted." }, { status: 403 });
     }
