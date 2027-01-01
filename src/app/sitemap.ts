@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/seo";
+import { CANONICAL_HOME_URL, SITE_URL } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes: Array<{
@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
     priority: number;
   }> = [
-    { path: "", changeFrequency: "daily", priority: 1.0 },
+    { path: "/", changeFrequency: "daily", priority: 1.0 },
     { path: "/about", changeFrequency: "monthly", priority: 0.8 },
     { path: "/animators", changeFrequency: "monthly", priority: 0.7 },
     { path: "/priest", changeFrequency: "monthly", priority: 0.7 },
@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const now = new Date();
   return routes.map((r) => ({
-    url: `${SITE_URL}${r.path}`,
+    url: r.path === "/" ? CANONICAL_HOME_URL : `${SITE_URL}${r.path}`,
     lastModified: now,
     changeFrequency: r.changeFrequency,
     priority: r.priority,

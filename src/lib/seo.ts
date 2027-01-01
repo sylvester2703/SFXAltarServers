@@ -4,7 +4,9 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://sfxaltarservers.vercel.app"
 ).replace(/\/$/, "");
 
-export const SITE_NAME = "St. Francis Xavier Church, Chinchwad — Altar Servers";
+export const CANONICAL_HOME_URL = `${SITE_URL}/`;
+
+export const SITE_NAME = "SFX Altar Servers";
 
 export function buildPageMetadata(params: {
   title: string;
@@ -12,12 +14,13 @@ export function buildPageMetadata(params: {
   path: string;
   noIndex?: boolean;
 }): Metadata {
-  const canonicalUrl = `${SITE_URL}${params.path === "/" ? "" : params.path}`;
+  const canonicalUrl =
+    params.path === "/" ? CANONICAL_HOME_URL : `${SITE_URL}${params.path}`;
   return {
     title: params.title,
     description: params.description,
     alternates: {
-      canonical: params.path,
+      canonical: canonicalUrl,
     },
     openGraph: {
       title: params.title,

@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { CookieNotice } from "@/components/CookieNotice";
-import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import { CANONICAL_HOME_URL, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "St. Francis Xavier Church, Chinchwad — Altar Servers (SFX Chinchwad)",
-    template: "%s | St. Francis Xavier Church, Chinchwad",
+    default: "St. Francis Xavier Church, Chinchwad – Altar Servers",
+    template: "%s | SFX Altar Servers",
   },
   description:
     "Official Altar Servers website of St. Francis Xavier's Church, Chinchwad, Pune (Diocese of Poona). Mass timings, serving schedules, Velankanni & St. Francis Xavier novenas, feasts, and parish notices.",
   alternates: {
-    canonical: "/",
+    canonical: CANONICAL_HOME_URL,
   },
   manifest: "/manifest.webmanifest",
   robots: {
@@ -21,10 +21,10 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: "St. Francis Xavier Church, Chinchwad — Altar Servers (SFX Chinchwad)",
+    title: "St. Francis Xavier Church, Chinchwad – Altar Servers",
     description:
       "Official Altar Servers platform of St. Francis Xavier's Church, Chinchwad, Pune. View Mass timings, feast & novena schedules, gallery, notices, and registration.",
-    url: SITE_URL,
+    url: CANONICAL_HOME_URL,
     siteName: SITE_NAME,
     locale: "en_IN",
     type: "website",
@@ -55,13 +55,12 @@ const STRUCTURED_DATA = {
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: "St. Francis Xavier Church, Chinchwad — Altar Servers",
+      url: CANONICAL_HOME_URL,
+      name: "SFX Altar Servers",
       alternateName: [
-        "SFX Altar Servers",
+        "St. Francis Xavier Church Chinchwad Altar Servers",
         "SFX Church Chinchwad",
         "St Francis Xavier Church Chinchwad Pune",
-        "St. Francis Xavier's Church Chinchwad",
       ],
       inLanguage: "en-IN",
     },

@@ -23,7 +23,7 @@ import { parseParishSchedule, resolveParishEmail, resolveParishPhone } from "@/l
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "St. Francis Xavier Church, Chinchwad — Altar Servers (SFX Chinchwad)",
+  title: "St. Francis Xavier Church, Chinchwad – Altar Servers",
   description:
     "Official Altar Servers platform of St. Francis Xavier's Church, Chinchwad, Pune (Diocese of Poona). View Sunday & weekday Mass timings, serving rosters, Velankanni & St. Francis Xavier novenas, feasts, and online registration.",
   path: "/",
