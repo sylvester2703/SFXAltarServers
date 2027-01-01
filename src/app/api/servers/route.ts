@@ -187,6 +187,12 @@ export async function PATCH(req: Request) {
     }
     if (body.fatherEmail !== undefined) updatePayload.fatherEmail = body.fatherEmail || null;
     if (body.motherEmail !== undefined) updatePayload.motherEmail = body.motherEmail || null;
+    if (body.secondaryPhone !== undefined) {
+      updatePayload.secondaryPhone = body.secondaryPhone?.trim() || null;
+    }
+    if (body.secondaryEmail !== undefined) {
+      updatePayload.secondaryEmail = body.secondaryEmail?.trim().toLowerCase() || null;
+    }
     if (body.status) {
       updatePayload.status = body.status;
       updatePayload.archivedAt = body.status === "archived" ? new Date() : null;

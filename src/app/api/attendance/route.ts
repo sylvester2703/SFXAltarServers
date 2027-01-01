@@ -1,4 +1,4 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, notInArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import QRCode from "qrcode";
@@ -19,6 +19,7 @@ import { hasAnyRole } from "@/lib/rbac";
 import { generateRandomToken, hashToken } from "@/lib/security";
 import { attendanceBatchSchema } from "@/lib/validations";
 import { logAuditEvent } from "@/lib/audit";
+import { syncMassServicesToAttendanceSessions } from "@/lib/attendance-sync";
 
 const createSessionSchema = z.object({
   title: z.string().trim().min(2).max(200),
@@ -54,6 +55,8 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Access restricted." }, { status: 403 });
     }
 
+    await syncMassServicesToAttendanceSessions();
+
     const sessions = await db
       .select()
       .from(attendanceSessions)
@@ -82,6 +85,7 @@ export async function GET(req: Request) {
           status: altarServerProfiles.status,
         })
         .from(altarServerProfiles)
+        .where(notInArray(altarServerProfiles.status, ["archived", "former"]))
         .orderBy(asc(altarServerProfiles.serverCode)),
       db.select().from(attendanceRecords).where(eq(attendanceRecords.sessionId, sessionId)),
       db.select().from(leaveRequests).where(eq(leaveRequests.status, "approved")),
@@ -181,7 +185,7 @@ export async function PATCH(req: Request) {
     await ensureDatabaseReady();
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-    const canMark = hasAnyRole(user.roles, ["super_admin", "animator", "team_leader"]);
+    const canMark = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest", "team_leader"]);
     if (!canMark) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
     const body = await req.json();
@@ -205,7 +209,7 @@ export async function PATCH(req: Request) {
     }
 
     const isSubmitted = session.status === "submitted";
-    const canCorrect = hasAnyRole(user.roles, ["super_admin", "animator"]);
+    const canCorrect = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"]);
     if (isSubmitted && !canCorrect) {
       return NextResponse.json(
         { error: "Only Animators may correct already-submitted attendance." },

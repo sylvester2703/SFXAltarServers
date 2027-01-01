@@ -11,7 +11,7 @@ export default async function NotificationsPage() {
   const user = (await getCurrentUser())!;
   const db = await getDb();
 
-  const isManager = hasAnyRole(user.roles, ["super_admin", "animator"]);
+  const isManager = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"]);
   const [items, prefs, [settings], unsubRows] = await Promise.all([
     db
       .select()

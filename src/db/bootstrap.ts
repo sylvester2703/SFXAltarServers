@@ -28,6 +28,7 @@ export async function ensureDatabaseReady(): Promise<void> {
               EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'email_unsubscribe_requests') AS unsub_ok,
               EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'stored_files') AS files_ok,
               EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'rally_responses') AS rally_ok,
+              EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'altar_server_profiles' AND column_name = 'secondary_phone') AS sec_ok,
               EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'encrypted_password') AS enc_ok,
               EXISTS(
                 SELECT 1 FROM users u
@@ -49,6 +50,7 @@ export async function ensureDatabaseReady(): Promise<void> {
                 unsub_ok: boolean;
                 files_ok: boolean;
                 rally_ok: boolean;
+                sec_ok: boolean;
                 enc_ok: boolean;
                 sylvester_ok: boolean;
                 admin_hash?: string;
@@ -64,6 +66,7 @@ export async function ensureDatabaseReady(): Promise<void> {
             row.unsub_ok &&
             row.files_ok &&
             row.rally_ok &&
+            row.sec_ok &&
             row.enc_ok &&
             row.sylvester_ok
           ) {
@@ -99,6 +102,8 @@ export async function ensureDatabaseReady(): Promise<void> {
           `ALTER TABLE "registration_applications" ADD COLUMN IF NOT EXISTS "mother_email" text`,
           `ALTER TABLE "altar_server_profiles" ADD COLUMN IF NOT EXISTS "father_email" text`,
           `ALTER TABLE "altar_server_profiles" ADD COLUMN IF NOT EXISTS "mother_email" text`,
+          `ALTER TABLE "altar_server_profiles" ADD COLUMN IF NOT EXISTS "secondary_phone" text`,
+          `ALTER TABLE "altar_server_profiles" ADD COLUMN IF NOT EXISTS "secondary_email" text`,
           `CREATE TABLE IF NOT EXISTS "email_unsubscribe_requests" (
             "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
             "email" text NOT NULL,
@@ -134,6 +139,8 @@ export async function ensureDatabaseReady(): Promise<void> {
         const pglite = getPgliteClient();
         if (pglite) {
           await pglite.exec(`
+            ALTER TABLE "altar_server_profiles" ADD COLUMN IF NOT EXISTS "secondary_phone" text;
+            ALTER TABLE "altar_server_profiles" ADD COLUMN IF NOT EXISTS "secondary_email" text;
             CREATE TABLE IF NOT EXISTS "rally_responses" (
               "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
               "altar_server_id" uuid NOT NULL REFERENCES "altar_server_profiles"("id") ON DELETE CASCADE,

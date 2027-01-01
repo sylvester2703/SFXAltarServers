@@ -349,6 +349,8 @@ export function ServersManagerClient({
                 emergencyContactPhone: editingServer.emergencyContactPhone,
                 fatherEmail: editingServer.fatherEmail,
                 motherEmail: editingServer.motherEmail,
+                secondaryPhone: editingServer.secondaryPhone,
+                secondaryEmail: editingServer.secondaryEmail,
                 animatorNotes: editingServer.animatorNotes,
               }),
             });
@@ -427,6 +429,28 @@ export function ServersManagerClient({
               onChange={(e) => setEditingServer({ ...editingServer, motherEmail: e.target.value })}
               className="border border-warmgrey-border px-3 py-2 text-sm"
             />
+            {isAdmin && (
+              <>
+                <input
+                  type="tel"
+                  placeholder="Another Phone Number (Admin Only)"
+                  value={editingServer.secondaryPhone ?? ""}
+                  onChange={(e) =>
+                    setEditingServer({ ...editingServer, secondaryPhone: e.target.value })
+                  }
+                  className="border border-warmgrey-border px-3 py-2 text-sm"
+                />
+                <input
+                  type="email"
+                  placeholder="Another Email (Admin Only)"
+                  value={editingServer.secondaryEmail ?? ""}
+                  onChange={(e) =>
+                    setEditingServer({ ...editingServer, secondaryEmail: e.target.value })
+                  }
+                  className="border border-warmgrey-border px-3 py-2 text-sm"
+                />
+              </>
+            )}
             <input
               placeholder="Notes"
               value={editingServer.animatorNotes ?? ""}
@@ -476,6 +500,12 @@ export function ServersManagerClient({
                     </div>
                     {s.fatherEmail && <div className="text-warmgrey">Father: {s.fatherEmail}</div>}
                     {s.motherEmail && <div className="text-warmgrey">Mother: {s.motherEmail}</div>}
+                    {s.secondaryPhone && (
+                      <div className="text-warmgrey">Alt Phone: {s.secondaryPhone}</div>
+                    )}
+                    {s.secondaryEmail && (
+                      <div className="text-warmgrey">Alt Email: {s.secondaryEmail}</div>
+                    )}
                   </td>
                   {isAdmin && (
                     <td className="text-xs font-mono space-y-1">

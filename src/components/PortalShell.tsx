@@ -99,7 +99,7 @@ const PORTAL_NAV: NavItem[] = [
     href: "/portal/account",
     label: "Change Password",
     icon: <Shield className="w-4 h-4" />,
-    roles: ["super_admin"],
+    roles: ["super_admin", "animator", "parish_priest", "team_leader", "altar_server", "parent"],
   },
   {
     href: "/portal/admin/gallery",

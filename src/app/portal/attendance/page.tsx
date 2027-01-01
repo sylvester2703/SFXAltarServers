@@ -8,6 +8,7 @@ import {
 import { getCurrentUser } from "@/lib/auth";
 import { hasAnyRole } from "@/lib/rbac";
 import { calculateAttendanceSummary } from "@/lib/attendance";
+import { syncMassServicesToAttendanceSessions } from "@/lib/attendance-sync";
 import { AttendanceManagerClient } from "@/components/AttendanceManagerClient";
 import { formatDateIST } from "@/lib/timezone";
 
@@ -20,6 +21,7 @@ export default async function AttendancePage() {
   const canApprove = hasAnyRole(user.roles, ["super_admin", "animator", "parish_priest"]);
 
   if (isMarker) {
+    await syncMassServicesToAttendanceSessions();
     const sessions = await db
       .select()
       .from(attendanceSessions)

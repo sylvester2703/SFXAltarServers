@@ -20,12 +20,6 @@ export async function POST(req: Request) {
     if (!currentUser) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
-    if (!currentUser.roles.includes("super_admin")) {
-      return NextResponse.json(
-        { error: "Only the Super Admin can change account passwords. Please contact the Admin." },
-        { status: 403 }
-      );
-    }
 
     const body = await req.json();
     const parsed = changePasswordSchema.safeParse(body);

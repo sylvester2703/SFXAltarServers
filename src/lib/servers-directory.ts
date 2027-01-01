@@ -23,6 +23,8 @@ export interface EnrichedServerRow {
   emergencyContactPhone: string | null;
   fatherEmail: string | null;
   motherEmail: string | null;
+  secondaryPhone: string | null;
+  secondaryEmail: string | null;
   animatorNotes: string | null;
   serverLoginEmail: string | null;
   serverPassword: string | null;
@@ -78,6 +80,8 @@ export async function fetchEnrichedServers(isAdmin: boolean): Promise<EnrichedSe
       emergencyContactPhone: s.emergencyContactPhone,
       fatherEmail: s.fatherEmail,
       motherEmail: s.motherEmail,
+      secondaryPhone: s.secondaryPhone,
+      secondaryEmail: s.secondaryEmail,
       animatorNotes: s.animatorNotes,
       serverLoginEmail: srvUser?.email ?? null,
       serverPassword: isAdmin ? decryptAccountPassword(srvUser?.encryptedPassword) : null,

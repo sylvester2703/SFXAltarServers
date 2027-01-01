@@ -355,6 +355,7 @@ export async function PATCH(req: Request) {
           userId: altarServerProfiles.userId,
           fatherEmail: altarServerProfiles.fatherEmail,
           motherEmail: altarServerProfiles.motherEmail,
+          secondaryEmail: altarServerProfiles.secondaryEmail,
         })
         .from(dutyAssignments)
         .innerJoin(altarServerProfiles, eq(dutyAssignments.altarServerId, altarServerProfiles.id))
@@ -362,7 +363,13 @@ export async function PATCH(req: Request) {
 
       const uniqueServers = new Map<
         string,
-        { fullName: string; userId: string | null; fatherEmail: string | null; motherEmail: string | null }
+        {
+          fullName: string;
+          userId: string | null;
+          fatherEmail: string | null;
+          motherEmail: string | null;
+          secondaryEmail: string | null;
+        }
       >();
       for (const r of assignedRows) {
         if (!uniqueServers.has(r.altarServerId)) {
@@ -371,6 +378,7 @@ export async function PATCH(req: Request) {
             userId: r.userId,
             fatherEmail: r.fatherEmail,
             motherEmail: r.motherEmail,
+            secondaryEmail: r.secondaryEmail,
           });
         }
       }
@@ -418,7 +426,7 @@ export async function PATCH(req: Request) {
 
         const directParentEmails = Array.from(
           new Set(
-            [srv.fatherEmail, srv.motherEmail]
+            [srv.fatherEmail, srv.motherEmail, srv.secondaryEmail]
               .map((e) => e?.trim().toLowerCase())
               .filter((e): e is string => Boolean(e))
           )

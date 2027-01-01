@@ -46,6 +46,82 @@ export function NotificationsClient({
   const [shareText, setShareText] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
+  const [occasion, setOccasion] = useState("New Year");
+  const [wishAudience, setWishAudience] = useState("servers_and_parents");
+  const [wishSubject, setWishSubject] = useState(
+    "Happy New Year — St. Francis Xavier's Church, Chinchwad (SFX ALTAR SERVERS)"
+  );
+  const [wishMessage, setWishMessage] = useState(
+    "Dear Altar Servers and Parents,\n\nWishing you and your family a blessed, joyful, and grace-filled New Year! Thank you for your faithful service at the altar of St. Francis Xavier's Church, Chinchwad."
+  );
+  const [sendingWishes, setSendingWishes] = useState(false);
+
+  function applyOccasionPreset(nextOccasion: string) {
+    setOccasion(nextOccasion);
+    if (nextOccasion === "New Year") {
+      setWishSubject("Happy New Year — St. Francis Xavier's Church, Chinchwad (SFX ALTAR SERVERS)");
+      setWishMessage(
+        "Dear Altar Servers and Parents,\n\nWishing you and your family a blessed, joyful, and grace-filled New Year! Thank you for your faithful service at the altar of St. Francis Xavier's Church, Chinchwad."
+      );
+    } else if (nextOccasion === "Christmas") {
+      setWishSubject("Merry Christmas — St. Francis Xavier's Church, Chinchwad (SFX ALTAR SERVERS)");
+      setWishMessage(
+        "Dear Altar Servers and Parents,\n\nMay the joy and peace of the Christ Child fill your home this Christmas! Thank you for your dedication and reverence at the altar."
+      );
+    } else if (nextOccasion === "Easter") {
+      setWishSubject("Happy Easter — St. Francis Xavier's Church, Chinchwad (SFX ALTAR SERVERS)");
+      setWishMessage(
+        "Dear Altar Servers and Parents,\n\nWishing you a blessed and joyful Easter! May the Risen Lord bless your family abundantly."
+      );
+    } else if (nextOccasion === "St. Francis Xavier Feast") {
+      setWishSubject("Happy Feast of St. Francis Xavier — Parish Patron Feast");
+      setWishMessage(
+        "Dear Altar Servers and Parents,\n\nWishing you a blessed Feast of our Parish Patron, St. Francis Xavier! May his missionary zeal inspire our young servers."
+      );
+    } else if (nextOccasion === "Velankanni Feast") {
+      setWishSubject("Happy Feast of Our Lady of Good Health, Velankanni");
+      setWishMessage(
+        "Dear Altar Servers and Parents,\n\nWishing you a blessed Feast of Our Lady of Good Health, Velankanni! May Mother Mary intercede for you and your family."
+      );
+    } else {
+      setWishSubject("Greetings from SFX ALTAR SERVERS — St. Francis Xavier's Church, Chinchwad");
+      setWishMessage("Dear Altar Servers and Parents,\n\n");
+    }
+  }
+
+  async function handleSendWishes(e: React.FormEvent) {
+    e.preventDefault();
+    if (sendingWishes) return;
+    setMsg(null);
+    setSendingWishes(true);
+    try {
+      const res = await fetch("/api/notifications/wishes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          occasion,
+          subject: wishSubject,
+          message: wishMessage,
+          audience: wishAudience,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMsg(data.error ?? "Failed to send occasion wishes.");
+        return;
+      }
+      const errText =
+        Array.isArray(data.errors) && data.errors.length > 0
+          ? ` Errors: ${data.errors.join("; ")}`
+          : "";
+      setMsg(
+        `Occasion wishes sent! Delivered to ${data.sentCount} of ${data.totalRecipients} recipient(s).${errText}`
+      );
+    } finally {
+      setSendingWishes(false);
+    }
+  }
+
   async function decideUnsubscribe(id: string, decision: "approved" | "rejected") {
     const res = await fetch("/api/unsubscribe", {
       method: "PATCH",
@@ -96,6 +172,85 @@ export function NotificationsClient({
         <div className="border-l-4 border-burgundy bg-white border border-warmgrey-border p-3 text-sm">
           {msg}
         </div>
+      )}
+
+      {canShareWhatsApp && (
+        <form
+          onSubmit={handleSendWishes}
+          className="bg-white border border-warmgrey-border p-6 space-y-4"
+        >
+          <div>
+            <h2 className="font-serif text-xl font-semibold text-burgundy">
+              Send Occasion Wishes (Email Greeting)
+            </h2>
+            <p className="text-xs text-warmgrey mt-0.5">
+              For Admin, Animators, and Parish Priest to send festival or occasion greetings (New Year, Christmas, Easter, Parish Feasts, etc.).
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                Occasion
+              </label>
+              <select
+                value={occasion}
+                onChange={(e) => applyOccasionPreset(e.target.value)}
+                className="w-full border border-warmgrey-border bg-white px-3 py-2 text-sm"
+              >
+                <option value="New Year">New Year</option>
+                <option value="Christmas">Christmas</option>
+                <option value="Easter">Easter</option>
+                <option value="St. Francis Xavier Feast">St. Francis Xavier Feast</option>
+                <option value="Velankanni Feast">Velankanni Feast</option>
+                <option value="Custom">Custom Occasion</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+                Send To
+              </label>
+              <select
+                value={wishAudience}
+                onChange={(e) => setWishAudience(e.target.value)}
+                className="w-full border border-warmgrey-border bg-white px-3 py-2 text-sm"
+              >
+                <option value="servers_and_parents">Altar Servers &amp; Parents</option>
+                <option value="parents_only">Parents Only</option>
+                <option value="all_members">All Portal Members (incl. Animators &amp; Priest)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+              Email Subject
+            </label>
+            <input
+              required
+              value={wishSubject}
+              onChange={(e) => setWishSubject(e.target.value)}
+              className="w-full border border-warmgrey-border px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-warmgrey mb-1">
+              Greeting Message
+            </label>
+            <textarea
+              required
+              rows={4}
+              value={wishMessage}
+              onChange={(e) => setWishMessage(e.target.value)}
+              className="w-full border border-warmgrey-border px-3 py-2 text-sm"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={sendingWishes}
+            className="bg-burgundy text-white px-5 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-burgundy-light disabled:opacity-60"
+          >
+            {sendingWishes ? "Sending Wishes..." : "Send Occasion Wishes Email"}
+          </button>
+        </form>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

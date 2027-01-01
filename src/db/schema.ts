@@ -135,6 +135,8 @@ export const altarServerProfiles = pgTable(
     emergencyContactPhone: text("emergency_contact_phone"),
     fatherEmail: text("father_email"),
     motherEmail: text("mother_email"),
+    secondaryPhone: text("secondary_phone"),
+    secondaryEmail: text("secondary_email"),
     animatorNotes: text("animator_notes"),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
